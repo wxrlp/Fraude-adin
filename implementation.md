@@ -1,177 +1,201 @@
 # Implementation Plan
 
 ## Project Goal
-Build a proof-of-concept system that stores arbitrary files by embedding them into YouTube private videos and reconstructs the original files from those videos. The project is intended as a hackathon demo and should show the core workflow clearly and reliably.
+Build a hackathon demo where a user uploads a file via a webpage, the backend encodes it into a video, and the resulting video is uploaded to a private YouTube channel controlled by the team. A developer can then access the videos from the channel, download them, and decode them back into the original file.
 
-## Core Idea
-Use YouTube private videos as a storage medium with effectively unlimited capacity. A file is converted into a format suitable for streaming through video frames or encoded video data, uploaded as a private YouTube video, and later downloaded and decoded back into the original file.
+This project is intentionally a proof of concept. The core logic should be based on the local prototype in [main.py](main.py) and the dependency set in [requirements.txt](requirements.txt), but refactored into a proper web app workflow.
 
-## Success Criteria
-- A user can upload a file from their laptop.
-- The system converts that file into a video-compatible payload.
-- The payload is uploaded to a private YouTube video.
-- The video can be downloaded later.
-- The system extracts the payload and reconstructs the original file.
-- The full flow works end-to-end in a short demo.
+## What We Are Building
+- A webpage where a user can select a file from their computer.
+- A backend service that accepts the file upload.
+- A conversion process that turns the file into a video payload using the same binary-to-frame idea from the prototype.
+- A private YouTube upload step that stores the resulting video in the team’s private channel.
+- An admin/developer flow that retrieves the uploaded videos from the channel and restores them locally.
 
-## High-Level Architecture
-1. File preparation layer
-   - Accepts a local file of any type.
-   - Reads file bytes and prepares them for encoding.
-   - Adds metadata such as original filename, file type, and checksum.
+## Key Design Decision
+This should not be built as a front-end-only app. Uploading to YouTube must happen on the backend because:
+- YouTube API credentials should never live in the browser.
+- We need a stable place to generate the video and keep metadata.
+- The admin/developer side must maintain control and traceability.
 
-2. Encoding layer
-   - Converts file data into a stream of bits or bytes.
-   - Maps data into frames, pixels, or encoded video-friendly structures.
-   - Ensures the generated video is valid and playable in a browser or local player.
+## The Existing Prototype
+The current [main.py](main.py) is a useful reference implementation because it demonstrates the core concept already:
+- read a file as binary
+- convert binary into a pixel-based representation
+- generate a video from those frames
+- reverse the process by extracting frames and reconstructing the file
 
-3. Upload layer
-   - Creates a YouTube private video from the generated file.
-   - Uses YouTube API or a simple uploader flow for demonstration purposes.
-   - Stores a reference to the video and metadata for retrieval.
+The dependencies in [requirements.txt](requirements.txt) also indicate the intended technology stack:
+- Pillow for image generation
+- numpy for frame processing
+- imageio and moviepy for video generation
+- pytube for YouTube-related media access
 
-4. Retrieval layer
-   - Downloads the private YouTube video.
-   - Extracts the encoded payload from the video frames or data stream.
-   - Reconstructs the original file with metadata checks.
+This gives us a strong starting point for a demo-focused rebuild.
 
-5. Demo interface
-   - Lightweight UI or terminal app for file upload, conversion, and retrieval.
-   - Displays the generated video link and the reconstructed file result.
+## Proposed Architecture
 
-## Recommended Implementation Approach
+### 1. Frontend: Upload page
+Build a simple web interface with:
+- file picker
+- upload button
+- status messages
+- maybe a small “processing” spinner
+- optional file name and size display
 
-### Phase 1: Define the minimal viable pipeline
-- Pick a single file type for the first working version, such as a text file or small binary payload.
-- Prove the full cycle on a small sample: file -> video -> download -> reconstruct.
-- Once this works, expand to arbitrary file types using generic byte handling.
+The frontend should only collect the file and send it to the backend. It does not directly interact with YouTube.
 
-### Phase 2: Build file-to-video encoding
-- Read file as raw bytes.
-- Split into chunks.
-- Encode each chunk into a reversible representation inside video data.
-- Examples of possible representations:
-  - Pixel-based encoding in frames
-  - Least significant bit (LSB) techniques in image/video frames
-  - Embedding metadata and payload in generated video stream data
-- Ensure the encoding is reversible and robust against re-encoding during upload/download.
+### 2. Backend: Web API
+Use a lightweight Python framework such as Flask or FastAPI.
 
-### Phase 3: Build video extraction logic
-- Download the YouTube private video.
-- Extract frames or data from the media stream.
-- Decode the payload back into bytes.
-- Reassemble the original file contents.
-- Validate integrity using checksums or file hashes.
+Responsibilities:
+- accept uploaded files
+- save them temporarily
+- compute metadata (name, size, checksum)
+- call the file-to-video encoder
+- generate a video file in a temporary output directory
+- upload the video to the private YouTube channel
+- save a local record of the mapping between original file and YouTube video ID
+- return a success message and video link to the uploader
 
-### Phase 4: Add practical metadata handling
-- Store original file name and extension.
-- Carry file size and checksum.
-- Ensure restored file is saved with the original extension.
-- Add basic logging and failure messages.
+### 3. Encoder/decoder module
+Reuse the core binary framing idea from [main.py](main.py), but refactor it into reusable functions:
+- file_to_bytes(file_path)
+- bytes_to_binary_string(data)
+- binary_string_to_frames(binary_string, width, height, pixel_size, fps)
+- frames_to_video(frames, output_path)
+- video_to_frames(video_path)
+- frames_to_binary_string(frames)
+- binary_string_to_bytes(binary_string)
 
-### Phase 5: Add a demo workflow
-- Create a simple app or script that does the following:
-  1. Select a local file.
-  2. Encode it into a video.
-  3. Upload or simulate the upload to a private YouTube video.
-  4. Download the video.
-  5. Decode it back into the original file.
-  6. Confirm the file matches the original.
-- Keep the demo short, clear, and focused on the end-to-end concept.
+This module should become the core proof-of-concept logic and should be isolated from the API layer.
 
-## Technical Work Breakdown
+### 4. YouTube upload module
+Add a dedicated upload flow that uses the YouTube Data API.
 
-### 1. Research and tooling
-- Confirm whether using YouTube private videos as a storage carrier is feasible for a hackathon demo.
-- Decide whether to use:
-  - local generated videos with a YouTube upload flow, or
-  - direct simulation of the upload/download path for the proof of concept.
-- Choose a language and stack:
-  - Python is a strong option for file handling and media processing.
-  - OpenCV or ffmpeg may be useful for video/frame extraction.
+Workflow:
+- authenticate using a service account or OAuth credentials for the team channel
+- upload the generated video as private
+- set privacy status to private
+- optionally set metadata such as title, description, and tags
+- save the returned YouTube video ID and URL in a database or JSON mapping file
 
-### 2. File processing module
-- Implement helpers for:
-  - reading file bytes
-  - calculating checksum
-  - writing reconstructed file
-  - storing metadata
-- Support all file types by treating them as binary data.
+This is the most important backend feature for the demo.
 
-### 3. Encoding module
-- Prototype a reversible encoding scheme.
-- Test on small files first.
-- Measure payload capacity for a target video length and resolution.
-- Decide the safe margin for reliability.
+### 5. Developer retrieval workflow
+The developers should have a separate admin tool or script that:
+- lists videos from the private channel
+- filters based on upload date or project tag
+- downloads the video locally
+- runs the decoder to restore the original file
+- verifies the output checksum against the original metadata
 
-### 4. Extraction module
-- Implement video decode pipeline for the generated file type.
-- Recover the payload in order.
-- Rebuild the original file and compare to the source checksum.
+This path can be a simple Python script or an admin page. It does not need to be public.
 
-### 5. YouTube integration
-- Investigate the simplest possible upload path for a private video.
-- Keep this modular so the storage backend can be swapped later.
-- Limit the scope to a demo rather than a production-grade cloud storage system.
+## Recommended System Flow
+1. User selects a file on the webpage.
+2. Frontend sends the file to the backend API.
+3. Backend stores a temp copy of the file.
+4. Backend computes metadata such as file name, extension, size, and checksum.
+5. Backend encodes the file into a frame-based video.
+6. Backend uploads the generated video to the private YouTube channel.
+7. Backend saves the mapping: original file -> YouTube video ID -> metadata.
+8. The user sees a success screen with the private video link or upload confirmation.
+9. Developers later log in to the channel, retrieve the video, download it, decode it, and restore the file.
 
-### 6. Demo and polish
-- Improve usability with clear step-by-step output.
-- Show before/after file info and success/failure states.
-- Make the project understandable to judges in under 5 minutes.
+## Practical Implementation Plan
 
-## Suggested Milestones
+### Phase 1: Stabilize the prototype
+- Turn the code in [main.py](main.py) into a modular library.
+- Keep the encoding and decoding logic working for a small test file.
+- Validate that a file can round-trip without corruption.
+- Add checksums to verify integrity.
 
-### Milestone 1: Working proof of concept
-- File can be encoded and decoded without loss.
-- Data is embedded into a video file successfully.
-- Recovery works reliably on the same generated sample.
+### Phase 2: Build the web app UI
+- Create a simple HTML page with a file input and upload flow.
+- Add progress/status feedback.
+- Keep it minimal so the demo is clear and fast.
 
-### Milestone 2: YouTube-compatible flow
-- The encoded output can be uploaded in a private video workflow.
-- Downloaded video can be processed and decoded back to the original data.
+### Phase 3: Build the backend API
+- Create a Flask or FastAPI app.
+- Add an upload endpoint.
+- Save the file in a temp directory.
+- Trigger the encoder pipeline.
+- Trigger the YouTube upload.
+- Return a success response to the frontend.
 
-### Milestone 3: Demo-ready product
-- A clean user flow for uploading, processing, and restoring a file.
-- Visual output explaining what is happening.
-- Final validation with a sample file that matches exactly.
+### Phase 4: Add YouTube integration
+- Set up a service account or channel-authorized credentials.
+- Verify upload works in private mode.
+- Restrict access to the team-owned channel.
+- Save the video metadata in a local record.
+
+### Phase 5: Build the developer retrieval path
+- Create a script or admin page that lists videos from the channel.
+- Download them locally.
+- Decode them using the reverse function.
+- Compare checksums and notify the developer if the restoration fails.
+
+### Phase 6: Demo polish
+- Show a clear summary page: uploaded file, generated video, YouTube link, and successful restore.
+- Keep the demo to one small file type first, then expand where feasible.
+
+## Recommended Tech Stack
+- Frontend: HTML, CSS, JavaScript
+- Backend: Python with Flask or FastAPI
+- Media logic: Pillow, numpy, imageio, moviepy
+- YouTube API: google-api-python-client
+- Metadata storage: JSON file for demo purposes, or SQLite/Postgres if needed later
+- Optional deployment: local host for demo, or a small hosted service if available
+
+## Scope Notes for Hackathon Demo
+The first working version should be intentionally narrow:
+- only a single demo file type or a small set of file types
+- limited file size
+- a simple private-channel upload flow
+- no broad production security work
+
+The demo should prove the concept, not solve all edge cases.
 
 ## Risks and Mitigation
 
-### Risk: Data loss during encoding or extraction
+### Risk: The frame-based approach is too limited for large files
 Mitigation:
-- Use checksums.
-- Include a metadata header for original file size and type.
-- Keep the encoding reversible and test with multiple file types.
+- Use small files for the demo.
+- Measure capacity early.
+- Keep a realistic “demo file size” target.
 
-### Risk: Video upload/download produces incompatible output
+### Risk: YouTube upload behavior may be inconsistent
 Mitigation:
-- Use a controlled generated video file before relying on YouTube.
-- Keep a local fallback path for validation.
-- Restrict the demo to an environment where the payload is known to survive the expected processing.
+- Validate on a known test video before the live demo.
+- Keep the upload flow backend-controlled and reproducible.
+- Use a team-owned private channel only.
 
-### Risk: Capacity limitations
+### Risk: Reconstructing the file may fail due to frame or data corruption
 Mitigation:
-- Estimate file size versus video capacity early.
-- Choose a realistic demo payload size and communicate limits clearly.
+- Add binary checksums and metadata headers.
+- Keep exact file size and original name stored with the upload record.
+- Add validation after decode.
 
-### Risk: Time constraints during a hackathon
+### Risk: Browser upload and backend pipeline create delays
 Mitigation:
-- Prioritize a working minimal demo over perfect generality.
-- Build modular components and avoid over-engineering.
+- Show a processing spinner and status updates.
+- Keep processing focused on a small demo input.
 
-## Recommended Demo Narrative
-- “Your laptop files are turned into YouTube private videos.”
-- “The video is uploaded privately and later downloaded.”
-- “The payload is decoded and restored to its original form.”
-- Show a small file such as a PDF, image, ZIP, or text file being transformed successfully.
+## Suggested Demo Narrative
+- “Users upload a file on the website.”
+- “The file is encoded into a private YouTube video.”
+- “The video is stored in the team’s private channel.”
+- “Developers download the video and reconstruct the original file.”
 
-## Recommended Execution Order
-1. Build a local encode/decode prototype with a sample file.
-2. Validate the round trip on different small test files.
-3. Add metadata and checksum verification.
-4. Design the YouTube upload/download integration.
-5. Create the demo UI or terminal flow.
-6. Test the full process and prepare the final short presentation.
+This is a clean and understandable project story for judges.
+
+## Recommended Deliverables
+1. A working webpage with a file upload form.
+2. A backend encoder that transforms file data into a generated video.
+3. A YouTube upload step for the team’s private channel.
+4. A developer-side decoder that restores the original file from the video.
+5. A short demo script showing a file being uploaded, stored, and recovered.
 
 ## Final Recommendation
-Keep the scope intentionally small and proof-of-concept focused. The key is demonstrating a complete end-to-end idea: taking data from a file, placing it into a YouTube private video, and extracting it back. That is a strong hackathon project because it is unusual, technically interesting, and easy to explain in a short demo.
+The best path is to treat [main.py](main.py) as a prototype, not the final product. We should preserve the core idea—binary data embedded into video frames—but wrap it in a public-facing upload flow and a private YouTube storage backend. That gives us a realistic hackathon demo with a clear story, a web interface, and a developer retrieval workflow.
