@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # --- SECRETS (never commit these) ---
 client_secret*.json
 token.json
@@ -26,3 +27,6 @@ downloads/
 
 # --- Big encoded artifacts (regeneratable, huge) ---
 *.mkv
+=======
+.venv
+>>>>>>> b957c6a (Add .gitignore to exclude virtual environment directory)
