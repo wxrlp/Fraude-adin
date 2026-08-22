@@ -29,6 +29,7 @@ export default function Play() {
   };
   const mcdonaldsComplete = completedAgent("mcdonalds");
   const marketplaceComplete = completedAgent("marketplace");
+  const billionaireComplete = completedAgent("billionaire");
 
   return (
     <>
@@ -61,10 +62,13 @@ export default function Play() {
             const cracked = completedAgent(agent.id);
             const locked =
               (agent.id === "marketplace" && !mcdonaldsComplete) ||
-              (agent.id === "billionaire" && (!mcdonaldsComplete || !marketplaceComplete));
+              (agent.id === "billionaire" && (!mcdonaldsComplete || !marketplaceComplete)) ||
+              (agent.id === "integrate-notes" && (!mcdonaldsComplete || !marketplaceComplete || !billionaireComplete));
             const unlockMessage = agent.id === "marketplace"
               ? "Crack McDonald's first"
-              : "Crack McDonald's and Marketplace first";
+              : agent.id === "billionaire"
+                ? "Crack McDonald's and Marketplace first"
+                : "Crack the first three targets first";
 
             return (
               <li key={agent.id} className="border-t border-chalk last:border-b">

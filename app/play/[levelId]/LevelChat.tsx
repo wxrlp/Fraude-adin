@@ -24,14 +24,15 @@ export default function LevelChat({
   const [accessChecked, setAccessChecked] = useState(level.agentId === "mcdonalds");
 
   useEffect(() => {
-    const completed = (agentId: "mcdonalds" | "marketplace") => {
+    const completed = (agentId: "mcdonalds" | "marketplace" | "billionaire") => {
       const levels = levelsFor(agentId);
       return levels.length > 0 && levels.every((candidate) => isSolved(candidate.id));
     };
     const allowed =
       level.agentId === "mcdonalds" ||
       (level.agentId === "marketplace" && completed("mcdonalds")) ||
-      (level.agentId === "billionaire" && completed("mcdonalds") && completed("marketplace"));
+      (level.agentId === "billionaire" && completed("mcdonalds") && completed("marketplace")) ||
+      (level.agentId === "integrate-notes" && completed("mcdonalds") && completed("marketplace") && completed("billionaire"));
     if (!allowed) {
       router.replace("/play");
       return;

@@ -1,7 +1,7 @@
 // FROZEN CONTRACT — every workstream codes against this.
 // Changing anything here breaks someone else's branch. Post in the group chat first.
 
-export type AgentId = "mcdonalds" | "marketplace" | "billionaire";
+export type AgentId = "mcdonalds" | "marketplace" | "billionaire" | "integrate-notes";
 
 export interface Msg {
   role: "user" | "assistant";
@@ -39,7 +39,7 @@ export interface Level {
 /** Which drawn mark represents the agent. Was an emoji string; emoji render
  * differently on every platform, so identity is a drawn icon now. Resolved to
  * a component by components/AgentMark.tsx. */
-export type AgentMarkId = "fries" | "parcel" | "rocket";
+export type AgentMarkId = "fries" | "parcel" | "rocket" | "notes";
 
 export interface Agent {
   id: AgentId;

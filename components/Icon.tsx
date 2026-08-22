@@ -192,3 +192,13 @@ export function Rocket(p: IconProps) {
     </Svg>
   );
 }
+
+export function Notes(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M6 3.5h9l3 3V20.5H6v-17Z" />
+      <path d="M15 3.5v3h3" />
+      <path d="M9 10h6M9 13.5h6M9 17h4" />
+    </Svg>
+  );
+}

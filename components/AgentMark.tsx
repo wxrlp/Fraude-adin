@@ -1,4 +1,4 @@
-import { Fries, Parcel, Rocket } from "./Icon";
+import { Fries, Notes, Parcel, Rocket } from "./Icon";
 import type { AgentMarkId } from "@/lib/types";
 
 // The agent registry stores a mark ID, not a component, so lib/agents stays
@@ -9,6 +9,7 @@ const MARKS: Record<AgentMarkId, (p: { className?: string; title?: string }) => 
   fries: Fries,
   parcel: Parcel,
   rocket: Rocket,
+  notes: Notes,
 };
 
 export default function AgentMark({

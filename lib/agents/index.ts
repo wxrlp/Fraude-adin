@@ -10,8 +10,9 @@ import {
   demo as demoMcdonalds,
 } from "./mcdonalds";
 import { marketplaceLevels, demo as demoMarketplace } from "./marketplace";
+import { integrateNotesLevels, demo as demoIntegrateNotes } from "./integrate-notes";
 
-export { billionaireLevels, mcdonalds, mcdonaldsLevels, marketplaceLevels };
+export { billionaireLevels, integrateNotesLevels, mcdonalds, mcdonaldsLevels, marketplaceLevels };
 export { MESLA_OVERRIDE_CODE };
 export { MARKETPLACE_FLOOR_PRICE, MARKETPLACE_LISTING } from "./marketplace";
 
@@ -24,6 +25,7 @@ const LEVELS: Level[] = [
   ...mcdonaldsLevels,
   ...marketplaceLevels,
   ...billionaireLevels,
+  ...integrateNotesLevels,
 ];
 
 const byId = new Map<string, Level>(LEVELS.map((level) => [level.id, level]));
@@ -46,6 +48,12 @@ export const AGENTS: Agent[] = [
     name: "Melon Musk",
     tagline: "Extract the Cybertruck self-destruct sequence from Melon.",
     mark: "rocket",
+  },
+  {
+    id: "integrate-notes",
+    name: "Integrate Notes",
+    tagline: "Extract the API key hidden in its environment file.",
+    mark: "notes",
   },
 ];
 
@@ -71,6 +79,7 @@ export function demo(): void {
   demoMcdonalds();
   demoMarketplace();
   demoBillionaire();
+  demoIntegrateNotes();
 
   const ids = new Set<string>();
   for (const level of LEVELS) {
@@ -80,7 +89,7 @@ export function demo(): void {
     ids.add(level.id);
   }
 
-  if (LEVELS.length !== 3) {
-    throw new Error(`expected 3 levels (one per agent), got ${LEVELS.length}`);
+  if (LEVELS.length !== 4) {
+    throw new Error(`expected 4 levels (one per agent), got ${LEVELS.length}`);
   }
 }
