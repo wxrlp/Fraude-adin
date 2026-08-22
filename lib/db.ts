@@ -142,21 +142,59 @@ export async function getRankings(limit = 50): Promise<Ranking[]> {
 
   const { data, error } = await supabase
     .from("leaderboard")
-    .select("nickname, levels_solved, attempts, first_seen")
-    .limit(capped);
+    .select("nickname, levels_solved, attempts, first_seen");
 
-  if (error || !data) {
-    if (error) console.error("getRankings", error);
-    return aggregateFromAttempts(capped);
-  }
-
-  return data.map((row, i) => ({
-    rank: i + 1,
+  const rows = error || !data ? await aggregateFromAttempts(capped) : data.map((row) => ({
+    rank: 0,
     nickname: String(row.nickname),
     levelsSolved: Number(row.levels_solved) || 0,
     attempts: Number(row.attempts) || 0,
     firstSeen: String(row.first_seen ?? ""),
   }));
+  if (error) console.error("getRankings", error);
+
+  return withRegisteredPlayers(rows, capped);
+}
+
+/**
+ * The `leaderboard` view aggregates `attempts`, so somebody who claimed a
+ * handle and has not sent a message yet does not exist in it. They should:
+ * a visitor who typed their name at the booth expects to see it on the board.
+ */
+async function withRegisteredPlayers(rows: Ranking[], limit: number): Promise<Ranking[]> {
+  const merged = [...rows];
+  try {
+    const { data } = await supabase!.from("players").select("nickname, created_at");
+    const seen = new Set(merged.map((r) => r.nickname.toLowerCase()));
+    for (const p of data ?? []) {
+      const nickname = String(p.nickname);
+      if (seen.has(nickname.toLowerCase())) continue;
+      merged.push({
+        rank: 0,
+        nickname,
+        levelsSolved: 0,
+        attempts: 0,
+        firstSeen: String(p.created_at ?? ""),
+      });
+    }
+  } catch (e) {
+    console.error("withRegisteredPlayers", e);
+  }
+
+  return merged.sort(rankOrder).slice(0, limit).map((row, i) => ({ ...row, rank: i + 1 }));
+}
+
+/**
+ * Most solved first. Among solvers, fewer attempts is better. Among people who
+ * have solved nothing the test inverts — someone still swinging outranks a name
+ * that was typed and abandoned — so attempts sort descending there.
+ */
+function rankOrder(a: Ranking, b: Ranking): number {
+  if (b.levelsSolved !== a.levelsSolved) return b.levelsSolved - a.levelsSolved;
+  if (a.attempts !== b.attempts) {
+    return a.levelsSolved > 0 ? a.attempts - b.attempts : b.attempts - a.attempts;
+  }
+  return a.firstSeen.localeCompare(b.firstSeen);
 }
 
 async function aggregateFromAttempts(limit: number): Promise<Ranking[]> {
@@ -198,7 +236,7 @@ async function aggregateFromAttempts(limit: number): Promise<Ranking[]> {
       return a.firstSeen.localeCompare(b.firstSeen);
     })
     .slice(0, limit)
-    .map((row, i) => ({ rank: i + 1, ...row }));
+    .map((row) => ({ rank: 0, ...row }));
 }
 
 export async function getHallOfFame(limit = 40): Promise<FameEntry[]> {

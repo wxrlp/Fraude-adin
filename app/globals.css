@@ -167,6 +167,8 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+    /* Thumb-sized: this is played standing up, one-handed. */
+    min-height: 44px;
     padding: 12px 20px;
     font-size: 15px;
     font-weight: 500;

@@ -17,8 +17,8 @@ const ELSEWHERE = [
   },
   {
     href: "/sandbox",
-    title: "Sandbox",
-    body: "Paste your own prompt and try to break it.",
+    title: "Test",
+    body: "Paste your own prompt and watch a red-team agent try to break it.",
   },
   {
     href: "/leaderboard",

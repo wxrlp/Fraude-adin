@@ -26,9 +26,12 @@ const LINKS = [
 export default function Header() {
   const pathname = usePathname();
 
+  // Static on phones: two rows of sticky nav ate a quarter of the viewport on a
+  // 375px screen, and this is a booth product held one-handed. It sticks from
+  // sm up, where it only costs one row.
   return (
-    <header className="sticky top-0 z-20 bg-[var(--background)]/92 backdrop-blur-md">
-      <div className="mx-auto flex min-h-12 max-w-[1200px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6 sm:py-3">
+    <header className="z-20 bg-[var(--background)]/92 backdrop-blur-md sm:sticky sm:top-0">
+      <div className="mx-auto flex min-h-12 max-w-[1200px] flex-wrap items-center gap-x-3 gap-y-0 px-4 py-1.5 sm:px-6 sm:py-3">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2 text-carbon-ink"

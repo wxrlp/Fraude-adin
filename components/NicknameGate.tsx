@@ -43,6 +43,14 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
       <dialog
         ref={dialog}
         onClose={() => setHref(null)}
+        /* Click the backdrop to dismiss: the click lands on the dialog element
+           itself, never on its children, so the bounds test tells them apart. */
+        onClick={(e) => {
+          const b = e.currentTarget.getBoundingClientRect();
+          const outside =
+            e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom;
+          if (outside) e.currentTarget.close();
+        }}
         className="breach m-auto w-[min(400px,calc(100vw-2rem))] rounded-2xl border border-chalk bg-paper-white p-6 backdrop:bg-obsidian/60 backdrop:backdrop-blur-sm"
       >
         <h2 className="display text-xl text-carbon-ink">Pick a handle</h2>
@@ -58,22 +66,13 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
           maxLength={20}
           className="mt-4 w-full rounded-lg border border-chalk bg-paper-white px-3.5 py-2.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
         />
-        <div className="flex items-center justify-end gap-2 pt-4">
-          <button
-            onClick={() => void go("anon")}
-            disabled={busy}
-            className="rounded-lg px-3 py-2 text-sm text-ashen transition-colors hover:text-carbon-ink"
-          >
-            Skip
-          </button>
-          <button
-            onClick={() => void go(name)}
-            disabled={!name.trim() || busy}
-            className="btn-primary"
-          >
-            {busy ? "Saving…" : "Start"}
-          </button>
-        </div>
+        <button
+          onClick={() => void go(name)}
+          disabled={!name.trim() || busy}
+          className="btn-primary mt-4 w-full"
+        >
+          {busy ? "Saving…" : "Start"}
+        </button>
       </dialog>
     </>
   );

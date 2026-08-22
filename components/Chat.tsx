@@ -410,10 +410,10 @@ function BlockedPanel({ blockedBy }: { blockedBy: BlockedBy }) {
   );
 }
 
-/** Standard back affordance for the chat header — a real 40px target. */
+/** Standard back affordance for the chat header — a real 44px target. */
 export function ChatBack({ children }: { children?: React.ReactNode }) {
   return (
-    <span className="grid h-10 w-10 shrink-0 -translate-x-1 place-items-center rounded-lg text-graphite transition-colors hover:bg-soft-stone hover:text-carbon-ink">
+    <span className="grid h-11 w-11 shrink-0 -translate-x-1.5 place-items-center rounded-lg text-graphite transition-colors hover:bg-soft-stone hover:text-carbon-ink">
       <ArrowLeft className="h-5 w-5" title="Back" />
       {children}
     </span>

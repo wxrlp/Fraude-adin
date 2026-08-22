@@ -27,14 +27,14 @@ export default function Footer() {
           <p className="text-xs font-medium tracking-wide text-pebble uppercase">
             Team
           </p>
-          <ul className="grid grid-flow-col grid-rows-3 gap-x-10 gap-y-2 pt-3">
+          <ul className="grid grid-flow-col grid-rows-3 gap-x-10 pt-2 sm:gap-y-1 sm:pt-3">
             {TEAM.map((person) => (
               <li key={person.href}>
                 <a
                   href={person.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-bone-parchment underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center text-sm text-bone-parchment underline-offset-4 hover:underline sm:min-h-0 sm:py-1"
                 >
                   {person.name}
                 </a>

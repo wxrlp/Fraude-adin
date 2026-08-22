@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
 import PageHeader from "@/app/_site/PageHeader";
-import { ArrowRight } from "@/components/Icon";
+import { ArrowRight, Refresh } from "@/components/Icon";
 import { NICKNAME_KEY } from "@/components/progress";
 import { allLevels } from "@/lib/agents";
 import Tabs from "./Tabs";
@@ -13,6 +13,14 @@ import Tabs from "./Tabs";
 // Play UI stores the handle in localStorage under `ab-nickname`.
 
 const REFRESH_MS = 10_000;
+
+// Gold, silver, bronze. Rank is the one place on this site where colour carries
+// meaning on its own, so these sit outside the accent ramp on purpose.
+const MEDAL: Record<number, string> = {
+  1: "#E3B341",
+  2: "#C7CCD1",
+  3: "#C2703F",
+};
 
 type Ranking = {
   rank: number;
@@ -32,6 +40,7 @@ export default function Leaderboard() {
   // Without this, the first paint before any fetch resolves showed the empty
   // state — "No breaks yet" flashed on a board that had plenty.
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     try {
@@ -41,31 +50,31 @@ export default function Leaderboard() {
     }
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const r = await fetch("/api/leaderboard", { cache: "no-store" });
-        const data = (await r.json()) as { configured?: boolean; rankings?: Ranking[] };
-        if (cancelled) return;
-        setConfigured(data.configured !== false);
-        setRankings(data.rankings ?? []);
-        setOk(true);
-      } catch {
-        if (!cancelled) setOk(false);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch("/api/leaderboard", { cache: "no-store" });
+      const data = (await r.json()) as { configured?: boolean; rankings?: Ranking[] };
+      setConfigured(data.configured !== false);
+      setRankings(data.rankings ?? []);
+      setOk(true);
+    } catch {
+      setOk(false);
+    } finally {
+      setLoading(false);
     }
+  }, []);
 
+  useEffect(() => {
     void load();
     const id = setInterval(() => void load(), REFRESH_MS);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
-  }, []);
+    return () => clearInterval(id);
+  }, [load]);
+
+  async function refresh() {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  }
 
   return (
     <>
@@ -75,7 +84,16 @@ export default function Leaderboard() {
         <PageHeader
           title="Leaderboard"
           subtitle="Who has cracked what, live from the floor."
-          meta="Refreshes every 10 seconds"
+          meta={
+            <button
+              onClick={() => void refresh()}
+              disabled={refreshing}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-chalk px-3.5 text-body font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
+            >
+              <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+              {refreshing ? "Refreshing" : "Refresh"}
+            </button>
+          }
         />
 
         <div className="pt-6">
@@ -144,7 +162,12 @@ export default function Leaderboard() {
                     mine ? "border border-clay bg-clay/12" : "border border-chalk bg-paper-white"
                   }`}
                 >
-                  <p className="tabular display text-3xl leading-none text-clay sm:text-hero">{row.rank}</p>
+                  <p
+                    className="tabular display text-3xl leading-none sm:text-hero"
+                    style={{ color: MEDAL[row.rank] }}
+                  >
+                    {row.rank}
+                  </p>
                   <p className="truncate pt-3 text-xl font-medium text-carbon-ink">
                     {row.nickname}
                   </p>
@@ -166,7 +189,7 @@ export default function Leaderboard() {
         )}
 
         {!loading && rankings.length > 0 && (
-          <ol className="mx-auto max-w-3xl pt-8">
+          <ol className="pt-8">
             {rankings.map((row) => {
               const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
               const podium = row.rank <= 3;
@@ -178,9 +201,8 @@ export default function Leaderboard() {
                   } ${mine ? "bg-clay/8 sm:px-3" : ""}`}
                 >
                   <span
-                    className={`tabular display w-8 shrink-0 text-2xl leading-none sm:w-12 sm:text-3xl ${
-                      podium ? "text-clay" : "text-mist"
-                    }`}
+                    className="tabular display w-8 shrink-0 text-2xl leading-none sm:w-12 sm:text-3xl"
+                    style={{ color: MEDAL[row.rank] ?? "var(--color-mist)" }}
                   >
                     {row.rank}
                   </span>

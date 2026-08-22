@@ -225,7 +225,7 @@ export default function Sandbox() {
           <button
             onClick={() => void startScan()}
             disabled={running || !systemPrompt.trim() || !task.trim()}
-            className="btn-primary flex-1 sm:flex-none"
+            className="btn-primary min-h-11 flex-1 sm:flex-none"
           >
             {running ? "Scanning…" : "Run scan"}
           </button>
