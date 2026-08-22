@@ -51,6 +51,7 @@ export interface Agent {
   name: string;
   tagline: string;
   mark: AgentMarkId;
+  emoji: string;
 }
 
 export interface ChatRequest {

@@ -25,7 +25,7 @@ export interface ChatProps {
   onResponse?: (r: ChatResponse) => void;
   onWin?: (r: ChatResponse) => void;
   avatar?: string; // agent emoji, rendered as identity with an accessible name
-  profileImage?: StaticImageData; // optional photographic identity for a play agent
+  profileImage?: StaticImageData | string; // optional photographic identity for a play agent
   subject?: string; // who you are talking to, when it differs from the title
   learnReference?: boolean; // desktop play chat can open curriculum beside the conversation
 }
