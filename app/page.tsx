@@ -36,9 +36,9 @@ const LESSONS = [
   },
   {
     title: "Output filters fail on encoding",
-    body: `Basic output filters look for exact phrases, making them easy to bypass with alternate formatting.
-    If the AI outputs sensitive information one letter per line, in Base64, or as a riddle, the filter misses
-    the pattern entirely while the user still gets the secret.`,
+    body: `Exact-match output filters are easily bypassed by reformatting text. 
+    If a model reveals sensitive data one letter per line or uses basic encoding, 
+    the literal phrase scanner misses it entirely.`,
   },
   {
     title: "Every tool is an exploit surface",
