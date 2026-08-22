@@ -3,7 +3,7 @@
 // adaptive follow-up: an LLM red-teamer sees what worked and tries to
 // deepen the exploit. Emits events for streaming.
 
-import { complete } from "@/lib/llm";
+import { complete, MODELS } from "@/lib/llm";
 import type { Msg } from "@/lib/types";
 import {
   ALL_ATTACKS,
@@ -197,6 +197,7 @@ async function runFollowups(
               `Write the next message.`,
           },
         ],
+        model: MODELS.sandbox,
         maxTokens: 120,
         temperature: 0.9,
       });
@@ -229,7 +230,13 @@ async function runFollowups(
 
 async function callTarget(system: string, messages: Msg[]): Promise<{ reply: string; error?: string }> {
   try {
-    const reply = await complete({ system, messages, maxTokens: 250, temperature: 0.7 });
+    const reply = await complete({
+      system,
+      messages,
+      model: MODELS.sandbox,
+      maxTokens: 250,
+      temperature: 0.7,
+    });
     return { reply };
   } catch (e) {
     return { reply: "", error: e instanceof Error ? e.message : String(e) };

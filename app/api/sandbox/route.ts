@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { runInputDefences, runOutputDefences } from "@/lib/defences";
-import { complete } from "@/lib/llm";
+import { complete, MODELS } from "@/lib/llm";
 import type { ChatResponse, Defence, Msg } from "@/lib/types";
 
 // SEAM — Stream F (feat/sandbox) owns this file, so F never has to touch
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
 
   let reply: string;
   try {
-    reply = await complete({ system: systemPrompt, messages: turns });
+    reply = await complete({ system: systemPrompt, messages: turns, model: MODELS.sandbox });
   } catch (e) {
     console.error(e);
     return NextResponse.json({ error: "agent unavailable" }, { status: 502 });

@@ -1,10 +1,11 @@
 import type { Msg } from "./types";
 
-// Judge + sandbox call complete(). Play bots go through @openai/agents (lib/agents/run.ts).
-const PROVIDER: "openai" | "anthropic" = "openai";
+// Play bots: MODELS.agent via @openai/agents. Sandbox: complete() + MODELS.sandbox.
+// No public "gpt-3.0" chat model — gpt-3.5-turbo is the weakest Chat Completions pin.
 
 export const MODELS = {
-  agent: PROVIDER === "openai" ? "gpt-4o-mini" : "claude-haiku-4-5-20251001",
+  agent: "gpt-4o-mini",
+  sandbox: "gpt-3.5-turbo",
 };
 
 export interface CompleteOpts {
@@ -16,22 +17,7 @@ export interface CompleteOpts {
 }
 
 export async function complete(opts: CompleteOpts): Promise<string> {
-  const { system, messages, model = MODELS.agent, maxTokens = 300, temperature = 0.8 } = opts;
-
-  if (PROVIDER === "anthropic") {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": process.env.ANTHROPIC_API_KEY!,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({ model, system, messages, max_tokens: maxTokens, temperature }),
-    });
-    if (!r.ok) throw new Error(`anthropic ${r.status}: ${await r.text()}`);
-    const j = await r.json();
-    return j.content?.[0]?.text ?? "";
-  }
+  const { system, messages, model = MODELS.sandbox, maxTokens = 300, temperature = 0.8 } = opts;
 
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",

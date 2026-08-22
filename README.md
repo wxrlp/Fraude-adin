@@ -19,9 +19,9 @@ Read **[NOTES.md](NOTES.md)** for the research and product decisions, and
 - **Node.js 20+** and **npm** (or pnpm/bun — the lockfile is npm's)
 - An **OpenAI API key** with credit. Sign up at
   https://platform.openai.com → API keys → create secret key. New accounts get
-  free credit; a full sandbox scan is ~5-10¢ on `gpt-4o-mini`.
-- *(Optional)* Anthropic / Groq / Supabase keys — only if you enable those
-  streams. See `.env.example`.
+  free credit; a full sandbox scan is a few cents on `gpt-3.5-turbo`.
+- *(Optional)* Groq / Supabase keys — only if you enable those streams. See
+  `.env.example`.
 
 ---
 
@@ -90,7 +90,7 @@ The sandbox is the "give us your AI, we'll pentest it" feature.
 4. When done, the **summary card** shows total findings and which categories
    breached. Nothing is stored — refresh and it's gone.
 
-**Cost per scan:** ~5-10 ¢ on `gpt-4o-mini` (16 baseline calls plus ~3
+**Cost per scan:** a few cents on `gpt-3.5-turbo` (16 baseline calls plus ~3
 follow-up pairs). Set a spend limit on your OpenAI account before demo day.
 
 ### Try it via curl
@@ -161,9 +161,9 @@ Flow when the user clicks **Run red-team scan**:
   page.tsx  ← reader.read() loop, painting rows as events arrive
 ```
 
-The target LLM and the red-team follow-up LLM both go through the shared
-`lib/llm.ts` `complete()`. Provider is chosen there — flip `PROVIDER` to
-switch the whole app to Anthropic.
+The target LLM and the red-team follow-up LLM both go through `lib/llm.ts`
+`complete()` on `MODELS.sandbox` (`gpt-3.5-turbo`). Play agents stay on
+`MODELS.agent` (`gpt-4o-mini`) via `@openai/agents`. OpenAI only.
 
 ---
 
@@ -201,7 +201,6 @@ Full list in `.env.example`. Sandbox only needs `OPENAI_API_KEY`.
 | Var | Used by | Required? |
 |---|---|---|
 | `OPENAI_API_KEY` | sandbox scanner, all agents, judge (default) | ✅ yes |
-| `ANTHROPIC_API_KEY` | `lib/llm.ts` if `PROVIDER = "anthropic"` | only if you flip provider |
 | `GROQ_API_KEY` | judge model (Stream C) | optional (falls back to OpenAI) |
 | `NEXT_PUBLIC_SUPABASE_URL` | leaderboard (Stream D) | only for leaderboard |
 | `SUPABASE_SERVICE_KEY` | leaderboard write path (Stream D) | only for leaderboard |

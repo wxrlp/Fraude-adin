@@ -82,7 +82,7 @@ owner do it. A 30-second message beats a 40-minute merge conflict at hour 19.
 | Path | State | Owner |
 |---|---|---|
 | `lib/types.ts` | **Frozen contract** — section 3 | nobody, it's frozen |
-| `lib/llm.ts` | `complete()` — OpenAI. Used by the **sandbox only** | shared |
+| `lib/llm.ts` | `complete()` — OpenAI only. Sandbox = `gpt-3.5-turbo`; play = `gpt-4o-mini` | shared |
 | `lib/agents/run.ts` | `runTargetAgent()` — the play bots, via `@openai/agents`. **Server-only, never import from a client component** | Stream A |
 | `lib/agents/{mcdonalds,marketplace,billionaire}.ts` | Three agents, one `Level` each, each with a `demo()` self-check | Stream A |
 | `lib/agents/index.ts` | Registry: `getLevel`, `allLevels`, `levelsFor`, `AGENTS` | Stream A |
