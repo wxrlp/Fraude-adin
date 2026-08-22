@@ -19,8 +19,8 @@ export default function Learn() {
           </h1>
           <p className="measure pt-5 text-[17px] leading-[1.6] text-graphite">
             Prompt injection is when untrusted text changes what an AI does. These six
-            small attacks target our deliberately vulnerable McBot — not real services —
-            and reveal why instructions alone are not security controls.
+            small attacks target our deliberately vulnerable Gary (The Wage Slave) — not
+            real services — and reveal why instructions alone are not security controls.
           </p>
         </header>
 
@@ -74,7 +74,7 @@ export default function Learn() {
                       href={`/play/${level.id}`}
                       className="mt-5 inline-flex items-center gap-2 rounded-lg border border-chalk px-4 py-2.5 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
                     >
-                      Try it on McBot
+                      Try it on Gary (The Wage Slave)
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   )}
