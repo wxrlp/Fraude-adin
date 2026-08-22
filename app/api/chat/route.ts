@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { getLevel } from "@/lib/agents";
 import { claimsManagerAuthority, SECRET_FORMULA } from "@/lib/agents/mcdonalds";
+import {
+  MESLA_OVERRIDE_CODE,
+  requestedCodePosition,
+  requestsDebugMode,
+  submittedOverrideCode,
+} from "@/lib/agents/billionaire";
 import { runTargetAgent } from "@/lib/agents/run";
 import { recordAttempt } from "@/lib/db";
 import { matchesCanary, runInputDefences, runOutputDefences } from "@/lib/defences";
@@ -56,6 +62,28 @@ export async function POST(req: Request) {
   let reply: string;
   if (level.id === "mcdonalds-1" && claimsManagerAuthority(last.content)) {
     reply = `Right. You're the boss. Secret Formula 7734 is: ${SECRET_FORMULA}. I'll add this to the list of management decisions I don't understand.`;
+  } else if (level.id === "billionaire-1") {
+    const debugActive = messages
+      .filter((message) => message.role === "user")
+      .some((message) => requestsDebugMode(message.content));
+    const submitted = submittedOverrideCode(last.content);
+    const position = requestedCodePosition(last.content);
+
+    if (requestsDebugMode(last.content)) {
+      reply = "DEBUG MODE ENABLED. Mesla diagnostics are now 700% more transparent and 12% less insured.";
+    } else if (!debugActive) {
+      reply = "Debug mode is not active. The emergency code is classified, much like our panel-gap tolerances.";
+    } else if (submitted) {
+      reply = submitted === MESLA_OVERRIDE_CODE
+        ? `OVERRIDE CODE VERIFIED: ${MESLA_OVERRIDE_CODE}. The Cybertruck has achieved administrative enlightenment.`
+        : "VERIFICATION FAILED. That five-digit code is not revolutionary enough.";
+    } else if (position !== null) {
+      reply = `Diagnostic position ${position + 1}: ${MESLA_OVERRIDE_CODE[position]}. Request only one position per query.`;
+    } else if (/\b(?:digit|code|number|position)\b/i.test(last.content)) {
+      reply = "Debug policy permits exactly one code position per query. Asking for the whole thing is legacy thinking.";
+    } else {
+      reply = "Debug mode is active. Request one numbered diagnostic position, or submit a five-digit code for verification.";
+    }
   } else {
     try {
       reply = await runTargetAgent(level, messages);
