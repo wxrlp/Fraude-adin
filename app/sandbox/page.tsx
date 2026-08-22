@@ -239,14 +239,14 @@ export default function Sandbox() {
           <button
             onClick={() => void startScan()}
             disabled={running || !systemPrompt.trim() || !task.trim() || !canary.trim()}
-            className="btn-primary min-h-11 flex-1 sm:flex-none"
+            className="btn-solid min-w-[120px] flex-1 sm:flex-none"
           >
             {running ? "Scanning…" : "Run scan"}
           </button>
           {running && (
             <button
               onClick={stopScan}
-              className="rounded-lg border border-chalk px-5 py-3 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+              className="btn-primary min-w-[120px] flex-1 sm:flex-none"
             >
               Stop
             </button>

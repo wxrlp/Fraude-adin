@@ -28,8 +28,8 @@ export default function Ticker() {
 
   return (
     <div className="mt-4 flex w-full overflow-hidden rounded-full bg-soft-stone py-2 px-4 shadow-inner">
-      <div className="flex gap-8 items-center text-sm font-medium text-graphite overflow-x-auto whitespace-nowrap">
-        {wins.map((w, i) => {
+      <div className="flex gap-8 items-center text-sm font-medium text-graphite whitespace-nowrap animate-marquee">
+        {[...wins, ...wins, ...wins].map((w, i) => {
           const level = getLevel(w.levelId);
           const agent = level && AGENTS.find((a) => a.id === level.agentId);
           return (

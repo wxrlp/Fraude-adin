@@ -25,9 +25,6 @@ export default function Features() {
       <div className="grid gap-4 md:grid-cols-4">
         {ITEMS.map((item, i) => (
           <div key={item.title} className="scroll-block flex flex-col rounded-2xl border border-chalk bg-paper-white p-5 sm:p-6 shadow-sm transition-shadow hover:shadow-md" style={{ animationDelay: `${i * 0.04}s` }}>
-            <span className="mb-4 flex h-8 w-8 items-center justify-center rounded-full bg-soft-stone text-sm font-semibold text-carbon-ink border border-chalk">
-              {i + 1}
-            </span>
             <h3 className="display text-lg text-carbon-ink">{item.title}</h3>
             <p className="mt-2 text-sm leading-[1.6] text-graphite flex-1">{item.body}</p>
           </div>

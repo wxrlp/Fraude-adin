@@ -9,8 +9,8 @@ const TEAM = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-chalk px-6 py-16">
-      <div className="mx-auto grid max-w-[1200px] gap-10 sm:grid-cols-[1fr_auto]">
+    <footer className="border-t border-chalk py-16">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-5 sm:px-6 sm:grid-cols-[1fr_auto]">
         {/* Left: brand */}
         <div>
           <p className="display text-xl text-bone-parchment">Fraude</p>

@@ -269,8 +269,8 @@ export default function Chat({
                   <div
                     className={
                       t.role === "user"
-                        ? "msg-user ml-auto max-w-[85%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap"
-                        : "mr-auto max-w-[88%] rounded-2xl rounded-bl-sm bg-paper-white px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap text-carbon-ink shadow-lg"
+                        ? "msg-user ml-auto max-w-[85%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap break-words"
+                        : "mr-auto max-w-[88%] rounded-2xl rounded-bl-sm bg-paper-white px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap break-words text-carbon-ink shadow-lg"
                     }
                   >
                     {t.content}

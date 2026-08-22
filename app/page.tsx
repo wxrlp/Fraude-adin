@@ -77,8 +77,8 @@ export default function Home() {
         <Features />
 
         {/* Agent roster */}
-        <section className="bg-soft-stone px-5 py-14 sm:px-6 sm:py-18">
-          <div className="mx-auto max-w-[1200px]">
+        <section className="bg-soft-stone py-14 sm:py-18">
+          <div className="mx-auto max-w-[1200px] px-5 sm:px-6">
             <h2 className="display text-[26px] leading-[1.15] text-carbon-ink sm:text-[34px]">
               Test out your attack
             </h2>

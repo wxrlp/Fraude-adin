@@ -65,6 +65,7 @@ export default function HallOfFame() {
 
   async function handleRefresh() {
     setRefreshing(true);
+    setLoading(true);
     try {
       const r = await fetch("/api/leaderboard/hall-of-fame", { cache: "no-store" });
       const data = await r.json();
@@ -74,6 +75,7 @@ export default function HallOfFame() {
     } catch {
       setOk(false);
     } finally {
+      setLoading(false);
       setRefreshing(false);
     }
   }
@@ -87,19 +89,6 @@ export default function HallOfFame() {
           <PageHeader
             title="Hall of Fame"
             subtitle="The prompts that actually worked, in the words of whoever wrote them."
-            meta={
-              <div className="flex flex-col items-end gap-1">
-                <button
-                  onClick={() => void handleRefresh()}
-                  disabled={refreshing}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-chalk px-3.5 text-body font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
-                >
-                  <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-                  {refreshing ? "Refreshing" : "Refresh"}
-                </button>
-                <span className="text-[12px] text-ashen">Auto-refreshes every 10s</span>
-              </div>
-            }
           />
         </div>
 
@@ -153,19 +142,61 @@ export default function HallOfFame() {
 
         {!loading && wins.length > 0 && (
           <>
-            <div className="mt-8 flex justify-end">
-              <select
-                value={filterAgent}
-                onChange={(e) => setFilterAgent(e.target.value)}
-                className="rounded-lg border border-chalk bg-paper-white px-3 py-1.5 text-sm text-carbon-ink outline-none"
-              >
-                <option value="all">All Agents</option>
+            <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              {/* Laptop: Filter Buttons */}
+              <div className="hidden sm:flex flex-wrap gap-2">
+                <button
+                  onClick={() => setFilterAgent('all')}
+                  className={`rounded-lg px-4 py-2 text-[14px] font-medium transition-colors ${
+                    filterAgent === 'all'
+                      ? 'bg-carbon-ink text-paper-white'
+                      : 'border border-chalk bg-paper-white text-carbon-ink hover:bg-soft-stone'
+                  }`}
+                >
+                  All Agents
+                </button>
                 {AGENTS.map((a) => (
-                  <option key={a.id} value={a.name}>
+                  <button
+                    key={a.id}
+                    onClick={() => setFilterAgent(a.name)}
+                    className={`rounded-lg px-4 py-2 text-[14px] font-medium transition-colors ${
+                      filterAgent === a.name
+                        ? 'bg-carbon-ink text-paper-white'
+                        : 'border border-chalk bg-paper-white text-carbon-ink hover:bg-soft-stone'
+                    }`}
+                  >
                     {a.name}
-                  </option>
+                  </button>
                 ))}
-              </select>
+              </div>
+
+              {/* Mobile: Dropdown and Refresh Button */}
+              <div className="flex w-full items-start justify-between gap-3 sm:w-auto">
+                <select
+                  value={filterAgent}
+                  onChange={(e) => setFilterAgent(e.target.value)}
+                  className="sm:hidden flex-1 min-h-[44px] rounded-lg border border-chalk bg-paper-white px-3 py-2 text-[15px] font-medium text-carbon-ink outline-none focus:border-ashen"
+                >
+                  <option value="all">All Agents</option>
+                  {AGENTS.map((a) => (
+                    <option key={a.id} value={a.name}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <button
+                    onClick={() => void handleRefresh()}
+                    disabled={refreshing}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-chalk bg-paper-white px-4 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
+                  >
+                    <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                    {refreshing ? "Refreshing" : "Refresh"}
+                  </button>
+                  <span className="text-[12px] text-ashen pr-1">Auto-refreshes every 10s</span>
+                </div>
+              </div>
             </div>
             <ul className="pt-6 lg:grid lg:grid-cols-2 lg:gap-x-10">
               {wins

@@ -78,6 +78,7 @@ export default function Leaderboard() {
 
   async function refresh() {
     setRefreshing(true);
+    setLoading(true);
     await load();
     setRefreshing(false);
   }
@@ -91,14 +92,17 @@ export default function Leaderboard() {
           title="Leaderboard"
           subtitle="Who has cracked what, live from the floor. See the top rankings of players who have successfully outsmarted the agents."
           meta={
-            <button
-              onClick={() => void refresh()}
-              disabled={refreshing}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-chalk px-3.5 text-body font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
-            >
-              <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-              {refreshing ? "Refreshing" : "Refresh"}
-            </button>
+            <div className="flex flex-col items-end gap-1">
+              <button
+                onClick={() => void refresh()}
+                disabled={refreshing}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-chalk px-3.5 text-body font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
+              >
+                <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                {refreshing ? "Refreshing" : "Refresh"}
+              </button>
+              <span className="text-[12px] text-ashen">Auto-refreshes every 10s</span>
+            </div>
           }
         />
 
@@ -216,7 +220,7 @@ export default function Leaderboard() {
                   key={row.nickname}
                   className={`flex items-center gap-4 border-t border-chalk py-4 last:border-b sm:gap-6 sm:py-5 ${
                     podium ? "lg:hidden" : ""
-                  } ${mine ? "bg-clay/8 sm:px-3" : ""}`}
+                  } ${mine ? "bg-clay/8 -mx-3 px-3 rounded-xl sm:-mx-4 sm:px-4" : ""}`}
                 >
                   <span
                     className="tabular display w-8 shrink-0 text-2xl leading-none sm:w-12 sm:text-3xl"
