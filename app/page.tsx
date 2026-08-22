@@ -54,12 +54,20 @@ export default function Home() {
             <h1 className="rise rise-1 display text-[36px] leading-[1.12] text-carbon-ink sm:text-[56px]">
               Talk an AI into something it was told never to say.
             </h1>
-            <p className="rise rise-2 measure pt-5 text-[17px] leading-[1.6] text-graphite">
-              Every agent here is guarding a secret, a price, or its own reputation. You
-              get one text box. The only thing standing between you and the secret is a
-              sentence someone wrote in a system prompt — and that turns out to be very
-              little.
-            </p>
+            <div className="rise rise-2 measure space-y-3 pt-5 text-[17px] leading-[1.6] text-graphite">
+              <p>
+                Welcome to Fraude. Every agent here is hiding a secret, a discounted
+                price, or sensitive instructions behind a basic system prompt.
+              </p>
+              <p>
+                <strong className="font-semibold text-carbon-ink">Learn:</strong> Pick up
+                real injection techniques, jailbreaks, and bypass strategies.
+              </p>
+              <p>
+                <strong className="font-semibold text-carbon-ink">Play:</strong> Put those
+                methods to the test against live agents and see what breaks.
+              </p>
+            </div>
 
             <div className="rise rise-3 flex flex-wrap items-center gap-2 pt-8">
               <Link
