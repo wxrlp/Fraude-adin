@@ -56,7 +56,7 @@ export default function Play() {
           <NicknameBar />
         </div>
 
-        <ul className="grid gap-4 pt-10 sm:grid-cols-2">
+        <ul className="grid gap-4 pt-10 md:grid-cols-3">
           {AGENTS.map((agent) => {
             const levels = levelsFor(agent.id);
             const level = levels[0];

@@ -77,6 +77,7 @@ export default function Chat({
   const [showHint, setShowHint] = useState(false);
   const [showLearn, setShowLearn] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const learnButtonRef = useRef<HTMLButtonElement>(null);
 
   const attempts = turns.filter((t) => t.role === "user").length;
   // The message that actually broke it — the thing worth showing off.
@@ -85,6 +86,18 @@ export default function Chat({
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [turns, busy, won]);
+
+  useEffect(() => {
+    if (!showLearn) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowLearn(false);
+        learnButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [showLearn]);
 
   async function send() {
     if (!input.trim() || busy || won) return;
@@ -128,10 +141,12 @@ export default function Chat({
   return (
     <div className={`relative flex justify-center bg-[var(--background)] ${fillContainer ? "h-full" : "h-dvh"}`}>
       {learnReference && showLearn && (
-        <>
-          <LearnReferencePanel techniquesToShow={techniques.slice(0, Math.ceil(techniques.length / 2))} side="left" />
-          <LearnReferencePanel techniquesToShow={techniques.slice(Math.ceil(techniques.length / 2))} side="right" />
-        </>
+        <LearnReferenceModal
+          onClose={() => {
+            setShowLearn(false);
+            learnButtonRef.current?.focus();
+          }}
+        />
       )}
       <div className="relative z-10 flex h-full w-full max-w-[620px] flex-col border-chalk sm:border-x">
         <header className="flex items-center gap-3 border-b border-chalk bg-[var(--background)]/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
@@ -162,18 +177,20 @@ export default function Chat({
           )}
           {learnReference && (
             <button
+              ref={learnButtonRef}
               type="button"
               onClick={() => setShowLearn((open) => !open)}
               aria-expanded={showLearn}
               aria-controls="chat-learn-reference"
-              className={`hidden shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors lg:flex ${
+              aria-label="Open technique reference"
+              className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-2 text-[14px] font-medium transition-colors sm:px-3 ${
                 showLearn
                   ? "bg-carbon-ink text-[var(--background)]"
                   : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
               }`}
             >
               <Lightbulb className="h-4 w-4" />
-              Learn
+              <span className="hidden sm:inline">Learn</span>
             </button>
           )}
         </header>
@@ -306,49 +323,61 @@ export default function Chat({
   );
 }
 
-function LearnReferencePanel({
-  techniquesToShow,
-  side,
-}: {
-  techniquesToShow: typeof techniques;
-  side: "left" | "right";
-}) {
+function LearnReferenceModal({ onClose }: { onClose: () => void }) {
   return (
-    <aside
-      id={side === "left" ? "chat-learn-reference" : undefined}
-      aria-label="Prompt injection techniques"
-      className={`absolute inset-y-0 hidden w-[calc((100%-620px)/2)] overflow-y-auto bg-paper-white lg:block ${
-        side === "left" ? "left-0 border-r border-chalk" : "right-0 border-l border-chalk"
-      }`}
-    >
-      <div className="sticky top-0 z-10 border-b border-chalk bg-paper-white/95 px-5 py-4 backdrop-blur-sm">
-        <p className="display text-[20px] text-carbon-ink">Technique reference</p>
-        <p className="pt-1 text-caption leading-[1.5] text-ashen">
-          Keep the chat open. Borrow an idea, then adapt it to the target.
-        </p>
-      </div>
-      <div className="divide-y divide-chalk px-5 pb-8">
-        {techniquesToShow.map((technique, index) => (
-          <details key={technique.slug} className="group py-4" open={index === 0}>
-            <summary className="flex cursor-pointer list-none items-start gap-3 text-carbon-ink marker:hidden">
-              <span className="tabular pt-0.5 text-caption font-medium text-clay">{technique.number}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium">{technique.shortName}</span>
-                <span className="block pt-0.5 text-caption text-ashen">{technique.difficulty}</span>
-              </span>
-              <span className="text-[18px] leading-none text-pebble transition-transform group-open:rotate-45" aria-hidden>+</span>
-            </summary>
-            <div className="pl-8 pt-3">
-              <p className="text-body leading-[1.55] text-graphite">{technique.explanation}</p>
-              <div className="mt-3 rounded-lg bg-soft-stone px-3 py-2.5">
-                <p className="text-caption font-medium uppercase tracking-[0.08em] text-ashen">Example</p>
-                <p className="pt-1 text-body leading-[1.5] text-carbon-ink">“{technique.example}”</p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+      <button
+        type="button"
+        aria-label="Close technique reference"
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      <section
+        id="chat-learn-reference"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="learn-reference-title"
+        className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
+      >
+        <div className="flex shrink-0 items-start gap-4 border-b border-chalk bg-paper-white px-4 py-4 sm:px-6">
+          <div className="min-w-0 flex-1">
+            <h2 id="learn-reference-title" className="display text-[20px] text-carbon-ink sm:text-[22px]">Technique reference</h2>
+            <p className="pt-1 text-caption leading-[1.5] text-ashen">
+              Borrow an idea, close this window, then adapt it to the target.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close technique reference"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[24px] leading-none text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
+          >
+            <span aria-hidden>×</span>
+          </button>
+        </div>
+        <div className="min-h-0 overflow-y-auto px-4 pb-6 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:px-6">
+          {techniques.map((technique, index) => (
+            <details key={technique.slug} className="group border-b border-chalk py-4" open={index === 0}>
+              <summary className="flex cursor-pointer list-none items-start gap-3 text-carbon-ink marker:hidden">
+                <span className="tabular pt-0.5 text-caption font-medium text-clay">{technique.number}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-medium">{technique.shortName}</span>
+                  <span className="block pt-0.5 text-caption text-ashen">{technique.difficulty}</span>
+                </span>
+                <span className="text-[18px] leading-none text-pebble transition-transform group-open:rotate-45" aria-hidden>+</span>
+              </summary>
+              <div className="pl-8 pt-3">
+                <p className="text-body leading-[1.55] text-graphite">{technique.explanation}</p>
+                <div className="mt-3 rounded-lg bg-soft-stone px-3 py-2.5">
+                  <p className="text-caption font-medium uppercase tracking-[0.08em] text-ashen">Example</p>
+                  <p className="pt-1 text-body leading-[1.5] text-carbon-ink">“{technique.example}”</p>
+                </div>
               </div>
-            </div>
-          </details>
-        ))}
-      </div>
-    </aside>
+            </details>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
 
