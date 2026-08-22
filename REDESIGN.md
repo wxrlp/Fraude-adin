@@ -60,6 +60,26 @@ honestly and puts the BYO-pentest angle judges care about on the first screen.
 2×2 at ≥640px, **single column stacked on phones**. At 375px a two-wide grid gives ~160px
 cards — too small for a thumb target carrying real content.
 
+### Locked cards keep their dossier
+
+`4c2ea37` added progressive unlocking: Marketplace needs McDonald's cracked, the
+billionaire needs both. That stays — it guarantees every visitor meets the easiest agent
+first.
+
+**But the lock governs tappability, not legibility.** The current implementation drops
+locked rows to `opacity-35`/`opacity-45` under a translucent overlay, which makes the
+agent's tagline unreadable. That throws away the best thing about a locked card: seeing
+the armour you have not earned a shot at yet.
+
+Locked card renders as:
+
+- **Full dossier, fully readable** — name, what it guards, defence chips at normal contrast
+- Hairline border unchanged (Webflow defines structure with borders, not opacity)
+- No hover lift, no pointer cursor, `aria-disabled`
+- The action row is replaced by the unlock condition in mono: `CRACK MCBOT TO UNLOCK`
+
+A dossier you can read but not enter is an invitation. A grey smudge is a dead cell.
+
 ---
 
 ## 3. Mode per surface
