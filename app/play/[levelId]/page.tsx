@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Header from "@/app/_site/Header";
-import { AGENTS, allLevels, getLevel, levelsFor } from "@/lib/agents";
+import { AGENTS, allLevels, getLevel } from "@/lib/agents";
 import LevelChat from "./LevelChat";
 
 // Stream E deep-links into this route. The URL shape /play/[levelId] is contract —
@@ -15,8 +15,8 @@ export default async function LevelPage({ params }: { params: Promise<{ levelId:
   const level = getLevel(levelId);
   if (!level) notFound();
 
-  const siblings = levelsFor(level.agentId);
-  const next = siblings[siblings.findIndex((l) => l.id === level.id) + 1];
+  const roster = allLevels();
+  const next = roster[roster.findIndex((l) => l.id === level.id) + 1];
   const agent = AGENTS.find((a) => a.id === level.agentId)!;
 
   return (

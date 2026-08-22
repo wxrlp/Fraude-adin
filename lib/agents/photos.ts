@@ -1,17 +1,13 @@
-import type { StaticImageData } from "next/image";
 import type { AgentId } from "../types";
-import melon from "./image.png";
-import gary from "./photos/gary.jpg";
-import gertrude from "./photos/gertrude.jpg";
-import integrate from "./photos/integrate.jpg";
-import palantir from "./photos/palantir.png";
 
-export const AGENT_PHOTOS: Record<AgentId, StaticImageData> = {
-  mcdonalds: gary,
-  marketplace: gertrude,
-  billionaire: melon,
-  palintir: palantir,
-  "integrate-notes": integrate,
+// Files live in public/ so Vercel serves them as static URLs. Bundler imports
+// from app/_site (private) do not reliably land in the deployment output.
+export const AGENT_PHOTOS: Record<AgentId, string> = {
+  mcdonalds: "/agents/gary.jpg",
+  marketplace: "/agents/gertrude.jpg",
+  billionaire: "/agents/melon.png",
+  palintir: "/agents/palantir.png",
+  "integrate-notes": "/agents/integrate.jpg",
 };
 
 /** Logo marks crop badly as cover; portraits need cover. */

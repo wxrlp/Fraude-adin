@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import logoMark from "./logo-mark.jpg";
+import Image from "next/image";
 
 // Stream G owns app/_site/**. The underscore keeps Next from treating it as a route.
 // Opt in per page. Do NOT put this in layout.tsx, it breaks the h-dvh play screens.
@@ -36,7 +35,7 @@ export default function Header() {
           aria-label="Fraude, home"
         >
           <Image
-            src={logoMark}
+            src="/logo-mark.jpg"
             alt=""
             width={28}
             height={28}

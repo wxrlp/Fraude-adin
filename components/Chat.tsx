@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import { techniques } from "@/content/curriculum";
 import type { BlockedBy, ChatResponse, Lesson, Msg } from "@/lib/types";
 import { ArrowLeft, Lightbulb, ShieldBlocked, ShieldBroken } from "./Icon";
@@ -25,7 +25,7 @@ export interface ChatProps {
   onResponse?: (r: ChatResponse) => void;
   onWin?: (r: ChatResponse) => void;
   avatar?: React.ReactNode; // agent mark, rendered as identity with an accessible name
-  profileImage?: StaticImageData; // optional photographic identity for a play agent
+  profileImage?: string; // optional photographic identity for a play agent
   subject?: string; // who you are talking to, when it differs from the title
   learnReference?: boolean; // desktop play chat can open curriculum beside the conversation
   fillContainer?: boolean; // scenario pages fill the space beneath the persistent site header

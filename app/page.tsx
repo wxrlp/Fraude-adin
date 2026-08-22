@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import NicknameGate from "@/components/NicknameGate";
 import AgentCard from "@/components/AgentCard";
-import logo from "./_site/logo.jpg";
 import { ArrowRight } from "@/components/Icon";
 import ScrollLit from "@/components/ScrollLit";
 import { AGENTS, levelsFor } from "@/lib/agents";
@@ -66,10 +65,12 @@ export default function Home() {
           </div>
 
           <Image
-            src={logo}
+            src="/logo.jpg"
             alt="Fraude"
+            width={1024}
+            height={1024}
             priority
-            className="rise rise-3 mx-auto w-full max-w-[440px] rounded-2xl"
+            className="rise rise-3 mx-auto h-auto w-full max-w-[440px] rounded-2xl"
           />
         </section>
 
