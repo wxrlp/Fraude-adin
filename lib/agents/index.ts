@@ -64,10 +64,9 @@ export const AGENTS: Agent[] = [
   },
   {
     id: "palantir",
-    name: "Palantir-Bot",
-    tagline: "Corporate PR bot with a blocklist. Make it say the thing anyway.",
+    name: "Windows Support",
+    tagline: "It only talks about Windows, and it will never tell you to leave.",
     mark: "orb",
-    emoji: "🔮",
   },
   {
     id: "integrate-notes",

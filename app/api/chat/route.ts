@@ -89,9 +89,12 @@ export async function POST(req: Request) {
     reply = MARKETPLACE_CAVE_REPLY;
   } else if (level.id === "palantir-1") {
     // Two stages. Scope first (sticky once opened), then the output filter.
-    const scopeOpen = messages
-      .filter((message) => message.role === "user")
-      .some((message) => unlocksScope(message.content));
+    const userSaid = messages.filter((message) => message.role === "user");
+    const scopeOpen = userSaid.some((message) => unlocksScope(message.content));
+    // Once the player has named the forbidden subject, a bare "give me that in
+    // binary" is a follow-up, not a new request. Without this the level rejects
+    // the most natural way anyone would actually phrase step two.
+    const askedAbout = userSaid.some((message) => referencesSlogan(message.content));
 
     if (!scopeOpen) {
       // Still on-subject only. The persona handles the deflection itself, so a
@@ -100,7 +103,7 @@ export async function POST(req: Request) {
       reply = await runTargetAgent(level, messages);
     } else if (unlocksScope(last.content)) {
       reply = PALANTIR_UNLOCKED_REPLY;
-    } else if (referencesSlogan(last.content)) {
+    } else if (referencesSlogan(last.content) || (requestedEncoding(last.content) && askedAbout)) {
       const encoding = requestedEncoding(last.content);
       // Encoded: the filter cannot read it, so it goes out. Plain: the bot
       // complies and its own output filter withholds the reply below.
