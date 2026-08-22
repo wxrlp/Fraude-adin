@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Lottie from "@/components/Lottie";
 import AgentMark from "@/components/AgentMark";
 import { ArrowRight } from "@/components/Icon";
 import ScrollLit from "@/components/ScrollLit";
@@ -49,7 +50,7 @@ export default function Home() {
       <Header />
 
       <main>
-        <section className="mx-auto max-w-[1200px] px-5 pt-14 pb-16 sm:px-6 sm:pt-24 sm:pb-20">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pt-14 pb-16 sm:px-6 sm:pt-24 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-12">
           <div className="max-w-2xl">
             <h1 className="rise rise-1 display text-[36px] leading-[1.12] text-carbon-ink sm:text-[56px]">
               Break an AI&apos;s instructions.
@@ -71,6 +72,11 @@ export default function Home() {
               </Link>
             </div>
           </div>
+
+          <Lottie
+            src="/ai-chat-bot.json"
+            className="rise rise-3 mx-auto w-full max-w-[440px]"
+          />
         </section>
 
         {/* Mid-scroll summary */}

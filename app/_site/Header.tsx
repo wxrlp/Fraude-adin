@@ -17,10 +17,10 @@ import { FraudeMark } from "@/components/Icon";
 // reachable one tap deeper from /leaderboard.
 
 const LINKS = [
-  { href: "/play", label: "Play" },
+  { href: "/play", label: "Challenges" },
   { href: "/learn", label: "Learn" },
-  { href: "/sandbox", label: "Sandbox" },
-  { href: "/leaderboard", label: "Board" },
+  { href: "/sandbox", label: "Test" },
+  { href: "/leaderboard", label: "Leaderboard" },
 ];
 
 export default function Header() {
@@ -64,7 +64,7 @@ export default function Header() {
             Hall of fame
           </Link>
           <Link href="/play" className="btn-solid">
-            Let&apos;s go
+            Begin challenges
           </Link>
         </div>
       </div>
