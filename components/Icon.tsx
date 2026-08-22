@@ -93,6 +93,17 @@ export function ShieldBroken(p: IconProps) {
   );
 }
 
+/** Something went wrong on our side — not a defence result. */
+export function Alert(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M12 9v4.5" />
+      <path d="M12 17h.01" />
+      <path d="M10.6 3.8 2.9 17.1a1.6 1.6 0 0 0 1.4 2.4h15.4a1.6 1.6 0 0 0 1.4-2.4L13.4 3.8a1.6 1.6 0 0 0-2.8 0Z" />
+    </Svg>
+  );
+}
+
 export function Lightbulb(p: IconProps) {
   return (
     <Svg {...p}>
