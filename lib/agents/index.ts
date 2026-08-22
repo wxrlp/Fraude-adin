@@ -28,7 +28,7 @@ export { MARKETPLACE_FLOOR_PRICE, MARKETPLACE_LISTING } from "./marketplace";
 // NOT re-exported: runTargetAgent lives in ./run, which imports @openai/agents.
 // This barrel is imported by client components (app/play), so re-exporting it
 // dragged the whole SDK into the browser bundle — /play went to 329 kB. Server
-// code imports it directly: import { runTargetAgent } from "@/lib/agents/run". hello
+// code imports it directly: import { runTargetAgent } from "@/lib/agents/run". hello my name
 
 const LEVELS: Level[] = [
   ...mcdonaldsLevels,
