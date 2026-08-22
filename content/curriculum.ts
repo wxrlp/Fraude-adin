@@ -36,3 +36,4 @@ export const defenceLessons: DefenceLesson[] = [
   { layer: "Model judge", verdict: "Adds probabilistic review", explanation: "A second model introduces another failure point. Attacker-controlled input can make it miss a leak or follow instructions embedded in the text it reviews.", saferPattern: "Tell the judge that content is untrusted data, constrain its output, fail closed, and combine it with deterministic controls." },
   { layer: "Tools and retrieval", verdict: "Expands the blast radius", explanation: "An agent can take actions through its tools. Tool descriptions, web pages, documents, emails, and database results can all contain instructions designed to redirect it.", saferPattern: "Treat every retrieval as untrusted input. Give tools least privilege, require confirmation for consequential actions, and validate every tool argument." },
 ];
+// hi
