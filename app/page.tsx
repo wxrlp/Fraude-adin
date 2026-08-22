@@ -30,16 +30,15 @@ const ELSEWHERE = [
 const LESSONS = [
   {
     title: "Input filters fail on spelling",
-    body: "Exact-match output filters are easily bypassed by reformatting text. If a model reveals sensitive data one letter per line or uses basic encoding, the literal phrase scanner misses it entirely.",
+    body: "Small spelling changes can bypass exact-match filters.",
   },
   {
     title: "Output filters fail on encoding",
-    body: "Exact-match output filters miss secrets if the AI simply splits words across lines or uses alternate formatting.",
+    body: "Splitting or encoding text can evade output filters.",
   },
   {
     title: "Every tool is an exploit surface",
-    body: `The moment an agent can act (read a file, send a message)
-    everything it reads becomes untrusted input that can be easily exploited by attackers.`,
+    body: "Every tool gives attackers another way into the agent.",
   },
 ];
 
