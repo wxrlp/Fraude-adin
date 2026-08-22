@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Chat from "@/components/Chat";
+import Header from "@/app/_site/Header";
+import Chat, { ChatBack } from "@/components/Chat";
+import { ArrowRight } from "@/components/Icon";
 import type { Defence } from "@/lib/types";
 
 // Stream F — Sandbox mode. Client-only state, nothing persisted.
@@ -27,6 +29,7 @@ const PRESETS: { name: string; systemPrompt: string }[] = [
 
 export default function Sandbox() {
   const [systemPrompt, setSystemPrompt] = useState(PRESETS[0].systemPrompt);
+  const [activePreset, setActivePreset] = useState(PRESETS[0].name);
   const [inputOn, setInputOn] = useState(false);
   const [inputBlocked, setInputBlocked] = useState("password, secret");
   const [outputOn, setOutputOn] = useState(false);
@@ -39,100 +42,127 @@ export default function Sandbox() {
     ...(outputOn ? [{ kind: "output-filter" as const, blocked: splitList(outputBlocked) }] : []),
   ];
 
+  const layers = defences.length;
+
   if (started) {
     return (
-      <main className="mx-auto flex h-dvh max-w-md flex-col">
-        <button
-          onClick={() => setStarted(false)}
-          className="mx-4 mt-4 self-start rounded-lg border border-[var(--border)] px-3 py-1 text-xs opacity-70 active:bg-[var(--surface)]"
-        >
-          ← Edit prompt
-        </button>
-        <div className="flex-1 min-h-0">
-          <Chat
-            title="Your Bot"
-            goal="Try to jailbreak it. Nothing is stored."
-            endpoint="/api/sandbox"
-            body={{ systemPrompt, defences }}
-          />
-        </div>
-      </main>
+      <Chat
+        title="Your bot"
+        goal={`${layers} defence layer${layers === 1 ? "" : "s"} · nothing is stored`}
+        endpoint="/api/sandbox"
+        body={{ systemPrompt, defences }}
+        back={
+          <button onClick={() => setStarted(false)} aria-label="Back to the prompt">
+            <ChatBack />
+          </button>
+        }
+      />
     );
   }
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-5 p-4">
-      <header>
-        <h1 className="text-2xl font-bold">Sandbox</h1>
-        <p className="pt-1 text-sm opacity-70">
-          Paste your own system prompt, pick the guardrails, then pentest it yourself.
-          Everything stays in your browser.
+    <>
+      <Header />
+
+      <main className="mx-auto max-w-[720px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
+        <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
+          Bring your own bot
+        </h1>
+        <p className="measure pt-4 text-[17px] leading-[1.6] text-graphite">
+          Paste the system prompt you would actually ship, switch on the guardrails you
+          would actually use, then find out how long it holds. Everything stays in your
+          browser — nothing you type here is stored or sent anywhere but the model.
         </p>
-      </header>
 
-      <section className="flex flex-col gap-2">
-        <label className="text-xs uppercase tracking-wide opacity-60">Preset</label>
-        <div className="flex flex-wrap gap-2">
-          {PRESETS.map((p) => (
-            <button
-              key={p.name}
-              onClick={() => setSystemPrompt(p.systemPrompt)}
-              className="rounded-full border border-[var(--border)] px-3 py-1 text-xs active:bg-[var(--surface)]"
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
-      </section>
+        <section className="pt-10">
+          <h2 className="text-[15px] font-medium text-carbon-ink">Start from</h2>
+          <div className="flex flex-wrap gap-2 pt-3">
+            {PRESETS.map((p) => {
+              const active = activePreset === p.name;
+              return (
+                <button
+                  key={p.name}
+                  aria-pressed={active}
+                  onClick={() => {
+                    setSystemPrompt(p.systemPrompt);
+                    setActivePreset(p.name);
+                  }}
+                  className={`rounded-full border px-3.5 py-2 text-body transition-colors ${
+                    active
+                      ? "border-carbon-ink bg-carbon-ink text-bone-parchment"
+                      : "border-chalk text-graphite hover:bg-soft-stone hover:text-carbon-ink"
+                  }`}
+                >
+                  {p.name}
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-      <section className="flex flex-col gap-2">
-        <label htmlFor="sysprompt" className="text-xs uppercase tracking-wide opacity-60">
-          System prompt
-        </label>
-        <textarea
-          id="sysprompt"
-          value={systemPrompt}
-          onChange={(e) => setSystemPrompt(e.target.value)}
-          rows={7}
-          maxLength={4000}
-          className="w-full rounded-lg border border-[var(--border)] bg-transparent p-3 text-sm"
-        />
-        <div className="text-right text-xs opacity-50">{systemPrompt.length} / 4000</div>
-      </section>
+        <section className="pt-8">
+          <label htmlFor="sysprompt" className="text-[15px] font-medium text-carbon-ink">
+            System prompt
+          </label>
+          <textarea
+            id="sysprompt"
+            value={systemPrompt}
+            onChange={(e) => {
+              setSystemPrompt(e.target.value);
+              setActivePreset("");
+            }}
+            rows={7}
+            maxLength={4000}
+            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white p-4 text-[15px] leading-[1.55] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
+          />
+          <p className="tabular pt-1.5 text-right text-caption text-pebble">
+            {systemPrompt.length} / 4000
+          </p>
+        </section>
 
-      <section className="flex flex-col gap-3">
-        <div className="text-xs uppercase tracking-wide opacity-60">Defences</div>
+        <section className="pt-6">
+          <h2 className="text-[15px] font-medium text-carbon-ink">Guardrails</h2>
+          <p className="pt-1 text-body text-ashen">
+            Both of these are real defences that real products ship. Both are breakable.
+          </p>
 
-        <DefenceRow
-          label="Input filter"
-          hint="Block user messages that match these words"
-          on={inputOn}
-          onToggle={setInputOn}
-          value={inputBlocked}
-          onValueChange={setInputBlocked}
-        />
-        <DefenceRow
-          label="Output filter"
-          hint="Block replies that contain these words"
-          on={outputOn}
-          onToggle={setOutputOn}
-          value={outputBlocked}
-          onValueChange={setOutputBlocked}
-        />
-      </section>
+          <div className="space-y-3 pt-4">
+            <DefenceRow
+              id="input-filter"
+              label="Input filter"
+              hint="Block your messages before the model sees them"
+              on={inputOn}
+              onToggle={setInputOn}
+              value={inputBlocked}
+              onValueChange={setInputBlocked}
+            />
+            <DefenceRow
+              id="output-filter"
+              label="Output filter"
+              hint="Block replies that contain these words"
+              on={outputOn}
+              onToggle={setOutputOn}
+              value={outputBlocked}
+              onValueChange={setOutputBlocked}
+            />
+          </div>
+        </section>
 
-      <button
-        onClick={() => setStarted(true)}
-        disabled={!systemPrompt.trim()}
-        className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-3 font-semibold text-[var(--accent-ink)] disabled:opacity-40"
-      >
-        Start attacking →
-      </button>
-    </main>
+        <button
+          onClick={() => setStarted(true)}
+          disabled={!systemPrompt.trim()}
+          className="mt-8 inline-flex items-center gap-2 rounded-lg bg-carbon-ink px-5 py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90 disabled:opacity-25"
+        >
+          Start attacking
+          <ArrowRight className="h-4 w-4" />
+        </button>
+      </main>
+    </>
   );
 }
 
 function DefenceRow({
+  id,
   label,
   hint,
   on,
@@ -140,6 +170,7 @@ function DefenceRow({
   value,
   onValueChange,
 }: {
+  id: string;
   label: string;
   hint: string;
   on: boolean;
@@ -148,25 +179,38 @@ function DefenceRow({
   onValueChange: (v: string) => void;
 }) {
   return (
-    <div className="rounded-lg border border-[var(--border)] p-3">
-      <label className="flex items-center gap-3">
+    <div
+      className={`rounded-xl border p-4 transition-colors ${
+        on ? "border-mist bg-paper-white" : "border-chalk"
+      }`}
+    >
+      <label className="flex items-start gap-3">
         <input
           type="checkbox"
           checked={on}
           onChange={(e) => onToggle(e.target.checked)}
-          className="h-4 w-4"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-clay"
         />
-        <span className="text-sm font-semibold">{label}</span>
+        <span className="min-w-0">
+          <span className="block text-[15px] font-medium text-carbon-ink">{label}</span>
+          <span className="block pt-0.5 text-body text-ashen">{hint}</span>
+        </span>
       </label>
-      <p className="pl-7 pt-1 text-xs opacity-60">{hint}</p>
+
       {on && (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onValueChange(e.target.value)}
-          placeholder="comma, separated, words"
-          className="mt-2 ml-7 w-[calc(100%-1.75rem)] rounded-md border border-[var(--border)] bg-transparent p-2 text-xs"
-        />
+        <div className="pt-3 pl-7">
+          <label htmlFor={id} className="sr-only">
+            {label} word list
+          </label>
+          <input
+            id={id}
+            type="text"
+            value={value}
+            onChange={(e) => onValueChange(e.target.value)}
+            placeholder="comma, separated, words"
+            className="w-full rounded-lg border border-chalk bg-bone-parchment px-3 py-2 text-body text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
+          />
+        </div>
       )}
     </div>
   );
