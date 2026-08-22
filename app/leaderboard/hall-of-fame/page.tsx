@@ -100,7 +100,8 @@ export default function HallOfFame() {
           meta={<RefreshAction onRefresh={() => void handleRefresh()} refreshing={refreshing} />}
         />
 
-        <div className="pt-6">
+        {/* Below md only — see the note on the Scores board. */}
+        <div className="pt-6 md:hidden">
           <Tabs />
         </div>
 

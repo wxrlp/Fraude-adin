@@ -100,7 +100,11 @@ export default function Leaderboard() {
           meta={<RefreshAction onRefresh={() => void refresh()} refreshing={refreshing} />}
         />
 
-        <div className="pt-6">
+        {/* Below md only. The header nav is `hidden md:flex`, so on a phone it
+            is behind the hamburger and this is the only one-tap way across to
+            the other board. From md up the bar already carries both links, and
+            keeping this would be the same control twice on one screen. */}
+        <div className="pt-6 md:hidden">
           <Tabs />
         </div>
 
