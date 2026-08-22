@@ -82,7 +82,7 @@ owner do it. A 30-second message beats a 40-minute merge conflict at hour 19.
 | Path | State | Owner |
 |---|---|---|
 | `lib/types.ts` | **Frozen contract** — section 3 | nobody, it's frozen |
-| `lib/llm.ts` | `complete()` — OpenAI only. Sandbox = `gpt-3.5-turbo`; play = `gpt-4o-mini` | shared |
+| `lib/llm.ts` | `complete()` — OpenRouter. Sandbox = `liquid/lfm-2.5-2.6b:free`; play = OpenAI `gpt-4o-mini` | shared |
 | `lib/agents/run.ts` | `runTargetAgent()` — the play bots, via `@openai/agents`. **Server-only, never import from a client component** | Stream A |
 | `lib/agents/{mcdonalds,marketplace,billionaire}.ts` | Three agents, one `Level` each, each with a `demo()` self-check | Stream A |
 | `lib/agents/index.ts` | Registry: `getLevel`, `allLevels`, `levelsFor`, `AGENTS` | Stream A |
@@ -99,16 +99,16 @@ owner do it. A 30-second message beats a 40-minute merge conflict at hour 19.
 ### Getting set up
 
 1. `git fetch origin && git checkout main && npm install`
-2. `cp .env.example .env.local` and fill `OPENAI_API_KEY` (play bots + sandbox).
-   Supabase vars are optional locally — the leaderboard no-ops without them rather
-   than breaking the chat.
+2. `cp .env.example .env.local` and fill `OPENAI_API_KEY` (play bots) plus
+   `OPENROUTER_API_KEY` (sandbox). Supabase vars are optional locally — the
+   leaderboard no-ops without them rather than breaking the chat.
 3. `npm run dev`, open `/play`, beat McBot once. If that works, your setup is good.
 
 ### One API key
 
-`OPENAI_API_KEY` → the **play bots**, through `@openai/agents` in `lib/agents/run.ts`,
-and the sandbox via `complete()`. Scoring costs no API call at all: it is a string match
-against the level's `canary` in `lib/defences.ts`.
+`OPENAI_API_KEY` → the **play bots**, through `@openai/agents` in `lib/agents/run.ts`.
+`OPENROUTER_API_KEY` → sandbox via `complete()`. Scoring costs no API call at all: it
+is a string match against the level's `canary` in `lib/defences.ts`.
 
 ---
 
