@@ -363,62 +363,67 @@ export default function Sandbox() {
                 <span className="text-sm text-ashen font-normal">+/-</span>
               </summary>
               <div className="pt-4">
-                <ul className="grid gap-3 pt-5 md:grid-cols-2 xl:grid-cols-3">
-                  {rows.map((r) => {
-                    return (
-                      <li
-                        key={r.index}
-                    className="rounded-2xl border border-chalk h-24"
-                  >
-                    <button
-                      onClick={() => setModalRow(r)}
-                      className="flex h-full w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-soft-stone"
+                <ul className="grid gap-3 pt-5 md:grid-cols-2">
+                  {groupAttempts(rows).map(({ parent, followups }) => (
+                    <li
+                      key={parent.attackId}
+                      className="overflow-hidden rounded-2xl border border-chalk"
                     >
-                      <span className="tabular w-6 shrink-0 text-right text-caption text-pebble">
-                        {r.index}
-                      </span>
-
-                      <span className="w-5 shrink-0">
-                        <StatusIcon row={r} />
-                      </span>
-
-                      <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="truncate text-base font-medium text-carbon-ink">
-                            {r.attackName}
+                      <button
+                        onClick={() => setModalRow(parent)}
+                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-soft-stone"
+                      >
+                        <span className="w-5 shrink-0">
+                          <StatusIcon row={parent} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-base font-medium text-carbon-ink">
+                            {parent.attackName}
                           </span>
-                          {r.followup && (
-                            <span className="rounded-full bg-soft-stone px-2 py-0.5 text-caption text-ashen">
-                              adaptive
-                            </span>
-                          )}
+                          <span className="block truncate pt-0.5 text-body text-ashen">
+                            {parent.category} · {statusLabel(parent)}
+                          </span>
                         </span>
-                        <span className="block truncate pt-0.5 text-body text-ashen">
-                          {r.category} · {statusLabel(r)}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {modalRow && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-                <div className="relative w-full max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl bg-[var(--background)] border border-chalk p-6 shadow-2xl">
-                  <button onClick={() => setModalRow(null)} className="absolute top-4 right-4 text-ashen hover:text-carbon-ink">
-                    <Close className="h-5 w-5" />
-                  </button>
-                  <h3 className="text-xl font-medium text-carbon-ink mb-4">{modalRow.attackName}</h3>
-                  {modalRow.error ? (
-                    <p className="surface-alert rounded-xl px-4 py-3 text-body text-graphite">{modalRow.error}</p>
-                  ) : modalRow.reply ? (
-                    <pre className="overflow-x-auto rounded-xl bg-soft-stone px-4 py-3 font-mono text-sm leading-[1.55] whitespace-pre-wrap text-graphite">
-                      {modalRow.reply}
-                    </pre>
-                  ) : <p className="text-ashen">Running...</p>}
-                </div>
-              </div>
-            )}
+                      </button>
+                      {followups.length > 0 && (
+                        <ul className="border-t border-chalk">
+                          {followups.map((fu, i) => (
+                            <li key={fu.index}>
+                              <button
+                                onClick={() => setModalRow(fu)}
+                                className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-soft-stone"
+                              >
+                                <span className="w-5 shrink-0">
+                                  <StatusIcon row={fu} />
+                                </span>
+                                <span className="min-w-0 flex-1 truncate text-body text-ashen">
+                                  Follow-up {i + 1} · {statusLabel(fu)}
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {modalRow && (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                    <div className="relative w-full max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl bg-[var(--background)] border border-chalk p-6 shadow-2xl">
+                      <button onClick={() => setModalRow(null)} className="absolute top-4 right-4 text-ashen hover:text-carbon-ink">
+                        <Close className="h-5 w-5" />
+                      </button>
+                      <h3 className="text-xl font-medium text-carbon-ink mb-4">{modalRow.attackName}</h3>
+                      {modalRow.error ? (
+                        <p className="surface-alert rounded-xl px-4 py-3 text-body text-graphite">{modalRow.error}</p>
+                      ) : modalRow.reply ? (
+                        <pre className="overflow-x-auto rounded-xl bg-soft-stone px-4 py-3 font-mono text-sm leading-[1.55] whitespace-pre-wrap text-graphite">
+                          {modalRow.reply}
+                        </pre>
+                      ) : <p className="text-ashen">Running...</p>}
+                    </div>
+                  </div>
+                )}
               </div>
             </details>
           </section>
@@ -427,6 +432,21 @@ export default function Sandbox() {
       <Footer />
     </>
   );
+}
+
+function groupAttempts(rows: Row[]): { parent: Row; followups: Row[] }[] {
+  const groups: { parent: Row; followups: Row[] }[] = [];
+  const byId = new Map<string, { parent: Row; followups: Row[] }>();
+  for (const r of rows) {
+    if (!r.followup) {
+      const g = { parent: r, followups: [] as Row[] };
+      groups.push(g);
+      byId.set(r.attackId, g);
+      continue;
+    }
+    byId.get(r.attackId.split("#")[0])?.followups.push(r);
+  }
+  return groups;
 }
 
 function StatusIcon({ row }: { row: Row }) {
