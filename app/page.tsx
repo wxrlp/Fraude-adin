@@ -67,9 +67,9 @@ export default function Home() {
             <div className="rise rise-3 grid gap-3 pt-8 sm:grid-cols-2">
               <Link
                 href={first ? `/play/${first.id}` : "/play"}
-                className="ember group rounded-xl bg-carbon-ink px-5 py-4 text-bone-parchment"
+                className="ember group rounded-xl border border-clay bg-transparent px-5 py-4 text-carbon-ink transition-colors hover:bg-clay/10"
               >
-                <span className="flex items-center justify-between text-[16px] font-semibold">
+                <span className="flex items-center justify-between text-[16px] font-semibold text-clay">
                   Play
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
