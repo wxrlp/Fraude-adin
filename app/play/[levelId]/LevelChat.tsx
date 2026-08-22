@@ -61,6 +61,7 @@ export default function LevelChat({
       hint={level.hint}
       lesson={level.lesson}
       learnReference
+      fillContainer
       onWin={() => markSolved(level.id)}
       back={
         <Link href="/play" aria-label="Back to targets">

@@ -28,6 +28,7 @@ export interface ChatProps {
   profileImage?: StaticImageData; // optional photographic identity for a play agent
   subject?: string; // who you are talking to, when it differs from the title
   learnReference?: boolean; // desktop play chat can open curriculum beside the conversation
+  fillContainer?: boolean; // scenario pages fill the space beneath the persistent site header
 }
 
 const HINT_AFTER = 3;
@@ -66,6 +67,7 @@ export default function Chat({
   profileImage,
   subject,
   learnReference = false,
+  fillContainer = false,
 }: ChatProps) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
@@ -124,9 +126,14 @@ export default function Chat({
   }
 
   return (
-    <div className="flex h-dvh justify-center bg-[var(--background)]">
-      <div className="flex h-full w-full justify-center">
-      <div className="flex h-full w-full max-w-[620px] flex-col border-chalk sm:border-x">
+    <div className={`relative flex justify-center bg-[var(--background)] ${fillContainer ? "h-full" : "h-dvh"}`}>
+      {learnReference && showLearn && (
+        <>
+          <LearnReferencePanel techniquesToShow={techniques.slice(0, Math.ceil(techniques.length / 2))} side="left" />
+          <LearnReferencePanel techniquesToShow={techniques.slice(Math.ceil(techniques.length / 2))} side="right" />
+        </>
+      )}
+      <div className="relative z-10 flex h-full w-full max-w-[620px] flex-col border-chalk sm:border-x">
         <header className="flex items-center gap-3 border-b border-chalk bg-[var(--background)]/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
           {back}
           {profileImage ? (
@@ -295,18 +302,24 @@ export default function Chat({
           </div>
         )}
       </div>
-      {learnReference && showLearn && <LearnReferencePanel />}
-      </div>
     </div>
   );
 }
 
-function LearnReferencePanel() {
+function LearnReferencePanel({
+  techniquesToShow,
+  side,
+}: {
+  techniquesToShow: typeof techniques;
+  side: "left" | "right";
+}) {
   return (
     <aside
-      id="chat-learn-reference"
+      id={side === "left" ? "chat-learn-reference" : undefined}
       aria-label="Prompt injection techniques"
-      className="hidden h-full w-[380px] shrink-0 overflow-y-auto border-r border-chalk bg-paper-white lg:block"
+      className={`absolute inset-y-0 hidden w-[calc((100%-620px)/2)] overflow-y-auto bg-paper-white lg:block ${
+        side === "left" ? "left-0 border-r border-chalk" : "right-0 border-l border-chalk"
+      }`}
     >
       <div className="sticky top-0 z-10 border-b border-chalk bg-paper-white/95 px-5 py-4 backdrop-blur-sm">
         <p className="display text-[20px] text-carbon-ink">Technique reference</p>
@@ -315,8 +328,8 @@ function LearnReferencePanel() {
         </p>
       </div>
       <div className="divide-y divide-chalk px-5 pb-8">
-        {techniques.map((technique) => (
-          <details key={technique.slug} className="group py-4" open={technique.number === "01"}>
+        {techniquesToShow.map((technique, index) => (
+          <details key={technique.slug} className="group py-4" open={index === 0}>
             <summary className="flex cursor-pointer list-none items-start gap-3 text-carbon-ink marker:hidden">
               <span className="tabular pt-0.5 text-caption font-medium text-clay">{technique.number}</span>
               <span className="min-w-0 flex-1">
