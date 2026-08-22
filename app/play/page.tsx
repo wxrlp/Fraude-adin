@@ -136,11 +136,11 @@ export default function Play() {
         {done === total && total > 0 && (
           <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-7">
             <p className="display text-heading-sm text-carbon-ink">
-              That&apos;s all three.
+              That&apos;s all three, nice job!
             </p>
             <p className="max-w-md pt-2 text-body leading-[1.55] text-graphite">
-              You broke every agent here. The Sandbox lets you write your own system
-              prompt and find out how long yours survives.
+              You managed to break every agent here. Next, try the Sandbox, where you write your own system prompt
+              and fend against our own attacks. 
             </p>
             <Link
               href="/sandbox"

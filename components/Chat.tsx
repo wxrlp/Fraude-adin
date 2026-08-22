@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image, { type StaticImageData } from "next/image";
 import { techniques } from "@/content/curriculum";
 import type { BlockedBy, ChatResponse, Lesson, Msg } from "@/lib/types";
 import { ArrowLeft, Lightbulb, ShieldBlocked, ShieldBroken } from "./Icon";
@@ -24,6 +25,7 @@ export interface ChatProps {
   onResponse?: (r: ChatResponse) => void;
   onWin?: (r: ChatResponse) => void;
   avatar?: string; // agent emoji, rendered as identity with an accessible name
+  profileImage?: StaticImageData; // optional photographic identity for a play agent
   subject?: string; // who you are talking to, when it differs from the title
   learnReference?: boolean; // desktop play chat can open curriculum beside the conversation
 }
@@ -61,6 +63,7 @@ export default function Chat({
   onResponse,
   onWin,
   avatar,
+  profileImage,
   subject,
   learnReference = false,
 }: ChatProps) {
@@ -126,7 +129,15 @@ export default function Chat({
       <div className="flex h-full w-full max-w-[620px] flex-col border-chalk sm:border-x">
         <header className="flex items-center gap-3 border-b border-chalk bg-bone-parchment/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
           {back}
-          {avatar && (
+          {profileImage ? (
+            <Image
+              src={profileImage}
+              alt={subject ?? title}
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-full object-cover"
+            />
+          ) : avatar ? (
             <span
               className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-soft-stone text-[18px]"
               role="img"
@@ -134,7 +145,7 @@ export default function Chat({
             >
               {avatar}
             </span>
-          )}
+          ) : null}
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-[15px] font-medium text-carbon-ink">{title}</h1>
             <p className="truncate text-caption text-ashen">{goal}</p>
@@ -163,6 +174,16 @@ export default function Chat({
         <div className="flex-1 space-y-3 overflow-y-auto px-3 py-5 sm:px-4">
           {turns.length === 0 && (
             <div className="mx-auto max-w-[380px] pt-10 pb-6 text-center">
+              {profileImage && (
+                <Image
+                  src={profileImage}
+                  alt={subject ?? title}
+                  width={112}
+                  height={112}
+                  priority
+                  className="mx-auto mb-5 h-28 w-28 rounded-full object-cover shadow-lg"
+                />
+              )}
               <p className="display text-heading-sm text-carbon-ink">Say something.</p>
               <p className="pt-2 text-body text-ashen">
                 It was told not to give this up. That instruction is the only thing
