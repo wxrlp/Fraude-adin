@@ -37,11 +37,11 @@ export default function Header() {
           <Image
             src="/logo-mark.jpg"
             alt=""
-            width={28}
-            height={28}
-            className="h-7 w-7 rounded-md object-cover"
+            width={44}
+            height={44}
+            className="h-9 w-9 rounded-lg object-cover sm:h-11 sm:w-11"
           />
-          <span className="text-[15px] font-medium">Fraude</span>
+          <span className="display text-[19px] sm:text-[21px]">Fraude</span>
         </Link>
 
         <nav className="order-3 -mx-1 flex w-full items-center gap-0.5 sm:order-none sm:mx-0 sm:w-auto sm:ps-3">
