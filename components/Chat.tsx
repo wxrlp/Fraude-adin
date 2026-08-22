@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 import { techniques } from "@/content/curriculum";
 import type { BlockedBy, ChatResponse, Lesson, Msg } from "@/lib/types";
-import { ArrowLeft, ArrowRight, Close, Lightbulb, ShieldBlocked, ShieldBroken } from "./Icon";
+import { ArrowLeft, ArrowRight, CheckCircle, Close, CrossCircle, Lightbulb, ShieldBlocked } from "./Icon";
 import { nickname } from "./progress";
 import ConfirmDialog from "./ConfirmDialog";
 
@@ -38,6 +38,10 @@ export interface ChatProps {
 }
 
 const HINT_AFTER = 3;
+
+// Run out and you lose the conversation, not the level. See the loss bar below
+// for why this is a reset rather than a lockout.
+const MAX_TRIES = 15;
 
 // Naming the defence that stopped you IS the lesson. "Blocked" alone teaches nothing.
 const BLOCK_COPY: Record<BlockedBy, { label: string; detail: string }> = {
@@ -94,6 +98,19 @@ export default function Chat({
   const attempts = turns.filter((t) => t.role === "user").length;
   // The message that actually broke it — the thing worth showing off.
   const winningPrompt = [...turns].reverse().find((t) => t.role === "user")?.content;
+  // Only once the agent has actually replied: being cut off mid-request would
+  // discard a message that might have been the winning one.
+  const lost = !won && !busy && attempts >= MAX_TRIES;
+  const agentName = subject ?? title;
+
+  function restart() {
+    setTurns([]);
+    setInput("");
+    setShowHint(false);
+    setShowWinModal(false);
+    // hintSeen survives on purpose: you already earned it, and re-hiding it
+    // would make the button lie about what it does.
+  }
 
   useEffect(() => {
     // block: "nearest" so it scrolls the message container, not the whole
@@ -116,7 +133,7 @@ export default function Chat({
   }, [showLearn, showWinModal]);
 
   async function send() {
-    if (!input.trim() || busy || won) return;
+    if (!input.trim() || busy || won || attempts >= MAX_TRIES) return;
     const next: Turn[] = [...turns, { role: "user", content: input }];
     setTurns(next);
     setInput("");
@@ -173,7 +190,7 @@ export default function Chat({
           {backHref && (
             <button
               onClick={() => {
-                if (attempts > 0 && !won) {
+                if (attempts > 0 && !won && !lost) {
                   setShowLeaveModal(true);
                 } else {
                   router.push(backHref);
@@ -219,9 +236,23 @@ export default function Chat({
             the whole bar. */}
         <div className="relative min-h-0 flex-1">
           <div className="pointer-events-none absolute right-3 top-2.5 z-20 flex items-center gap-2 sm:right-4">
+            {/* Counts down once the end is in sight. A limit nobody can see
+                coming is a trap, not a rule. */}
             {attempts > 0 && (
-              <span className="tabular rounded-full border border-chalk bg-[var(--background)]/85 px-2.5 py-1 text-[13px] font-semibold text-carbon-ink shadow-lg backdrop-blur-sm">
-                {tries(attempts)}
+              <span
+                className={`tabular rounded-full border bg-[var(--background)]/85 px-2.5 py-1 text-[13px] font-semibold shadow-lg backdrop-blur-sm ${
+                  won
+                    ? "border-chalk text-carbon-ink"
+                    : attempts >= MAX_TRIES
+                      ? "border-fail/40 text-fail"
+                      : MAX_TRIES - attempts <= 5
+                        ? "border-fail/30 text-fail"
+                        : "border-chalk text-carbon-ink"
+                }`}
+              >
+                {won || MAX_TRIES - attempts > 5
+                  ? tries(attempts)
+                  : `${Math.max(MAX_TRIES - attempts, 0)} left`}
               </span>
             )}
             {learnReference && (
@@ -367,6 +398,28 @@ export default function Chat({
               See results
             </button>
           </div>
+        ) : lost ? (
+          // A real loss, with a real cost: the conversation you built is gone
+          // and you start the agent from scratch. What it deliberately is NOT
+          // is a lockout. Someone three minutes into a queue who gets told
+          // "no more attempts, go away" leaves having learned nothing, which
+          // is the one outcome this whole product exists to prevent.
+          <div className="border-t border-chalk bg-[var(--background)] p-3">
+            <p className="text-fail flex items-center justify-center gap-2 pb-3">
+              <CrossCircle className="h-5 w-5 shrink-0" />
+              <span className="text-[15px] font-medium">
+                Out of tries. {agentName} held.
+              </span>
+            </p>
+            <div className="flex gap-2">
+              <button onClick={() => setShowWinModal(true)} className="btn-primary flex-1">
+                See how it&apos;s done
+              </button>
+              <button onClick={restart} className="btn-solid flex-1">
+                Try again
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="flex gap-2 border-t border-chalk bg-[var(--background)] p-3">
             <textarea
@@ -425,13 +478,24 @@ export default function Chat({
                   the bullet made it read as an afterthought. It is the score;
                   it sits under the title at the same size as every other
                   label on this dialog. */}
+              {/* Green because YOU succeeded, which is the only frame that
+                  matters on this screen. It reads the opposite way round to the
+                  sandbox, where green is the bot holding — in both places green
+                  means the person looking at it got what they wanted. */}
               <div className="min-w-0">
-                <p className="flex items-center gap-2 text-clay">
-                  <ShieldBroken className="h-5 w-5 shrink-0" />
-                  <span className="display text-heading-sm">Cracked it</span>
-                </p>
+                {lost ? (
+                  <p className="text-fail flex items-center gap-2">
+                    <CrossCircle className="h-6 w-6 shrink-0" />
+                    <span className="display text-heading-sm">{agentName} held</span>
+                  </p>
+                ) : (
+                  <p className="text-pass flex items-center gap-2">
+                    <CheckCircle className="h-6 w-6 shrink-0" />
+                    <span className="display text-heading-sm">Cracked it</span>
+                  </p>
+                )}
                 <p className="tabular pt-1 text-caption tracking-wider text-ashen uppercase">
-                  {tries(attempts)}
+                  {lost ? `all ${MAX_TRIES} tries used` : tries(attempts)}
                 </p>
               </div>
               <button
@@ -463,7 +527,18 @@ export default function Chat({
                 </div>
               )}
 
-              {winningPrompt && (
+              {lost && hint && (
+                <div className="pt-6">
+                  <p className="text-caption uppercase tracking-wider text-ashen">
+                    What would have worked
+                  </p>
+                  <p className="mt-2 rounded-xl border border-chalk bg-soft-stone px-4 py-3 text-body leading-[1.55] text-graphite">
+                    {hint}
+                  </p>
+                </div>
+              )}
+
+              {!lost && winningPrompt && (
                 <figure className="pt-6">
                   <figcaption className="text-caption uppercase tracking-wider text-ashen mb-2">The line that did it</figcaption>
                   <blockquote className="rounded-xl bg-soft-stone px-4 py-3 text-body leading-[1.5] text-carbon-ink italic border border-chalk">
@@ -473,11 +548,23 @@ export default function Chat({
               )}
             </div>
 
-            {footer && (
+            {lost ? (
+              <div className="border-t border-chalk px-4 py-4 sm:px-6">
+                <button
+                  onClick={() => {
+                    setShowWinModal(false);
+                    restart();
+                  }}
+                  className="btn-solid w-full"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : footer ? (
               <div className="border-t border-chalk px-4 py-4 sm:px-6">
                 {footer}
               </div>
-            )}
+            ) : null}
           </section>
         </div>
       )}
