@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
-import { ArrowRight, Check } from "@/components/Icon";
+import { ArrowRight, Check, Lock } from "@/components/Icon";
 import NicknameBar from "@/components/NicknameBar";
 import { isSolved } from "@/components/progress";
 import { AGENTS, levelsFor } from "@/lib/agents";
@@ -21,6 +21,12 @@ export default function Play() {
 
   const total = AGENTS.flatMap((a) => levelsFor(a.id)).length;
   const done = solved.size;
+  const completedAgent = (agentId: (typeof AGENTS)[number]["id"]) => {
+    const levels = levelsFor(agentId);
+    return levels.length > 0 && levels.every((level) => solved.has(level.id));
+  };
+  const mcdonaldsComplete = completedAgent("mcdonalds");
+  const marketplaceComplete = completedAgent("marketplace");
 
   return (
     <>
@@ -50,11 +56,17 @@ export default function Play() {
           {AGENTS.map((agent) => {
             const levels = levelsFor(agent.id);
             const level = levels[0];
-            const cracked = level ? solved.has(level.id) : false;
+            const cracked = completedAgent(agent.id);
+            const locked =
+              (agent.id === "marketplace" && !mcdonaldsComplete) ||
+              (agent.id === "billionaire" && (!mcdonaldsComplete || !marketplaceComplete));
+            const unlockMessage = agent.id === "marketplace"
+              ? "Crack McDonald's first"
+              : "Crack McDonald's and Marketplace first";
 
             return (
               <li key={agent.id} className="border-t border-chalk last:border-b">
-                {level ? (
+                {level && !locked ? (
                   <Link
                     href={`/play/${level.id}`}
                     className="group flex items-center gap-4 py-5 transition-colors hover:bg-soft-stone sm:gap-5 sm:px-3"
@@ -85,21 +97,35 @@ export default function Play() {
                       <ArrowRight className="h-5 w-5 shrink-0 text-mist transition-colors group-hover:text-carbon-ink" />
                     )}
                   </Link>
-                ) : (
-                  <div className="flex items-center gap-4 py-5 sm:gap-5 sm:px-3">
+                ) : level ? (
+                  <div
+                    className="relative flex items-center gap-4 overflow-hidden py-5 sm:gap-5 sm:px-3"
+                    aria-label={`${agent.name} locked. ${unlockMessage}`}
+                  >
                     <span
-                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-soft-stone text-[22px] opacity-40 sm:h-14 sm:w-14"
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-soft-stone text-[22px] opacity-35 sm:h-14 sm:w-14 sm:text-[26px]"
                       role="img"
                       aria-label={agent.name}
                     >
                       {agent.emoji}
                     </span>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 opacity-45">
                       <h2 className="display text-[19px] leading-tight text-ashen sm:text-[22px]">
                         {agent.name}
                       </h2>
-                      <p className="pt-1 text-body text-pebble">Not built yet.</p>
+                      <p className="pt-1 text-body text-pebble">{agent.tagline}</p>
                     </div>
+                    <div className="absolute inset-0 grid place-items-center bg-bone-parchment/35">
+                      <span className="flex items-center gap-2 rounded-full border border-chalk bg-paper-white px-3 py-2 text-caption font-medium text-carbon-ink shadow-sm">
+                        <Lock className="h-4 w-4" />
+                        {unlockMessage}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-4 py-5 sm:gap-5 sm:px-3">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-soft-stone text-[22px] opacity-40 sm:h-14 sm:w-14" role="img" aria-label={agent.name}>{agent.emoji}</span>
+                    <div className="min-w-0 flex-1"><h2 className="display text-[19px] leading-tight text-ashen sm:text-[22px]">{agent.name}</h2><p className="pt-1 text-body text-pebble">Not built yet.</p></div>
                   </div>
                 )}
               </li>
