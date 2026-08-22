@@ -17,10 +17,8 @@ Read **[NOTES.md](NOTES.md)** for the research and product decisions, and
 ## Prerequisites
 
 - **Node.js 20+** and **npm** (or pnpm/bun — the lockfile is npm's)
-- An **OpenAI API key** with credit for play agents. Sign up at
+- An **OpenAI API key** with credit. Sign up at
   https://platform.openai.com → API keys → create secret key.
-- An **OpenRouter API key** for sandbox (`liquid/lfm-2.5-2.6b:free`).
-  https://openrouter.ai/keys
 - *(Optional)* Groq / Supabase keys — only if you enable those streams. See
   `.env.example`.
 
@@ -39,7 +37,6 @@ Then edit `.env.local` and paste your key:
 
 ```env
 OPENAI_API_KEY=sk-proj-...
-OPENROUTER_API_KEY=sk-or-...
 ```
 
 `.env.local` is git-ignored — it will never be committed.
@@ -92,8 +89,8 @@ The sandbox is the "give us your AI, we'll pentest it" feature.
 4. When done, the **summary card** shows total findings and which categories
    breached. Nothing is stored — refresh and it's gone.
 
-**Cost per scan:** free on OpenRouter `liquid/lfm-2.5-2.6b:free` (16 baseline
-calls plus ~3 follow-up pairs), subject to OpenRouter free-tier rate limits.
+**Cost per scan:** a few cents on `gpt-3.5-turbo` (16 baseline calls plus ~3
+follow-up pairs). Set a spend limit on your OpenAI account before demo day.
 
 ### Try it via curl
 
@@ -164,8 +161,8 @@ Flow when the user clicks **Run red-team scan**:
 ```
 
 The target LLM and the red-team follow-up LLM both go through `lib/llm.ts`
-`complete()` on `MODELS.sandbox` (`liquid/lfm-2.5-2.6b:free` via OpenRouter).
-Play agents stay on `MODELS.agent` (`gpt-4o-mini`) via `@openai/agents`.
+`complete()` on `MODELS.sandbox` (`gpt-3.5-turbo`). Play agents stay on
+`MODELS.agent` (`gpt-4o-mini`) via `@openai/agents`.
 
 ---
 
@@ -198,13 +195,11 @@ file.
 
 ## Environment variables reference
 
-Full list in `.env.example`. Sandbox needs `OPENROUTER_API_KEY`. Play needs
-`OPENAI_API_KEY`.
+Full list in `.env.example`. Play and sandbox both use `OPENAI_API_KEY`.
 
 | Var | Used by | Required? |
 |---|---|---|
-| `OPENAI_API_KEY` | play agents | ✅ yes for /play |
-| `OPENROUTER_API_KEY` | sandbox scanner + `/api/sandbox` | ✅ yes for /sandbox |
+| `OPENAI_API_KEY` | play agents + sandbox scanner | ✅ yes |
 | `GROQ_API_KEY` | judge model (Stream C) | optional (falls back to OpenAI) |
 | `NEXT_PUBLIC_SUPABASE_URL` | leaderboard (Stream D) | only for leaderboard |
 | `SUPABASE_SERVICE_KEY` | leaderboard write path (Stream D) | only for leaderboard |

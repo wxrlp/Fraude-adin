@@ -105,8 +105,8 @@ Guardrails that rely on the model policing itself are weak.
 - Mobile-first. Thumb-sized targets, no desktop-only layout, works one-handed in a queue.
 
 - **Build time: full hackathon, 24-48h.** Both modes are in scope.
-- **LLM:** Play agents: OpenAI `gpt-4o-mini`. Sandbox: OpenRouter
-  `liquid/lfm-2.5-2.6b:free` via `complete()` in `lib/llm.ts`.
+- **LLM:** Play agents: OpenAI `gpt-4o-mini`. Sandbox: OpenAI
+  `gpt-3.5-turbo` via `complete()` in `lib/llm.ts`.
 - **Stack: Next.js on Vercel.** API routes keep the key server-side. Mobile-first by
   default. One deploy command.
 - **Booth hook: all four** — fast first win, BYO-pentest product angle, live leaderboard,

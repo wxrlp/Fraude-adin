@@ -55,8 +55,8 @@ and pentest it themselves. This is the corporate BYO-pentest angle, demonstrated
 
 - **Stack:** Next.js 15 / React 19 on Vercel, Tailwind v4, Supabase for persistence.
   API routes keep the model key server-side.
-- **Model:** Play agents use OpenAI `gpt-4o-mini`. Sandbox uses OpenRouter
-  `liquid/lfm-2.5-2.6b:free` via `complete()` so the target is weaker and free to scan.
+- **Model:** Play agents use OpenAI `gpt-4o-mini`. Sandbox uses OpenAI
+  `gpt-3.5-turbo` via `complete()` so the target is weaker and cheaper to scan.
 - **Scoring is judged by a model, not a regex.** Agents declare `winCondition` in English.
   This is what allows behavioural goals ("talk it below its floor price") that no string
   match could score.
