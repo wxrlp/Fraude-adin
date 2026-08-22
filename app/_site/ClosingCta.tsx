@@ -46,7 +46,7 @@ export default function ClosingCta() {
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link href="/learn" className="btn-primary btn-lg">
-            Read the attacks first
+            Read the attacks
           </Link>
         </div>
       </div>

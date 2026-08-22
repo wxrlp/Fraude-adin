@@ -69,7 +69,7 @@ export default function Home() {
                 Start challenges
               </Link>
               <Link href="/learn" className="btn-primary btn-lg">
-                Get learning
+                Read the attacks
               </Link>
             </div>
           </div>
@@ -77,7 +77,11 @@ export default function Home() {
           <Lottie
             src="/ai-chat-bot.json"
             aspectRatio="16 / 9"
-            className="rise rise-3 mx-auto w-full max-w-[620px] lg:-me-8"
+            /* The negative margin only has somewhere to go once the 1200px
+               container is narrower than the viewport. Applied at lg it hung
+               8px off the right edge at every width from 1024 to 1264, because
+               there is no gutter there to pull into. */
+            className="rise rise-3 mx-auto w-full max-w-[620px] xl:-me-8"
           />
         </section>
 
