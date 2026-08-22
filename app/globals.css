@@ -371,21 +371,28 @@
     }
   }
 
-  /* A block that fades and lifts as it enters, rather than per word. */
+  /* A block that lifts as it enters.
+   *
+   * It used to fade from opacity 0.15 as well, over `animation-range: cover 8%
+   * cover 42%`. Two problems, one visible: anything in the last screenful of a
+   * page runs out of scroll before a cover-based range completes, so it froze
+   * part-way and the bottom of every page read as permanently dimmed. The range
+   * is now keyed to `entry`, which completes as soon as the element is fully on
+   * screen, and the opacity ramp is gone entirely — a decorative animation must
+   * not be the thing deciding whether content is legible. Transform only: if it
+   * ever freezes again the worst case is a 10px offset, not grey text. */
   @keyframes block-lit {
     from {
-      opacity: 0.15;
       transform: translateY(10px);
     }
     to {
-      opacity: 1;
       transform: none;
     }
   }
   .scroll-block {
     animation: block-lit linear both;
     animation-timeline: view();
-    animation-range: cover 8% cover 42%;
+    animation-range: entry 10% entry 90%;
   }
   @supports not (animation-timeline: view()) {
     .scroll-block {
@@ -419,10 +426,16 @@
     }
   }
 }
+/* -50% exactly, against a row whose content is duplicated once: at the end of
+ * each cycle the second copy sits precisely where the first started, so the
+ * reset is invisible and the ticker never pauses or leaves a gap. */
 @keyframes marquee {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 .animate-marquee {
-  animation: marquee 20s linear infinite;
+  animation: marquee 30s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none; }
 }

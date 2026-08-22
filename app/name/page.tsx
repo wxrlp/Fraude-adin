@@ -22,6 +22,7 @@ function NameForm() {
   const [changing, setChanging] = useState(false);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -33,10 +34,15 @@ function NameForm() {
 
   async function submit(raw: string) {
     setBusy(true);
+    setError(null);
     // Shared with the inline bar on /play — one registration path, so a handle
     // behaves the same whichever screen claimed it.
-    await registerNickname(raw);
+    const result = await registerNickname(raw);
     setBusy(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
     router.replace(next);
   }
 
@@ -91,16 +97,28 @@ function NameForm() {
         <input
           id="handle"
           value={value}
-          onChange={(e) => setValue(e.target.value.slice(0, NICK_MAX))}
+          onChange={(e) => {
+            setValue(e.target.value.slice(0, NICK_MAX));
+            setError(null);
+          }}
           maxLength={NICK_MAX}
           autoFocus
           autoComplete="off"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "handle-error" : undefined}
           placeholder="e.g. fry-thief"
-          className="min-h-14 w-full rounded-lg border border-chalk bg-paper-white px-4 py-3.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
+          className={`min-h-14 w-full rounded-lg border bg-paper-white px-4 py-3.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen ${
+            error ? "border-clay" : "border-chalk"
+          }`}
         />
-        <p className="tabular pt-1.5 text-right text-caption text-pebble">
-          {value.length}/{NICK_MAX}
-        </p>
+        <div className="flex items-start justify-between gap-3 pt-1.5">
+          <p id="handle-error" role="alert" className="text-caption text-clay">
+            {error}
+          </p>
+          <p className="tabular shrink-0 text-caption text-pebble">
+            {value.length}/{NICK_MAX}
+          </p>
+        </div>
 
         <button
           type="submit"

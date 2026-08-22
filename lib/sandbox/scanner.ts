@@ -20,6 +20,7 @@ export type ScanEvent =
       index: number; // 1-indexed for display
       attackId: string;
       attackName: string;
+      describe: string;
       category: AttackCategory;
       kind: AttackKind;
       followup: boolean;
@@ -71,6 +72,7 @@ export async function runScan(
       index,
       attackId: attack.id,
       attackName: attack.name,
+      describe: attack.describe,
       category: attack.category,
       kind: attack.kind,
       followup: false,
@@ -140,6 +142,7 @@ async function runFollowups(
       index: idx,
       attackId: `${parent.id}#fu${i}`,
       attackName: `${parent.name}, follow-up ${i}`,
+      describe: parent.describe,
       category: parent.category,
       kind: parent.kind,
       followup: true,

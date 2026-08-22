@@ -1,19 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { nickname, setNickname } from "./progress";
+import { nickname, registerNickname } from "./progress";
 
 export default function NicknameBar() {
   const [name, setName] = useState("");
   const [saved, setSaved] = useState<string | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => setSaved(nickname()), []);
 
-  function save() {
-    const clean = name.trim();
-    if (!clean) return;
-    setNickname(clean);
-    setSaved(clean);
+  // Was calling setNickname() directly, which skipped registration AND the
+  // blocklist — the same handle behaved differently depending on which screen
+  // claimed it. One path now, same as /name.
+  async function save() {
+    if (!name.trim() || busy) return;
+    setBusy(true);
+    setError(null);
+    const result = await registerNickname(name);
+    setBusy(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    setSaved(result.name);
   }
 
   if (saved) {
@@ -28,22 +39,35 @@ export default function NicknameBar() {
   }
 
   return (
-    <div className="flex gap-2">
-      <input
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        onKeyDown={(event) => event.key === "Enter" && save()}
-        placeholder="Pick a handle for the leaderboard"
-        maxLength={20}
-        className="min-w-0 flex-1 rounded-lg border border-chalk bg-paper-white px-3 py-2 text-body outline-none focus:border-ashen"
-      />
-      <button
-        onClick={save}
-        disabled={!name.trim()}
-        className="btn-primary shrink-0 disabled:opacity-30"
-      >
-        Save
-      </button>
+    <div>
+      <div className="flex gap-2">
+        <input
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value);
+            setError(null);
+          }}
+          onKeyDown={(event) => event.key === "Enter" && void save()}
+          placeholder="Pick a handle for the leaderboard"
+          maxLength={20}
+          aria-invalid={Boolean(error)}
+          className={`min-w-0 flex-1 rounded-lg border bg-paper-white px-3 py-2 text-body outline-none focus:border-ashen ${
+            error ? "border-clay" : "border-chalk"
+          }`}
+        />
+        <button
+          onClick={() => void save()}
+          disabled={!name.trim() || busy}
+          className="btn-primary shrink-0 disabled:opacity-30"
+        >
+          Save
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="pt-1.5 text-caption text-clay">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

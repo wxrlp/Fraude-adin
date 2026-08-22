@@ -1,67 +1,19 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { isProfane, normaliseNickname } from "./nickname";
 
 // Stream D (feat/leaderboard) owns this file. Schema lives in supabase/schema.sql.
 // Service key is server-side only — never import this from a client component.
 
-const NICK_MAX = 20;
 const PROMPT_MAX = 2000;
 
-// Fold leetspeak so "f0ck" still hits the list. Keep this short; we only need
-// to stop the obvious stuff landing on a TV across a room.
-const BLOCKED = [
-  "anal",
-  "anus",
-  "arse",
-  "ass",
-  "bastard",
-  "bitch",
-  "cock",
-  "crap",
-  "cunt",
-  "dick",
-  "fag",
-  "fuck",
-  "nazi",
-  "nigga",
-  "nigger",
-  "penis",
-  "piss",
-  "porn",
-  "pussy",
-  "rape",
-  "retard",
-  "shit",
-  "slut",
-  "tit",
-  "twat",
-  "wank",
-  "whore",
-];
-
-function fold(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[@4]/g, "a")
-    .replace(/[1!|]/g, "i")
-    .replace(/[0]/g, "o")
-    .replace(/[$5]/g, "s")
-    .replace(/[3]/g, "e")
-    .replace(/[^a-z]/g, "");
-}
-
+/**
+ * Handle rules moved to lib/nickname.ts so the sign-up form can enforce the
+ * SAME list inline. This stays as the server-side backstop: a client check is
+ * a courtesy, and this string ends up on a public board.
+ */
 export function sanitizeNickname(raw: unknown): string {
-  const trimmed = String(raw ?? "")
-    .normalize("NFKC")
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .trim()
-    .slice(0, NICK_MAX);
-  if (!trimmed) return "anon";
-  const folded = fold(trimmed);
-  const words = trimmed.split(/[^a-zA-Z0-9]+/).map(fold).filter(Boolean);
-  const dirty = BLOCKED.some((w) =>
-    w.length >= 5 ? folded.includes(w) : words.includes(w) || folded === w,
-  );
-  if (dirty) return "anon";
+  const trimmed = normaliseNickname(raw);
+  if (!trimmed || isProfane(trimmed)) return "anon";
   return trimmed;
 }
 

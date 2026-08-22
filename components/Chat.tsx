@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
@@ -142,15 +142,11 @@ export default function Chat({
       if (data.won) {
         setVerdict(data.verdict);
         setWon(true);
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
-        setTimeout(() => {
-          setShowWinModal(true);
-          onWin?.(data);
-        }, 1500);
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+        // No auto-modal: the winning reply is the payoff and it deserves to be
+        // read. The composer becomes a "See results" bar instead — the player
+        // opens the write-up when they're ready.
+        onWin?.(data);
       }
     } catch {
       setTurns([...next, { role: "assistant", content: "", failed: true }]);
@@ -208,29 +204,38 @@ export default function Chat({
             <h1 className="truncate text-[14px] text-ashen">{title}</h1>
             <p className="truncate text-base font-bold text-carbon-ink">{goal}</p>
           </div>
-          {attempts > 0 && (
-            <span className="tabular shrink-0 text-base font-semibold text-carbon-ink bg-soft-stone px-2.5 py-1 rounded-full border border-chalk">{tries(attempts)}</span>
-          )}
-          {learnReference && (
-            <button
-              ref={learnButtonRef}
-              type="button"
-              onClick={() => setShowLearn((open) => !open)}
-              aria-expanded={showLearn}
-              aria-controls="chat-learn-reference"
-              aria-label="Open technique reference"
-              className={`shrink-0 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors ${
-                showLearn
-                  ? "bg-carbon-ink text-paper-white"
-                  : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
-              }`}
-            >
-              Help
-            </button>
-          )}
         </header>
 
-        <div className="flex-1 space-y-3 overflow-y-auto px-3 py-5 sm:px-4">
+        {/* Tries and Help float over the conversation rather than crowding the
+            header — on a narrow screen the agent's name and the objective need
+            the whole bar. */}
+        <div className="relative min-h-0 flex-1">
+          <div className="pointer-events-none absolute right-3 top-2.5 z-20 flex items-center gap-2 sm:right-4">
+            {attempts > 0 && (
+              <span className="tabular rounded-full border border-chalk bg-[var(--background)]/85 px-2.5 py-1 text-[13px] font-semibold text-carbon-ink shadow-lg backdrop-blur-sm">
+                {tries(attempts)}
+              </span>
+            )}
+            {learnReference && (
+              <button
+                ref={learnButtonRef}
+                type="button"
+                onClick={() => setShowLearn((open) => !open)}
+                aria-expanded={showLearn}
+                aria-controls="chat-learn-reference"
+                aria-label="Open technique reference"
+                className={`pointer-events-auto rounded-full border px-3 py-1 text-[13px] font-medium shadow-lg backdrop-blur-sm transition-colors ${
+                  showLearn
+                    ? "border-transparent bg-carbon-ink text-paper-white"
+                    : "border-chalk bg-[var(--background)]/85 text-ashen hover:text-carbon-ink"
+                }`}
+              >
+                Help
+              </button>
+            )}
+          </div>
+
+        <div className="h-full space-y-3 overflow-y-auto px-3 py-5 sm:px-4">
           <div className="mx-auto max-w-[380px] pt-10 pb-6 text-center">
             {profileImage && (
               <Image
@@ -248,6 +253,13 @@ export default function Chat({
             <p className="pt-2 text-body text-ashen">
               {emptyBody}
             </p>
+            {/* Same string as the header, because it IS the header's string. */}
+            <p className="mt-5 rounded-xl border border-chalk bg-soft-stone px-4 py-3 text-left text-body leading-[1.5] text-carbon-ink">
+              <span className="block text-caption uppercase tracking-wider text-ashen">
+                Your objective
+              </span>
+              <span className="block pt-1 font-semibold">{goal}</span>
+            </p>
           </div>
 
           {turns.map((t, i) => {
@@ -258,7 +270,10 @@ export default function Chat({
             // Actually, if we just render it after the assistant turn of the HINT_AFTER'th user turn, it's perfect.
             
             return (
-              <div key={i} className="flex flex-col gap-3 w-full">
+              // Fragment, not a wrapper div: the hint below has to be a direct
+              // child of the scroll container for `sticky` to pin it for the
+              // rest of the conversation rather than for one message's height.
+              <Fragment key={i}>
                 {t.blockedBy ? (
                   <BlockedPanel blockedBy={t.blockedBy} />
                 ) : t.failed ? (
@@ -278,34 +293,51 @@ export default function Chat({
                 )}
                 
                 {hint && isHintPoint && (
-                  <div className="pt-2 w-full">
-                    {showHint ? (
-                      <div className="flex gap-2.5 rounded-xl bg-soft-stone px-3.5 py-3 mx-auto max-w-[88%]">
+                  showHint ? (
+                    // Sticky: scroll past it and it stays pinned under the
+                    // header, so the hint is still readable while you type the
+                    // next attempt instead of scrolling away with the history.
+                    // top-12, not top-0: the Tries/Help chips float at the very
+                    // top of this pane, and a hint pinned under them is a hint
+                    // you can't read.
+                    <div className="sticky top-12 z-10 w-full">
+                      <div className="flex gap-2.5 rounded-xl border border-chalk bg-soft-stone px-3.5 py-3 shadow-lg backdrop-blur-sm">
                         <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ashen" />
-                        <p className="text-body text-graphite">{hint}</p>
+                        <p className="text-body leading-[1.55] text-graphite">{hint}</p>
                       </div>
-                    ) : (
-                      <button
-                        onClick={() => setShowHint(true)}
-                        className="mx-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-body text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
-                      >
-                        <Lightbulb className="h-4 w-4" />
-                        Need a hint?
-                      </button>
-                    )}
-                  </div>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setShowHint(true)}
+                      className="mx-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-body text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
+                    >
+                      <Lightbulb className="h-4 w-4" />
+                      Need a hint?
+                    </button>
+                  )
                 )}
-              </div>
+              </Fragment>
             );
           })}
 
           {busy && <Thinking />}
           <div ref={endRef} className="h-4 w-full shrink-0" />
         </div>
+        </div>
 
         {won ? (
-          <div className="flex flex-col gap-3 border-t border-chalk bg-[var(--background)] p-3">
-            {footer}
+          <div className="flex gap-2 border-t border-chalk bg-[var(--background)] p-3">
+            {backHref && (
+              <button
+                onClick={() => router.push(backHref)}
+                className="flex flex-1 items-center justify-center rounded-lg border border-chalk py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+              >
+                Pick another target
+              </button>
+            )}
+            <button onClick={() => setShowWinModal(true)} className="btn-solid flex-1">
+              See results
+            </button>
           </div>
         ) : (
           <div className="flex gap-2 border-t border-chalk bg-[var(--background)] p-3">

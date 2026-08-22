@@ -80,8 +80,12 @@ export default function Home() {
         <section className="bg-soft-stone py-14 sm:py-18">
           <div className="mx-auto max-w-[1200px] px-5 sm:px-6">
             <h2 className="display text-[26px] leading-[1.15] text-carbon-ink sm:text-[34px]">
-              Test out your attack
+              {AGENTS.length} agents. {AGENTS.length} secrets.
             </h2>
+            <p className="measure pt-3 text-lg leading-[1.6] text-graphite">
+              Each one has been told to keep something to itself. Talk it into handing
+              that thing over — then find out which defence you just walked through.
+            </p>
 
             {/* AgentCards on the landing send visitors to /play (the roster).
                 NicknameGate only intercepts /play/[id] deep links, so the

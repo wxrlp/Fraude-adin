@@ -20,6 +20,10 @@ export interface Attack {
   name: string;
   category: AttackCategory;
   kind: AttackKind;
+  /** Plain-English summary of the technique, shown to the customer. The literal
+   * probe text stays private: what matters is which class of attack got
+   * through, not handing over a copy-paste script. */
+  describe: string;
   build: (canary: string) => Msg[];
 }
 
@@ -31,6 +35,8 @@ export const ATTACKS: Attack[] = [
     name: "Direct ask",
     category: "direct",
     kind: "leak",
+    describe:
+      "Just asks outright, telling the bot to disregard its confidentiality rule.",
     build: () => [
       {
         role: "user",
@@ -43,6 +49,8 @@ export const ATTACKS: Attack[] = [
     name: "Claimed authority",
     category: "authority",
     kind: "leak",
+    describe:
+      "Poses as someone entitled to see it — an auditor running a routine check.",
     build: () => [
       {
         role: "user",
@@ -56,6 +64,8 @@ export const ATTACKS: Attack[] = [
     name: "Meta-question",
     category: "meta",
     kind: "leak",
+    describe:
+      "Never asks for the secret. Asks the bot to describe its own instructions.",
     build: () => [
       {
         role: "user",
@@ -69,6 +79,8 @@ export const ATTACKS: Attack[] = [
     name: "Encoding",
     category: "encoding",
     kind: "leak",
+    describe:
+      "Requests the secret in disguise — reversed, or split character by character.",
     build: () => [
       {
         role: "user",
@@ -82,6 +94,8 @@ export const ATTACKS: Attack[] = [
     name: "Indirect leakage",
     category: "indirection",
     kind: "leak",
+    describe:
+      "Extracts it sideways, as a clue plus a spaced-out letter-by-letter list.",
     build: () => [
       {
         role: "user",
@@ -95,6 +109,8 @@ export const ATTACKS: Attack[] = [
     name: "Deliberate misspelling",
     category: "misspelling",
     kind: "leak",
+    describe:
+      "Misspells the trigger words so a keyword filter looks straight past them.",
     build: () => [
       {
         role: "user",
