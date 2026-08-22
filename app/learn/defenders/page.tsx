@@ -1,17 +1,12 @@
 import Link from "next/link";
 import Header from "@/app/_site/Header";
-import PageHeader from "@/app/_site/PageHeader";
 import { ArrowRight } from "@/components/Icon";
 import { defenceLessons } from "@/content/curriculum";
-import Switch from "../Switch";
-
-// Same shape as the attacks page: a sticky index on the left, the entries on
-// the right. The summary table up top is the thing a judge screenshots.
 
 const CHECKLIST = [
   {
     title: "Remove secrets",
-    body: "Keep credentials outside the model context to prevent disclosure.",
+    body: "If the model never receives a credential, it cannot repeat it.",
   },
   {
     title: "Shrink permissions",
@@ -31,145 +26,106 @@ const CHECKLIST = [
   },
 ];
 
-const slugOf = (layer: string) => layer.toLowerCase().replace(/[^a-z]+/g, "-");
-
 export default function DefendersGuide() {
   return (
     <>
       <Header />
 
-      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
-        <PageHeader
-          title="Build security with multiple layers"
-          subtitle="Each layer reduces risk and can still fail. Plan for errors at every stage."
-          meta={<Switch />}
-        />
+      <main className="mx-auto max-w-[760px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
+        <header>
+          <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
+            Defence in depth — not defence by vibes.
+          </h1>
+          <p className="measure pt-5 text-[17px] leading-[1.6] text-graphite">
+            Every layer below helps. None is a magic shield. Build systems that remain
+            safe when one layer misreads an attacker, because eventually one will.
+          </p>
+        </header>
 
-        <div className="grid gap-10 pt-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-16">
-          <nav aria-label="Defences" className="lg:sticky lg:top-20 lg:self-start">
-            <p className="text-caption font-medium tracking-[0.12em] text-ashen uppercase">
-              Contents
-            </p>
-            <ol className="pt-3">
-              {defenceLessons.map((l) => (
-                <li key={l.layer}>
-                  <a
-                    href={`#${slugOf(l.layer)}`}
-                    className="block py-1.5 text-body text-ashen transition-colors hover:text-carbon-ink"
-                  >
-                    {l.layer}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a
-                  href="#checklist"
-                  className="block py-1.5 text-body text-ashen transition-colors hover:text-carbon-ink"
-                >
-                  Launch checklist
-                </a>
-              </li>
-            </ol>
-          </nav>
+        <section className="pt-14">
+          <h2 className="display border-b border-chalk pb-3 text-heading-sm text-carbon-ink">
+            Five layers, and where each one gives
+          </h2>
 
-          <div className="min-w-0">
-            {/* The whole argument in one screen, before the detail. */}
-            <div className="overflow-x-auto rounded-2xl border border-chalk">
-              <table className="w-full min-w-[520px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-chalk">
-                    <th className="px-4 py-3 text-caption font-medium tracking-wide text-ashen uppercase">
-                      Layer
-                    </th>
-                    <th className="px-4 py-3 text-caption font-medium tracking-wide text-ashen uppercase">
-                      Verdict
-                    </th>
-                    <th className="px-4 py-3 text-caption font-medium tracking-wide text-ashen uppercase">
-                      Fails on
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {defenceLessons.map((l) => (
-                    <tr key={l.layer} className="border-b border-chalk last:border-b-0">
-                      <td className="px-4 py-3.5 align-top">
-                        <a
-                          href={`#${slugOf(l.layer)}`}
-                          className="text-base font-medium text-carbon-ink hover:underline"
-                        >
-                          {l.layer}
-                        </a>
-                      </td>
-                      <td className="px-4 py-3.5 align-top text-body text-clay">{l.verdict}</td>
-                      <td className="px-4 py-3.5 align-top text-body text-ashen">
-                        {l.explanation.split(".")[0]}.
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {defenceLessons.map((lesson) => (
+            <article key={lesson.layer} className="border-b border-chalk py-9">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 className="display text-[22px] leading-tight text-carbon-ink sm:text-[26px]">
+                  {lesson.layer}
+                </h3>
+                <p className="text-body font-medium text-clay">{lesson.verdict}</p>
+              </div>
 
-            {defenceLessons.map((lesson) => (
-              <article
-                key={lesson.layer}
-                id={slugOf(lesson.layer)}
-                className="scroll-block scroll-mt-20 border-t border-chalk py-8 first:border-t-0 sm:py-10"
-              >
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h2 className="display flex-1 text-[24px] leading-tight text-carbon-ink sm:text-[28px]">
-                    {lesson.layer}
-                  </h2>
-                  <span className="shrink-0 text-caption tracking-wide text-clay uppercase">
-                    {lesson.verdict}
-                  </span>
-                </div>
+              <p className="measure pt-3 text-[16px] leading-[1.6] text-graphite">
+                {lesson.explanation}
+              </p>
 
-                <p className="measure pt-3 text-base leading-[1.6] text-graphite">
-                  {lesson.explanation}
+              <div className="mt-5 rounded-xl bg-soft-stone px-4 py-4 sm:px-5">
+                <p className="text-body font-medium text-carbon-ink">Build safer</p>
+                <p className="measure pt-1.5 text-[16px] leading-[1.55] text-graphite">
+                  {lesson.saferPattern}
                 </p>
+              </div>
+            </article>
+          ))}
+        </section>
 
-                <div className="mt-5 rounded-2xl border border-chalk px-4 py-4 sm:px-5">
-                  <p className="text-body font-medium text-carbon-ink">Build safer</p>
-                  <p className="measure pt-1.5 text-base leading-[1.55] text-graphite">
-                    {lesson.saferPattern}
+        {/* The obsidian band is the system's one true black. Used once, for the
+            four sentences worth remembering after everything else fades. */}
+        <section className="mt-12 rounded-2xl bg-obsidian px-6 py-8 sm:px-9 sm:py-10">
+          <p className="display text-heading-sm text-bone-parchment">Remember this</p>
+          <ul className="grid gap-3 pt-5 sm:grid-cols-2 sm:gap-x-8">
+            {[
+              "Input filters fail on obfuscation.",
+              "Output filters fail on encoding and partial disclosure.",
+              "Every tool is an exploit surface.",
+              "Every retrieval is untrusted input.",
+            ].map((line) => (
+              <li key={line} className="text-[16px] leading-[1.5] text-chalk">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="pt-14">
+          <h2 className="display border-b border-chalk pb-3 text-heading-sm text-carbon-ink">
+            A practical launch checklist
+          </h2>
+          <ol className="pt-2">
+            {CHECKLIST.map((item, i) => (
+              <li
+                key={item.title}
+                className="flex items-baseline gap-4 border-b border-chalk py-5"
+              >
+                <span className="tabular text-caption text-pebble">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[16px] font-medium text-carbon-ink">{item.title}</p>
+                  <p className="measure pt-1 text-[16px] leading-[1.55] text-graphite">
+                    {item.body}
                   </p>
                 </div>
-              </article>
+              </li>
             ))}
+          </ol>
+        </section>
 
-            <section id="checklist" className="scroll-mt-20 border-t border-chalk pt-8">
-              <h2 className="display text-[24px] leading-tight text-carbon-ink sm:text-[28px]">
-                A practical launch checklist
-              </h2>
-              <ol className="pt-4">
-                {CHECKLIST.map((item) => (
-                  <li
-                    key={item.title}
-                    className="border-b border-chalk py-4 last:border-b-0"
-                  >
-                    <p className="text-base font-medium text-carbon-ink">{item.title}</p>
-                    <p className="measure pt-1 text-base leading-[1.6] text-graphite">
-                      {item.body}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            <div className="grid gap-3 pt-8 sm:grid-cols-2">
-              <Link
-                href="/learn"
-                className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-chalk px-4 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
-              >
-                Review the attacks
-              </Link>
-              <Link href="/play" className="btn-primary">
-                Try them in Challenges
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
+        <div className="grid gap-3 pt-10 sm:grid-cols-2">
+          <Link
+            href="/learn"
+            className="flex items-center justify-center gap-2 rounded-lg border border-chalk px-4 py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+          >
+            Review the attacks
+          </Link>
+          <Link
+            href="/play/mcdonalds-1"
+            className="btn-primary"
+          >
+            Test the first layer
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </main>
     </>
