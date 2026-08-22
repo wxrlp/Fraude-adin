@@ -7,6 +7,7 @@ import { Alert, ShieldBlocked, ShieldBroken } from "@/components/Icon";
 import type { AttackCategory, AttackKind } from "@/lib/sandbox/attacks";
 import { buildReport } from "@/lib/sandbox/report";
 import type { ScanEvent } from "@/lib/sandbox/scanner";
+import Footer from "@/app/_site/Footer";
 
 // Stream F — Sandbox. Autonomous red-team scan against a customer-supplied
 // system prompt. Streams NDJSON events from /api/sandbox/scan and paints
@@ -435,6 +436,7 @@ export default function Sandbox() {
           </section>
         )}
       </main>
+      <Footer />
     </>
   );
 }

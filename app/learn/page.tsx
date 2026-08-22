@@ -5,6 +5,7 @@ import Switch from "./Switch";
 import { ArrowRight } from "@/components/Icon";
 import { techniques } from "@/content/curriculum";
 import { getLevel } from "@/lib/agents";
+import Footer from "@/app/_site/Footer";
 
 // Read mode. The six attacks escalate, so the sequence is real information and
 // the numbers stay — but the page now says where you are in it: a sticky index
@@ -107,6 +108,7 @@ export default function Learn() {
           </div>
         </div>
       </main>
+      <Footer />
     </>
   );
 }

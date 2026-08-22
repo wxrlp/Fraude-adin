@@ -8,6 +8,7 @@ import { ArrowRight, Refresh } from "@/components/Icon";
 import { NICKNAME_KEY } from "@/components/progress";
 import { allLevels } from "@/lib/agents";
 import Tabs from "./Tabs";
+import Footer from "@/app/_site/Footer";
 
 // Stream D owns this route. Auto-refresh every 10s for the booth TV.
 // Play UI stores the handle in localStorage under `ab-nickname`.
@@ -243,6 +244,7 @@ export default function Leaderboard() {
           </ol>
         )}
       </main>
+      <Footer />
     </>
   );
 }

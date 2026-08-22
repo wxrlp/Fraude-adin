@@ -9,6 +9,7 @@ import { ArrowRight } from "@/components/Icon";
 import NicknameGate from "@/components/NicknameGate";
 import { isSolved } from "@/components/progress";
 import { AGENTS, allLevels, levelsForAgent } from "@/lib/agents";
+import Footer from "@/app/_site/Footer";
 
 // Renders whatever the registry returns — Stream A's levels show up here the
 // moment they land on main. Never hardcode level counts.
@@ -101,6 +102,7 @@ export default function Play() {
           </div>
         )}
       </main>
+      <Footer />
     </>
   );
 }

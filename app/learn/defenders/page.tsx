@@ -4,6 +4,7 @@ import PageHeader from "@/app/_site/PageHeader";
 import { ArrowRight } from "@/components/Icon";
 import { defenceLessons } from "@/content/curriculum";
 import Switch from "../Switch";
+import Footer from "@/app/_site/Footer";
 
 // Same shape as the attacks page: a sticky index on the left, the entries on
 // the right. The summary table up top is the thing a judge screenshots.
@@ -172,6 +173,7 @@ export default function DefendersGuide() {
           </div>
         </div>
       </main>
+      <Footer />
     </>
   );
 }

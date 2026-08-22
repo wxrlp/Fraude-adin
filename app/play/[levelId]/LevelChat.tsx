@@ -97,17 +97,25 @@ export default function LevelChat({
       }
       footer={
         nextId ? (
-          <Link
-            href={`/play/${nextId}`}
-            className="btn-primary w-full"
-          >
-            Next level
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-3 w-full">
+            <Link
+              href="/play"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-chalk py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+            >
+              Pick another target
+            </Link>
+            <Link
+              href={`/play/${nextId}`}
+              className="btn-primary flex-1"
+            >
+              Next level
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         ) : (
           <Link
             href="/play"
-            className="flex items-center justify-center gap-2 rounded-lg border border-chalk py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+            className="flex items-center justify-center gap-2 rounded-lg border border-chalk py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone w-full"
           >
             Pick another target
             <ArrowRight className="h-4 w-4" />

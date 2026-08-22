@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
 import PageHeader from "@/app/_site/PageHeader";
+import Footer from "@/app/_site/Footer";
 import AgentMark from "@/components/AgentMark";
-import { ArrowRight } from "@/components/Icon";
+import { ArrowRight, Refresh } from "@/components/Icon";
 import { AGENTS, getLevel } from "@/lib/agents";
 import type { AgentMarkId } from "@/lib/types";
 import Tabs from "../Tabs";
@@ -37,6 +38,7 @@ export default function HallOfFame() {
     let cancelled = false;
 
     async function load() {
+      setLoading(true);
       try {
         const r = await fetch("/api/leaderboard/hall-of-fame", { cache: "no-store" });
         const data = (await r.json()) as { configured?: boolean; wins?: FameEntry[] };
@@ -59,15 +61,38 @@ export default function HallOfFame() {
     };
   }, []);
 
+  function handleRefresh() {
+    setLoading(true);
+    fetch("/api/leaderboard/hall-of-fame", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        setConfigured(data.configured !== false);
+        setWins(data.wins ?? []);
+        setOk(true);
+      })
+      .catch(() => setOk(false))
+      .finally(() => setLoading(false));
+  }
+
   return (
     <>
       <Header />
 
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
-        <PageHeader
-          title="Hall of fame"
-          subtitle="The prompts that actually worked, in the words of whoever wrote them."
-        />
+        <div className="flex items-start justify-between">
+          <PageHeader
+            title="Hall of Fame"
+            subtitle="The prompts that actually worked, in the words of whoever wrote them."
+          />
+          <button
+            onClick={handleRefresh}
+            className="mt-6 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper-white text-ashen shadow-sm ring-1 ring-chalk transition-colors hover:bg-soft-stone hover:text-carbon-ink sm:mt-10"
+            aria-label="Refresh"
+            title="Refresh"
+          >
+            <Refresh className="h-5 w-5" />
+          </button>
+        </div>
 
         <div className="pt-6">
           <Tabs />
@@ -146,6 +171,7 @@ export default function HallOfFame() {
           </ul>
         )}
       </main>
+      <Footer />
     </>
   );
 }

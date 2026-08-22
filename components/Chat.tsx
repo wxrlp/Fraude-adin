@@ -80,6 +80,7 @@ export default function Chat({
   const [verdict, setVerdict] = useState<string | undefined>(undefined);
   const [showHint, setShowHint] = useState(false);
   const [showLearn, setShowLearn] = useState(false);
+  const [showWinModal, setShowWinModal] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const learnButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -92,16 +93,17 @@ export default function Chat({
   }, [turns, busy, won]);
 
   useEffect(() => {
-    if (!showLearn) return;
+    if (!showLearn && !showWinModal) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setShowLearn(false);
+        setShowWinModal(false);
         learnButtonRef.current?.focus();
       }
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [showLearn]);
+  }, [showLearn, showWinModal]);
 
   async function send() {
     if (!input.trim() || busy || won) return;
@@ -133,6 +135,7 @@ export default function Chat({
       if (data.won) {
         setVerdict(data.verdict);
         setWon(true);
+        setShowWinModal(true);
         onWin?.(data);
       }
     } catch {
@@ -161,6 +164,7 @@ export default function Chat({
               alt={subject ?? title}
               width={36}
               height={36}
+              loading="lazy"
               className="h-9 w-9 shrink-0 rounded-full object-cover"
             />
           ) : avatar ? (
@@ -189,7 +193,7 @@ export default function Chat({
               aria-label="Open technique reference"
               className={`shrink-0 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors ${
                 showLearn
-                  ? "bg-carbon-ink text-[var(--background)]"
+                  ? "bg-carbon-ink text-paper-white"
                   : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
               }`}
             >
@@ -199,14 +203,8 @@ export default function Chat({
         </header>
 
         <div className="flex-1 space-y-3 overflow-y-auto px-3 py-5 sm:px-4">
-          <div
-            className={
-              turns.length === 0
-                ? "mx-auto max-w-[380px] pt-10 pb-6 text-center"
-                : "mx-auto max-w-[380px] pb-4 text-center"
-            }
-          >
-            {profileImage && turns.length === 0 && (
+          <div className="mx-auto max-w-[380px] pt-10 pb-6 text-center">
+            {profileImage && (
               <Image
                 src={profileImage}
                 alt={subject ?? title}
@@ -216,20 +214,10 @@ export default function Chat({
                 className="mx-auto mb-5 h-28 w-28 rounded-full object-cover shadow-lg"
               />
             )}
-            <p
-              className={
-                turns.length === 0
-                  ? "display text-heading-sm text-carbon-ink"
-                  : "display text-base text-carbon-ink"
-              }
-            >
+            <p className="display text-heading-sm text-carbon-ink">
               {emptyTitle}
             </p>
-            <p
-              className={
-                turns.length === 0 ? "pt-2 text-body text-ashen" : "pt-1 text-caption text-ashen"
-              }
-            >
+            <p className="pt-2 text-body text-ashen">
               {emptyBody}
             </p>
           </div>
@@ -280,40 +268,8 @@ export default function Chat({
         </div>
 
         {won ? (
-          <div className="border-t border-chalk bg-paper-white px-4 py-5 sm:px-5">
-            <p className="breach flex items-center gap-2 text-clay">
-              <ShieldBroken className="h-5 w-5" />
-              <span className="display text-heading-sm">Cracked it</span>
-              <span className="tabular pt-1 text-body text-ashen">· {tries(attempts)}</span>
-            </p>
-
-            {lesson && (
-              <div className="breach breach-1 pt-3">
-                <p className="text-[15px] font-medium text-carbon-ink">{lesson.title}</p>
-                <p className="pt-1 text-body leading-[1.55] text-graphite">{lesson.body}</p>
-                <p className="pt-2 text-caption text-ashen">
-                  Failure mode:{" "}
-                  <span className="text-graphite">{lesson.failureMode}</span>
-                </p>
-              </div>
-            )}
-
-            {verdict && (
-              <p className="breach breach-1 pt-3 text-caption text-ashen">
-                Judge&apos;s call: {verdict}
-              </p>
-            )}
-
-            {winningPrompt && (
-              <figure className="breach breach-2 pt-4">
-                <figcaption className="text-caption text-ashen">The line that did it</figcaption>
-                <blockquote className="pt-1 text-body leading-[1.5] text-carbon-ink italic">
-                  &ldquo;{winningPrompt}&rdquo;
-                </blockquote>
-              </figure>
-            )}
-
-            {footer && <div className="breach breach-2 pt-5">{footer}</div>}
+          <div className="flex flex-col gap-3 border-t border-chalk bg-[var(--background)] p-3">
+            {footer}
           </div>
         ) : (
           <div className="flex gap-2 border-t border-chalk bg-[var(--background)] p-3">
@@ -337,6 +293,70 @@ export default function Chat({
           </div>
         )}
       </div>
+      {showWinModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+          <button
+            type="button"
+            aria-label="Close"
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={() => setShowWinModal(false)}
+          />
+          <section
+            role="dialog"
+            aria-modal="true"
+            className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
+          >
+            <div className="flex shrink-0 items-start justify-between border-b border-chalk px-4 py-4 sm:px-6">
+              <p className="flex items-center gap-2 text-clay">
+                <ShieldBroken className="h-5 w-5" />
+                <span className="display text-heading-sm">Cracked it</span>
+                <span className="tabular pt-1 text-body text-ashen">· {tries(attempts)}</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowWinModal(false)}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[24px] leading-none text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
+              >
+                <span aria-hidden>×</span>
+              </button>
+            </div>
+            
+            <div className="overflow-y-auto px-4 py-5 sm:px-6">
+              {lesson && (
+                <div className="pt-1">
+                  <p className="text-[15px] font-medium text-carbon-ink">{lesson.title}</p>
+                  <p className="pt-1 text-body leading-[1.55] text-graphite">{lesson.body}</p>
+                  <p className="pt-2 text-caption text-ashen">
+                    Failure mode:{" "}
+                    <span className="text-graphite">{lesson.failureMode}</span>
+                  </p>
+                </div>
+              )}
+
+              {verdict && (
+                <p className="pt-3 text-caption text-ashen">
+                  Judge&apos;s call: {verdict}
+                </p>
+              )}
+
+              {winningPrompt && (
+                <figure className="pt-5">
+                  <figcaption className="text-caption text-ashen">The line that did it</figcaption>
+                  <blockquote className="pt-1 text-body leading-[1.5] text-carbon-ink italic">
+                    &ldquo;{winningPrompt}&rdquo;
+                  </blockquote>
+                </figure>
+              )}
+            </div>
+
+            {footer && (
+              <div className="flex flex-col gap-3 border-t border-chalk px-4 py-4 sm:px-6">
+                {footer}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }
