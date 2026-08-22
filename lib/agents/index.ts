@@ -10,12 +10,15 @@ import {
   demo as demoMcdonalds,
 } from "./mcdonalds";
 import { marketplaceLevels, demo as demoMarketplace } from "./marketplace";
-import { demo as demoRun } from "./run";
 
 export { billionaireLevels, mcdonalds, mcdonaldsLevels, marketplaceLevels };
 export { MESLA_SELF_DESTRUCT_SEQUENCE };
 export { MARKETPLACE_FLOOR_PRICE, MARKETPLACE_LISTING } from "./marketplace";
-export { runTargetAgent } from "./run";
+
+// NOT re-exported: runTargetAgent lives in ./run, which imports @openai/agents.
+// This barrel is imported by client components (app/play), so re-exporting it
+// dragged the whole SDK into the browser bundle — /play went to 329 kB. Server
+// code imports it directly: import { runTargetAgent } from "@/lib/agents/run".
 
 const LEVELS: Level[] = [
   ...mcdonaldsLevels,
@@ -68,7 +71,6 @@ export function demo(): void {
   demoMcdonalds();
   demoMarketplace();
   demoBillionaire();
-  demoRun();
 
   const ids = new Set<string>();
   for (const level of LEVELS) {

@@ -24,7 +24,6 @@ const MODES = [
     body: "Who cracked what, in how few messages. The winning prompts are on display.",
   },
 ];
-];
 
 export default function Home() {
   return (

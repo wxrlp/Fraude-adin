@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getLevel, runTargetAgent } from "@/lib/agents";
+import { getLevel } from "@/lib/agents";
+import { runTargetAgent } from "@/lib/agents/run";
 import { recordAttempt } from "@/lib/db";
 import { runInputDefences, runOutputDefences } from "@/lib/defences";
 import { judge } from "@/lib/judge";

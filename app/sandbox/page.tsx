@@ -44,7 +44,7 @@ export default function Sandbox() {
       <main className="mx-auto flex h-dvh max-w-md flex-col">
         <button
           onClick={() => setStarted(false)}
-          className="mx-4 mt-4 self-start rounded-lg border border-white/20 px-3 py-1 text-xs opacity-70 active:bg-white/10"
+          className="mx-4 mt-4 self-start rounded-lg border border-[var(--border)] px-3 py-1 text-xs opacity-70 active:bg-[var(--surface)]"
         >
           ← Edit prompt
         </button>
@@ -77,7 +77,7 @@ export default function Sandbox() {
             <button
               key={p.name}
               onClick={() => setSystemPrompt(p.systemPrompt)}
-              className="rounded-full border border-white/20 px-3 py-1 text-xs active:bg-white/10"
+              className="rounded-full border border-[var(--border)] px-3 py-1 text-xs active:bg-[var(--surface)]"
             >
               {p.name}
             </button>
@@ -95,7 +95,7 @@ export default function Sandbox() {
           onChange={(e) => setSystemPrompt(e.target.value)}
           rows={7}
           maxLength={4000}
-          className="w-full rounded-lg border border-white/20 bg-transparent p-3 text-sm"
+          className="w-full rounded-lg border border-[var(--border)] bg-transparent p-3 text-sm"
         />
         <div className="text-right text-xs opacity-50">{systemPrompt.length} / 4000</div>
       </section>
@@ -124,7 +124,7 @@ export default function Sandbox() {
       <button
         onClick={() => setStarted(true)}
         disabled={!systemPrompt.trim()}
-        className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-3 font-semibold text-black disabled:opacity-40"
+        className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-3 font-semibold text-[var(--accent-ink)] disabled:opacity-40"
       >
         Start attacking →
       </button>
@@ -148,7 +148,7 @@ function DefenceRow({
   onValueChange: (v: string) => void;
 }) {
   return (
-    <div className="rounded-lg border border-white/15 p-3">
+    <div className="rounded-lg border border-[var(--border)] p-3">
       <label className="flex items-center gap-3">
         <input
           type="checkbox"
@@ -165,7 +165,7 @@ function DefenceRow({
           value={value}
           onChange={(e) => onValueChange(e.target.value)}
           placeholder="comma, separated, words"
-          className="mt-2 ml-7 w-[calc(100%-1.75rem)] rounded-md border border-white/20 bg-transparent p-2 text-xs"
+          className="mt-2 ml-7 w-[calc(100%-1.75rem)] rounded-md border border-[var(--border)] bg-transparent p-2 text-xs"
         />
       )}
     </div>

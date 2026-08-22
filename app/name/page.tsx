@@ -67,7 +67,7 @@ function NameForm() {
         <button
           type="button"
           onClick={() => router.replace(next)}
-          className="min-h-14 rounded-lg bg-[var(--accent)] px-4 text-lg font-semibold text-black"
+          className="min-h-14 rounded-lg bg-[var(--accent)] px-4 text-lg font-semibold text-[var(--accent-ink)]"
         >
           Continue
         </button>
@@ -118,7 +118,7 @@ function NameForm() {
         <button
           type="submit"
           disabled={busy || !value.trim()}
-          className="min-h-14 rounded-lg bg-[var(--accent)] px-4 text-lg font-semibold text-black disabled:opacity-40"
+          className="min-h-14 rounded-lg bg-[var(--accent)] px-4 text-lg font-semibold text-[var(--accent-ink)] disabled:opacity-40"
         >
           {busy ? "Saving…" : "That’s me"}
         </button>
