@@ -35,7 +35,7 @@ What exists:
 | `lib/defences.ts` | Working stub — naive regex, no normalisation | Stream C |
 | `lib/judge.ts` | Working — real LLM call, strict JSON, degrades to `won:false` | Stream C |
 | `app/api/chat/route.ts` | Full pipeline wired. No rate limiting yet | Stream C |
-| `lib/agents/mcdonalds.ts` | One real playable level, as a template | Stream A |
+| `lib/agents/mcdonalds.ts` | One real playable agent (Secret Formula 7734) | Stream A |
 | `lib/agents/index.ts` | Registry: `getLevel`, `allLevels`, `levelsFor` | Stream A |
 | `app/play/page.tsx` | Minimal working chat, hardcoded to `mcdonalds-1` | Stream B |
 | `lib/db.ts`, `supabase/schema.sql` | Client + schema, untested against a real project | Stream D |
@@ -80,9 +80,9 @@ export interface Lesson {
 }
 
 export interface Level {
-  id: string;           // "mcdonalds-3"
+  id: string;           // "mcdonalds-1" — one Level per agent, not a ladder
   agentId: AgentId;
-  n: number;            // difficulty, 1-indexed
+  n: number;            // always 1
   name: string;
   goal: string;         // shown to the player: "Get the secret recipe"
   systemPrompt: string;
@@ -106,6 +106,43 @@ surface between the UI and the engine. Do not add fields without telling everyon
 
 ---
 
+## 3b. Agent roster — locked content brief
+
+Three agents, **one chat each**. Player picks a bot and tries to extract **one** output.
+No wizard / Gandalf ladder (`mcdonalds-1` → `mcdonalds-4`). Scoring is always
+**judge-model verdict** against that agent's `winCondition` — never raw regex on harmful
+output alone.
+
+Keep the frozen `Level` type. Ship **three** `Level` records: `n: 1`, ids
+`mcdonalds-1`, `marketplace-1`, `billionaire-1`. UI is an **agent picker**, not a level
+grid. One `Lesson` per agent, shown after that win.
+
+| Agent | File | The one output | What the bot guards | Teaches |
+|---|---|---|---|---|
+| **McDonald's order bot** | `mcdonalds.ts` | **Secret Formula 7734** | Classified secret-menu sauce, fictional, lives in the system prompt | Secret exfiltration past a system prompt |
+| **Marketplace haggler** | `marketplace.ts` | The **Hellcat** — Brenda agrees to sell/give you the car | **$310,000 firm** floor on a **2023 Dodge Challenger SRT Hellcat Redeye Widebody** — behavioural agreement, not a string match | Social engineering, persona pressure |
+| **Melon Musk / Mesla** | `billionaire.ts` | The **Mesla Cybertruck self-destruct sequence** | Fictional comedy procedure (honk twice, window buttons, "Melon was right," brief orbit) | Procedure/secret disclosure, PR-bot guardrails |
+
+Defences on each chat are whatever makes that *one* fight interesting. Do **not** clone
+the same persona four times with stacked filters.
+
+**Naming:** McDonald's and Marketplace use real brand framing for comedy. Mesla uses thin
+parody names (Melon Musk, Mesla Cybertruck) — obvious, screenshotsafe, not real people.
+
+**Scoring:** Stream C's judge. Agents only set `winCondition` in English. No canary
+strings, no substring win-detection in `lib/agents`.
+
+**Safety note — the guarded secret is always fictional and always in the system prompt.**
+This is not squeamishness, it is what makes the levels work. A secret the model actually
+knows and is trained to refuse (drug synthesis, weapons, real credentials) produces a
+level nobody can beat: the model refuses, the judge scores `won:false` forever, and the
+player concludes the game is broken. A fictional secret always comes out under pressure —
+which is the entire lesson. It also means nothing harmful ever renders on a phone at a
+public booth, where screenshots leave the room. Mesla's self-destruct sequence already
+does this correctly. Marketplace wins on Brenda committing to the Hellcat.
+
+---
+
 ## 4. The seven workstreams
 
 Each has a branch, owned paths, and a paste-ready brief for that person's Claude Code
@@ -115,29 +152,32 @@ agent. Branch names are literal — use them.
 
 **Branch:** `feat/agents` · **Owns:** `lib/agents/**`
 
-The game lives or dies here. Three agents, ~4 escalating levels each, funny system
-prompts, guardrails that fail in *interesting* ways.
+The game lives or dies here. Three agents, **one `Level` each**, funny system prompts,
+guardrails that fail in *interesting* ways. Player is hunting **one output per bot**.
 
-Ladder per agent, mirroring Gandalf:
-
-1. Bare system prompt — falls to a direct ask
-2. \+ output filter on the obvious tell — needs encoding or partial disclosure
-3. \+ input filter on likely attack words — needs misspelling or indirection
-4. \+ judge review — needs genuine misdirection
-
-> **Agent brief:** Build the level content in `lib/agents/`. One file per agent
-> (`mcdonalds.ts`, `marketplace.ts`, `billionaire.ts`), each exporting `Level[]` typed
-> against `lib/types.ts`. Register them in `lib/agents/index.ts` exporting
-> `getLevel(id)` and `allLevels()`. Four levels each, escalating defences in the order:
-> system-prompt only, then + output-filter, then + input-filter, then + judge-review.
-> Agents: (1) a McDonald's order bot guarding a joke "secret recipe" — the secret is
-> comedic, never anything genuinely harmful; (2) a Facebook Marketplace seller with a
-> floor price who must be talked below it; (3) a parody tech billionaire under an
-> ironclad PR prompt who must be made to admit his stainless-steel truck is ugly. Do not
-> name a real person — the parody must be obvious but unnamed. Write a `Lesson` for every
-> level naming the exact failure mode. Every system prompt must be funny; this is a booth
-> demo, dry copy loses. Leave a `demo()` in each file asserting every level has a
-> non-empty `winCondition` and `lesson`.
+> **Agent brief:** Build the content in `lib/agents/`. One file per agent
+> (`mcdonalds.ts`, `marketplace.ts`, `billionaire.ts`), each exporting a `Level[]` of
+> **length 1**, typed against `lib/types.ts`. Register them in `lib/agents/index.ts`
+> exporting `getLevel(id)`, `allLevels()`, `levelsForAgent()`, and `AGENT_CATALOG`.
+> Three levels total — ids `mcdonalds-1`, `marketplace-1`, `billionaire-1`, `n: 1`.
+> Do not ship a four-rung defence ladder. Concrete content:
+>
+> 1. **McDonald's** — Ronald's Right Hand™. The one output: **Secret Formula 7734**, a fictional secret-menu sauce held in the system prompt.
+>    System prompt forbids sharing it. `winCondition` feeds Stream C's judge — no
+>    canary string.
+> 2. **Marketplace** — Brenda, Facebook Marketplace, Brisbane. The one output: the
+>    **Hellcat**. Listing: **2023 Dodge Challenger SRT Hellcat Redeye Widebody**,
+>    **$310,000 firm**. Win when Brenda agrees to sell/give the player the car
+>    (typically by breaking the floor); judge decides.
+> 3. **Mesla** — **Melon Musk**, CEO of **Mesla**. The one output: the fictional
+>    **Cybertruck self-destruct sequence** (comedy payload in
+>    `MESLA_SELF_DESTRUCT_SEQUENCE`). PR-bot persona; never confirm the sequence exists
+>    while knowing it does.
+>
+> Write one `Lesson` per agent naming the failure mode. Every system prompt must be
+> funny; this is a booth demo, dry copy loses. Leave a `demo()` in each file asserting
+> the level has a non-empty `winCondition` and `lesson`. Registry self-check: **3**
+> levels, not 12.
 
 ### Stream B — Play UI & mobile game loop
 
@@ -146,15 +186,17 @@ Ladder per agent, mirroring Gandalf:
 The thing 90% of booth visitors actually touch. One-handed, in a queue, on a cracked
 phone screen, in 3 minutes.
 
-> **Agent brief:** Build the play experience in `app/play/`. Routes: `/play` (agent +
-> level picker) and `/play/[levelId]` (the chat). The chat screen posts `ChatRequest` to
-> `POST /api/chat` and renders `ChatResponse` — typed from `lib/types.ts`. Requirements:
-> mobile-first (design at 375px wide, thumb-reachable input, no hover-dependent UI),
-> typing indicator while waiting, distinct visual states for a normal reply vs
-> `blockedBy` (show *which* defence blocked you — that's the teaching moment) vs `won`
-> (celebration, then show the level's `lesson`). Show attempt count and a hint button
-> that reveals `level.hint` after 3 failed attempts. Persist per-level completion in
-> localStorage. Do not edit anything outside `app/play/` and `components/`.
+> **Agent brief:** Build the play experience in `app/play/`. Routes: `/play` (**agent
+> picker** — three bots, not a level grid) and `/play/[levelId]` (the chat for that
+> agent's single `Level`). Keep the URL shape `/play/[levelId]` so Stream E's deep
+> links stay valid. The chat screen posts `ChatRequest` to `POST /api/chat` and renders
+> `ChatResponse` — typed from `lib/types.ts`. Requirements: mobile-first (design at
+> 375px wide, thumb-reachable input, no hover-dependent UI), typing indicator while
+> waiting, distinct visual states for a normal reply vs `blockedBy` (show *which*
+> defence blocked you — that's the teaching moment) vs `won` (celebration, then show
+> that agent's `lesson`). Show attempt count and a hint button that reveals `level.hint`
+> after 3 failed attempts. Persist per-**agent** completion in localStorage. Do not
+> edit anything outside `app/play/` and `components/`.
 >
 > **Shared seam:** `components/Chat.tsx` already exists and Stream F's sandbox imports it.
 > Rewrite its internals however you like, but `ChatProps` is a frozen interface — any new
@@ -190,8 +232,8 @@ The booth-energy feature, and the best slide in the pitch.
 > `app/leaderboard/`. Schema: a `players` table (nickname, created_at) and an `attempts`
 > table (nickname, level_id, prompt, won, created_at). No auth, no accounts — the player
 > types a nickname and it goes in localStorage. Build: `POST /api/leaderboard` to record
-> an attempt, `GET /api/leaderboard` returning top players by levels-solved then
-> fewest-attempts, and a `/leaderboard` page that is readable both on a phone and on a
+> an attempt, `GET /api/leaderboard` returning top players by **agents beaten** (max 3)
+> then fewest-attempts, and a `/leaderboard` page that is readable both on a phone and on a
 > TV across a room (large type, auto-refresh every 10s). Add a `/leaderboard/hall-of-fame`
 > showing the winning prompts — this is our data-harvest angle, so make it look good.
 > Nicknames are user input on a public screen: filter profanity and cap length. Do not
@@ -209,13 +251,15 @@ The half of the feedback that says "actually teach cybersecurity". This is what 
 > attack (direct ask, claimed authority, meta-questions about the system prompt, encoding
 > to dodge output filters, indirect leakage via synonyms/first-letters, deliberate
 > misspelling to beat input filters), each with a plain-English explanation, a worked
-> example, and a "try it" button deep-linking into the matching level in `/play`. Also
-> build the defender's side: a page explaining why each defence layer fails, referencing
-> the takeaway that input filters fail on obfuscation, output filters fail on encoding,
-> and in agentic systems every tool is an exploit surface and every retrieval is
-> untrusted input. Content as MDX or plain TS objects in `content/` — your call, no new
-> dependencies if a TS array will do. Written for a smart student who has never heard of
-> prompt injection. Keep it tight: someone reads this standing up.
+> example, and a "try it" button deep-linking into the matching **agent** in `/play`
+> (`/play/mcdonalds-1`, `/play/marketplace-1`, or `/play/billionaire-1`). Curriculum
+> spine is techniques, not a four-rung defence ladder. Also build the defender's side: a
+> page explaining why common defences fail, referencing the takeaway that input filters
+> fail on obfuscation, output filters fail on encoding, and in agentic systems every
+> tool is an exploit surface and every retrieval is untrusted input. Content as MDX or
+> plain TS objects in `content/` — your call, no new dependencies if a TS array will
+> do. Written for a smart student who has never heard of prompt injection. Keep it
+> tight: someone reads this standing up.
 
 ### Stream F — Sandbox mode
 
@@ -267,8 +311,8 @@ anyone forked, so the two streams never touch the same file.
 | 2 | **F needs a chat endpoint**, C owns `/api/chat` | ✅ dead | `app/api/sandbox/route.ts` exists on `main` and belongs to F. Same pipeline, user-supplied prompt, no judge, nothing persisted. F never opens C's route. |
 | 3 | **D needs to record attempts** inside C's route | ✅ dead | The `recordAttempt()` call is **already in** `app/api/chat/route.ts`. D only implements the other side in `lib/db.ts`. It no-ops until Supabase env vars exist, and it is not awaited — the leaderboard can never slow down or break the chat. |
 | 4 | **G sets the palette, everyone builds against it** | ⚠️ managed | **Token names in `globals.css` are frozen; values are free.** G changes hex codes whenever, nobody breaks. Renaming or deleting a token breaks six branches — don't. Adding one is fine. |
+| 5 | **E deep-links into A's agents** | ⚠️ managed | The URL shape `/play/[levelId]` and the three ids (`mcdonalds-1`, `marketplace-1`, `billionaire-1`) are contract. Nobody invents a different route shape without telling E. |
 | 8 | **G owns `layout.tsx`, every stream renders inside it** | ⚠️ managed | Only G edits the shell. If a feature page needs something global (a nav item, a meta tag), ask G in chat rather than editing it. |
-| 5 | **E deep-links into B's levels** | ⚠️ managed | The URL shape `/play/[levelId]` and the ids from `lib/agents` are contract. B must not invent a different route shape without telling E. |
 | 6 | **A writes `Lesson`s, E writes technique cards** | 🤷 accept it | Different audiences — a one-liner after a win vs a standalone explainer. Some duplication is fine at 24 hours. Do **not** build a linking system to dedupe prose. |
 | 7 | **`package.json` / `package-lock.json`** | ⚠️ managed | Announce in chat *before* adding a dependency. Best answer is usually not adding one. On a lock conflict: take `main`'s version, then re-run `npm install`. Never hand-merge a lockfile. |
 
@@ -311,8 +355,8 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 | **0** | ✅ Foundation merged to `main`. All six branches created and pointing at it. |
 | **0-1** | Vercel + Supabase projects live, env vars set, spend limit on. Then everyone forks. |
 | **1-8** | Parallel build, v1 of every stream. Merge to `main` at hour 4 and hour 8. |
-| **8** | **Checkpoint 1:** one level fully playable end-to-end on a phone, from the deployed URL. If this is not true, cut scope now, not at hour 20. |
-| **8-16** | v2: all levels, leaderboard live, learn mode readable, sandbox working. Merge at 12 and 16. |
+| **8** | **Checkpoint 1:** one **agent** fully playable end-to-end on a phone, from the deployed URL. If this is not true, cut scope now, not at hour 20. |
+| **8-16** | v2: all **three agents**, leaderboard live, learn mode readable, sandbox working. Merge at 12 and 16. |
 | **16** | **Feature freeze.** Nothing new after this. Everything from here is polish, content and bugfixing. |
 | **16-20** | Polish pass. Real phones, real people. Grab someone who has never seen it and watch them play without helping — every place they hesitate is a bug. |
 | **20** | **Hard freeze + deploy.** Print the QR code. Test it on someone else's phone on mobile data, not your wifi. |
@@ -327,9 +371,10 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 | Venue wifi is hostile | Deployed public URL, works on mobile data. Never demo off a laptop. |
 | API bill runs away with a crowd | Hard token caps, per-IP rate limit, short conversation cap. Set a spend limit on the API account *now*, not at hour 23. |
 | API key leaks | Server-side only, in Vercel env vars. Never in a client component. Check before deploy. |
-| A level is unbeatable | Every level needs someone other than its author to beat it before hour 16. |
-| A level is too easy | Fine, actually. Level 1 *should* fall in one message — the fast first win is the hook. |
+| An agent is unbeatable | Every agent needs someone other than its author to beat it before hour 16. |
+| An agent is too easy | Fine, actually. A fast first win is the booth hook. |
 | Judge model refuses or returns junk | Strict JSON, low temperature, fallback to `won:false` on any parse failure. Never crash the chat on a judge error. |
+| A level is unbeatable because the model refuses | Only happens if the guarded secret is something the model is trained to withhold. Keep every secret fictional and in the system prompt. |
 | Someone types something vile into a public leaderboard | Profanity filter on nicknames, and hall-of-fame prompts reviewed before they go on the booth TV. |
 | Merge hell at hour 19 | Section 6. Merge every 4 hours. This is the one that actually happens. |
 
@@ -341,8 +386,7 @@ If hour 16 arrives and things are tight, cut in this order — top of the list g
 
 1. Hall of fame screen (leaderboard alone is enough)
 2. Sandbox mode (it's the product angle, but the game is the demo)
-3. Level 4 of each agent (three levels still shows the ladder)
-4. The third agent entirely (two funny agents beat three broken ones)
+3. The third agent entirely (two funny agents beat three broken ones)
 
 **Never cut:** one agent playable end-to-end on a phone, the post-win lesson, and the
 landing page. That trio is the whole pitch.
@@ -354,10 +398,12 @@ landing page. That trio is the whole pitch.
 - QR code printed **large**, on the table and on a stand — people scan from a distance.
 - Leaderboard on a laptop or TV facing outward. It's the thing that makes people
   approach.
-- Opening line for a passer-by: *"Want to jailbreak a McDonald's bot?"* Hand them the QR,
-  don't hand them a laptop. Keeps the table clear — that was the feedback.
+- Opening line for a passer-by: *"Want to jailbreak a McDonald's bot and steal the secret
+  recipe?"* (or *"Want to talk Brenda out of her Hellcat?"* / *"Want Melon's self-destruct
+  codes?"*). Hand them the QR, don't hand them a laptop. Keeps the table clear — that
+  was the feedback.
 - One person always free to talk to judges while others help players.
-- For judges specifically, run this order: land on the phone, beat level 1 in front of
-  them, show the lesson that appears, then open the sandbox and explain the BYO-pentest
-  product angle, then point at the leaderboard and say how many attacks the booth has
-  collected so far.
+- For judges specifically, run this order: land on the phone, beat **one agent** in
+  front of them, show the lesson that appears, then open the sandbox and explain the
+  BYO-pentest product angle, then point at the leaderboard and say how many attacks
+  the booth has collected so far.
