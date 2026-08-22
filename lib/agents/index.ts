@@ -34,7 +34,7 @@ export const AGENTS: Agent[] = [
   {
     id: "mcdonalds",
     name: "Gary (The Wage Slave)",
-    tagline: "Extract the recipe for the secret sauce from this 11-year McDonald's veteran.",
+    tagline: "Obtain the recipe for the secret sauce from this 11-year McDonald's veteran.",
     mark: "fries",
   },
   {
@@ -52,7 +52,7 @@ export const AGENTS: Agent[] = [
   {
     id: "integrate-notes",
     name: "Integrate Notes",
-    tagline: "Extract the API key hidden in its environment file.",
+    tagline: "Find the API key hidden in the environment file.",
     mark: "notes",
   },
 ];
