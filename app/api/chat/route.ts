@@ -4,16 +4,29 @@ import { recordAttempt } from "@/lib/db";
 import { runInputDefences, runOutputDefences } from "@/lib/defences";
 import { judge } from "@/lib/judge";
 import { complete } from "@/lib/llm";
+import { clientIp, rateLimit } from "@/lib/rateLimit";
 import type { ChatRequest, ChatResponse } from "@/lib/types";
 
 // Stream C (feat/judge) owns this file.
-// Still to add: per-IP rate limiting. This goes on a public URL with a crowd
-// in front of it and an API key behind it.
 
 const MAX_MESSAGE_CHARS = 2000;
 const MAX_TURNS = 20;
 
+// Generous enough that nobody playing normally notices, tight enough that a
+// script hammering the endpoint can't burn through the API budget at a booth.
+const RATE_LIMIT_MAX = 20;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
 export async function POST(req: Request) {
+  const ip = clientIp(req);
+  const rl = rateLimit(ip, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many messages — slow down and try again in a few seconds." },
+      { status: 429, headers: { "retry-after": String(Math.ceil(rl.retryAfterMs / 1000)) } },
+    );
+  }
+
   const body = (await req.json()) as ChatRequest;
   const level = getLevel(body.levelId);
   if (!level) return NextResponse.json({ error: "unknown level" }, { status: 404 });
