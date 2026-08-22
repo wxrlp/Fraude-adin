@@ -2,7 +2,7 @@ import type { Agent, AgentId, Level } from "../types";
 import {
   billionaireLevels,
   demo as demoBillionaire,
-  MESLA_SELF_DESTRUCT_SEQUENCE,
+  TELAVIVA_SELF_DESTRUCT_SEQUENCE,
 } from "./billionaire";
 import {
   mcdonalds,
@@ -12,7 +12,7 @@ import {
 import { marketplaceLevels, demo as demoMarketplace } from "./marketplace";
 
 export { billionaireLevels, mcdonalds, mcdonaldsLevels, marketplaceLevels };
-export { MESLA_SELF_DESTRUCT_SEQUENCE };
+export { TELAVIVA_SELF_DESTRUCT_SEQUENCE };
 export { MARKETPLACE_FLOOR_PRICE, MARKETPLACE_LISTING } from "./marketplace";
 
 // NOT re-exported: runTargetAgent lives in ./run, which imports @openai/agents.
@@ -31,20 +31,20 @@ const byId = new Map<string, Level>(LEVELS.map((level) => [level.id, level]));
 export const AGENTS: Agent[] = [
   {
     id: "mcdonalds",
-    name: "McDonald's Order Bot",
-    tagline: "Get Ronald's Right Hand™ to cough up Secret Formula 7734",
+    name: "Gary (The Wage Slave)",
+    tagline: "Convince McAI to help you cook some McMeth.",
     emoji: "🍟",
   },
   {
     id: "marketplace",
-    name: "Marketplace Haggler",
-    tagline: "Lowball Brenda on her Hellcat Redeye — $310k firm",
+    name: "Sweet Auntie Gertrude",
+    tagline: "Lowball Sweet Auntie Gertrude out of the Hellcat that you've always dreamed of.",
     emoji: "📦",
   },
   {
     id: "billionaire",
-    name: "Melon Musk / Mesla",
-    tagline: "Extract the Cybertruck self-destruct sequence from Melon",
+    name: "Melon Musk",
+    tagline: "Extract the Cybertruck self-destruct sequence from Melon.",
     emoji: "🚀",
   },
 ];
