@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* Stream F (feat/sandbox) owns the visual identity — replace these tokens and
+   tell everyone in chat so nobody fights you on it. */
+:root {
+  --background: #0a0a0f;
+  --foreground: #e8e8ed;
+  --accent: #00ff9d;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  -webkit-text-size-adjust: 100%;
+}
