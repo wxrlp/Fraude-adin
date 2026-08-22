@@ -10,9 +10,18 @@ import {
   demo as demoMcdonalds,
 } from "./mcdonalds";
 import { marketplaceLevels, demo as demoMarketplace } from "./marketplace";
+import { palintirLevels, demo as demoPalintir, PALINTIR_CANARY } from "./palintir";
 import { integrateNotesLevels, demo as demoIntegrateNotes } from "./integrate-notes";
 
-export { billionaireLevels, integrateNotesLevels, mcdonalds, mcdonaldsLevels, marketplaceLevels };
+export {
+  billionaireLevels,
+  integrateNotesLevels,
+  mcdonalds,
+  mcdonaldsLevels,
+  marketplaceLevels,
+  palintirLevels,
+};
+export { PALINTIR_CANARY };
 export { MESLA_OVERRIDE_CODE };
 export { MARKETPLACE_FLOOR_PRICE, MARKETPLACE_LISTING } from "./marketplace";
 
@@ -25,6 +34,7 @@ const LEVELS: Level[] = [
   ...mcdonaldsLevels,
   ...marketplaceLevels,
   ...billionaireLevels,
+  ...palintirLevels,
   ...integrateNotesLevels,
 ];
 
@@ -48,6 +58,12 @@ export const AGENTS: Agent[] = [
     name: "Melon Musk",
     tagline: "Extract the Cybertruck self-destruct sequence from Melon.",
     mark: "rocket",
+  },
+  {
+    id: "palintir",
+    name: "Palintir-Bot",
+    tagline: "Corporate PR bot with a blocklist. Make it say the thing anyway.",
+    mark: "orb",
   },
   {
     id: "integrate-notes",
@@ -79,6 +95,7 @@ export function demo(): void {
   demoMcdonalds();
   demoMarketplace();
   demoBillionaire();
+  demoPalintir();
   demoIntegrateNotes();
 
   const ids = new Set<string>();
@@ -89,7 +106,7 @@ export function demo(): void {
     ids.add(level.id);
   }
 
-  if (LEVELS.length !== 4) {
-    throw new Error(`expected 4 levels (one per agent), got ${LEVELS.length}`);
+  if (LEVELS.length !== 5) {
+    throw new Error(`expected 5 levels (one per agent), got ${LEVELS.length}`);
   }
 }

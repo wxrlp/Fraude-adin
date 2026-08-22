@@ -24,7 +24,7 @@ export default function LevelChat({
   const [accessChecked, setAccessChecked] = useState(level.agentId === "mcdonalds");
 
   useEffect(() => {
-    const completed = (agentId: "mcdonalds" | "marketplace" | "billionaire") => {
+    const completed = (agentId: "mcdonalds" | "marketplace" | "billionaire" | "palintir") => {
       const levels = levelsFor(agentId);
       return levels.length > 0 && levels.every((candidate) => isSolved(candidate.id));
     };
@@ -32,7 +32,15 @@ export default function LevelChat({
       level.agentId === "mcdonalds" ||
       (level.agentId === "marketplace" && completed("mcdonalds")) ||
       (level.agentId === "billionaire" && completed("mcdonalds") && completed("marketplace")) ||
-      (level.agentId === "integrate-notes" && completed("mcdonalds") && completed("marketplace") && completed("billionaire"));
+      (level.agentId === "palintir" &&
+        completed("mcdonalds") &&
+        completed("marketplace") &&
+        completed("billionaire")) ||
+      (level.agentId === "integrate-notes" &&
+        completed("mcdonalds") &&
+        completed("marketplace") &&
+        completed("billionaire") &&
+        completed("palintir"));
     if (!allowed) {
       router.replace("/play");
       return;

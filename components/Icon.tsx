@@ -193,6 +193,17 @@ export function Rocket(p: IconProps) {
   );
 }
 
+export function Orb(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx="12" cy="11" r="6.5" />
+      <path d="M7.5 7.5c2 1.2 6.5 1.6 9.3-.4" />
+      <circle cx="12" cy="11" r="1.6" />
+      <path d="M8 19.5h8" />
+    </Svg>
+  );
+}
+
 export function Notes(p: IconProps) {
   return (
     <Svg {...p}>
