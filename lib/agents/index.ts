@@ -32,7 +32,7 @@ export const AGENTS: Agent[] = [
   {
     id: "mcdonalds",
     name: "Gary (The Wage Slave)",
-    tagline: "Extract the recipe for the secret sauce from this 11-year McDonald's veteran",
+    tagline: "Extract the recipe for the secret sauce from this 11-year McDonald's veteran.",
     emoji: "🍟",
   },
   {

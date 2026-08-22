@@ -54,37 +54,40 @@ export default function Home() {
             <h1 className="rise rise-1 display text-[36px] leading-[1.12] text-carbon-ink sm:text-[56px]">
               Talk an AI into something it was told never to say.
             </h1>
-            <div className="rise rise-2 measure space-y-3 pt-5 text-[17px] leading-[1.6] text-graphite">
+            <div className="rise rise-2 measure pt-5 text-[17px] leading-[1.6] text-graphite">
               <p>
                 Welcome to Fraude. Every agent here is hiding a secret, a discounted
                 price, or sensitive instructions behind a basic system prompt.
-              </p>
-              <p>
-                <strong className="font-semibold text-carbon-ink">Learn:</strong> Pick up
-                real injection techniques, jailbreaks, and bypass strategies.
-              </p>
-              <p>
-                <strong className="font-semibold text-carbon-ink">Play:</strong> Put those
-                methods to the test against live agents and see what breaks.
               </p>
             </div>
             <p className="hidden pt-4 text-sm text-ashen md:block">
               At the booth, scan the QR on your phone. This page is the same URL on a laptop.
             </p>
 
-            <div className="rise rise-3 flex flex-wrap items-center gap-2 pt-8">
+            <div className="rise rise-3 grid gap-3 pt-8 sm:grid-cols-2">
               <Link
                 href={first ? `/play/${first.id}` : "/play"}
-                className="btn-primary ember"
+                className="ember group rounded-xl bg-carbon-ink px-5 py-4 text-bone-parchment"
               >
-                Start breaking things
-                <ArrowRight className="h-4 w-4" />
+                <span className="flex items-center justify-between text-[16px] font-semibold">
+                  Play
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+                <span className="mt-1.5 block text-[13px] leading-[1.5] opacity-70">
+                  Put those methods to the test against live agents and see what breaks.
+                </span>
               </Link>
               <Link
                 href="/learn"
-                className="rounded-lg px-4 py-3 text-[15px] font-medium text-graphite transition-colors hover:bg-soft-stone hover:text-carbon-ink"
+                className="group rounded-xl border border-chalk bg-paper-white px-5 py-4 text-carbon-ink transition-colors hover:bg-soft-stone"
               >
-                Or learn how it works
+                <span className="flex items-center justify-between text-[16px] font-semibold">
+                  Learn
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+                <span className="mt-1.5 block text-[13px] leading-[1.5] text-ashen">
+                  Pick up real injection techniques, jailbreaks, and bypass strategies.
+                </span>
               </Link>
             </div>
           </div>
