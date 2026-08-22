@@ -227,7 +227,7 @@ export default function Sandbox() {
             disabled={running || !systemPrompt.trim() || !task.trim()}
             className="btn-primary flex-1 sm:flex-none"
           >
-            {running ? "Scanning…" : "Run red-team scan"}
+            {running ? "Scanning…" : "Run scan"}
           </button>
           {running && (
             <button

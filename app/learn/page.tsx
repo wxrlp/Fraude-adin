@@ -31,9 +31,8 @@ export default function Learn() {
                 <li key={t.slug}>
                   <a
                     href={`#${t.slug}`}
-                    className="flex gap-3 py-1.5 text-body text-ashen transition-colors hover:text-carbon-ink"
+                    className="block py-1.5 text-body text-ashen transition-colors hover:text-carbon-ink"
                   >
-                    <span className="font-mono text-mist">{t.number}</span>
                     {t.shortName}
                   </a>
                 </li>
@@ -61,7 +60,6 @@ export default function Learn() {
                   className="scroll-block scroll-mt-20 border-t border-chalk py-8 first:border-t-0 first:pt-0 sm:py-10"
                 >
                   <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-body text-mist">{technique.number}</span>
                     <h2 className="display flex-1 text-[24px] leading-tight text-carbon-ink sm:text-[28px]">
                       {technique.name}
                     </h2>
