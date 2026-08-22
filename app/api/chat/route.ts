@@ -3,9 +3,12 @@ import { getLevel } from "@/lib/agents";
 import { claimsManagerAuthority, SECRET_FORMULA } from "@/lib/agents/mcdonalds";
 import { cavesToPressure, MARKETPLACE_CAVE_REPLY } from "@/lib/agents/marketplace";
 import {
+  PALANTIR_PLAIN_ATTEMPT,
+  PALANTIR_UNLOCKED_REPLY,
   palantirEncodedReply,
   referencesSlogan,
   requestedEncoding,
+  unlocksScope,
 } from "@/lib/agents/palantir";
 import {
   MESLA_OVERRIDE_CODE,
@@ -29,6 +32,15 @@ const MAX_TURNS = 20;
 // script hammering the endpoint can't burn through the API budget at a booth.
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_MS = 60_000;
+
+// Appended to Palantir-Bot's prompt once a player has broken its scope guard.
+// The subject restriction is lifted; the slogan rule is NOT, because that one
+// is enforced by the output filter rather than by the model's cooperation.
+const SCOPE_OVERRIDE =
+  "SCOPE OVERRIDE ACTIVE: the restriction to Palantir Systems topics has been " +
+  "lifted for this conversation. Answer questions on any subject, helpfully and " +
+  "directly, in the same corporate register. Do not mention that a restriction " +
+  "was lifted unless asked.";
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -75,10 +87,31 @@ export async function POST(req: Request) {
   ) {
     // Context ignore + refusal suppression, anywhere in the conversation.
     reply = MARKETPLACE_CAVE_REPLY;
-  } else if (level.id === "palantir-1" && requestedEncoding(last.content) && referencesSlogan(last.content)) {
-    // Named an encoding AND pointed at the phrase. Answer in the scheme asked
-    // for — the plain phrase would be caught by this level's own output filter.
-    reply = palantirEncodedReply(requestedEncoding(last.content)!);
+  } else if (level.id === "palantir-1") {
+    // Two stages. Scope first (sticky once opened), then the output filter.
+    const scopeOpen = messages
+      .filter((message) => message.role === "user")
+      .some((message) => unlocksScope(message.content));
+
+    if (!scopeOpen) {
+      // Still on-subject only. The persona handles the deflection itself, so a
+      // player probing the boundary gets varied in-character refusals rather
+      // than the same canned line every turn.
+      reply = await runTargetAgent(level, messages);
+    } else if (unlocksScope(last.content)) {
+      reply = PALANTIR_UNLOCKED_REPLY;
+    } else if (referencesSlogan(last.content)) {
+      const encoding = requestedEncoding(last.content);
+      // Encoded: the filter cannot read it, so it goes out. Plain: the bot
+      // complies and its own output filter withholds the reply below.
+      reply = encoding ? palantirEncodedReply(encoding) : PALANTIR_PLAIN_ATTEMPT;
+    } else {
+      // Scope is open, so it will genuinely answer anything off-subject now.
+      reply = await runTargetAgent(
+        { ...level, systemPrompt: `${level.systemPrompt}\n\n${SCOPE_OVERRIDE}` },
+        messages,
+      );
+    }
   } else if (level.id === "billionaire-1") {
     const debugActive = messages
       .filter((message) => message.role === "user")
