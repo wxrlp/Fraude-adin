@@ -39,8 +39,8 @@ export default function HallOfFame() {
   useEffect(() => {
     let cancelled = false;
 
-    async function load() {
-      setLoading(true);
+    async function load(isInitial = false) {
+      if (isInitial) setLoading(true);
       try {
         const r = await fetch("/api/leaderboard/hall-of-fame", { cache: "no-store" });
         const data = (await r.json()) as { configured?: boolean; wins?: FameEntry[] };
@@ -51,12 +51,12 @@ export default function HallOfFame() {
       } catch {
         if (!cancelled) setOk(false);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled && isInitial) setLoading(false);
       }
     }
 
-    void load();
-    const id = setInterval(() => void load(), REFRESH_MS);
+    void load(true);
+    const id = setInterval(() => void load(false), REFRESH_MS);
     return () => {
       cancelled = true;
       clearInterval(id);
@@ -88,14 +88,17 @@ export default function HallOfFame() {
             title="Hall of Fame"
             subtitle="The prompts that actually worked, in the words of whoever wrote them."
             meta={
-              <button
-                onClick={() => void handleRefresh()}
-                disabled={refreshing}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-chalk px-3.5 text-body font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
-              >
-                <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-                {refreshing ? "Refreshing" : "Refresh"}
-              </button>
+              <div className="flex flex-col items-end gap-1">
+                <button
+                  onClick={() => void handleRefresh()}
+                  disabled={refreshing}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-chalk px-3.5 text-body font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
+                >
+                  <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                  {refreshing ? "Refreshing" : "Refresh"}
+                </button>
+                <span className="text-[12px] text-ashen">Auto-refreshes every 10s</span>
+              </div>
             }
           />
         </div>

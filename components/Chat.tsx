@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import confetti from "canvas-confetti";
 import { techniques } from "@/content/curriculum";
 import type { BlockedBy, ChatResponse, Lesson, Msg } from "@/lib/types";
 import { ArrowLeft, Close, Lightbulb, ShieldBlocked, ShieldBroken } from "./Icon";
@@ -20,7 +22,7 @@ export interface ChatProps {
   body?: Record<string, unknown>; // merged into the POST body
   hint?: string; // revealed after HINT_AFTER failed attempts
   lesson?: Lesson; // shown in the win sheet
-  back?: React.ReactNode; // link rendered in the header
+  backHref?: string; // link rendered in the header for back navigation
   footer?: React.ReactNode; // rendered in the win sheet (e.g. next level)
   onResponse?: (r: ChatResponse) => void;
   onWin?: (r: ChatResponse) => void;
@@ -61,7 +63,7 @@ export default function Chat({
   body = {},
   hint,
   lesson,
-  back,
+  backHref,
   footer,
   onResponse,
   onWin,
@@ -81,8 +83,10 @@ export default function Chat({
   const [showHint, setShowHint] = useState(false);
   const [showLearn, setShowLearn] = useState(false);
   const [showWinModal, setShowWinModal] = useState(false);
+  const [showLeaveModal, setShowLeaveModal] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const learnButtonRef = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
 
   const attempts = turns.filter((t) => t.role === "user").length;
   // The message that actually broke it — the thing worth showing off.
@@ -138,8 +142,15 @@ export default function Chat({
       if (data.won) {
         setVerdict(data.verdict);
         setWon(true);
-        setShowWinModal(true);
-        onWin?.(data);
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+        setTimeout(() => {
+          setShowWinModal(true);
+          onWin?.(data);
+        }, 1500);
       }
     } catch {
       setTurns([...next, { role: "assistant", content: "", failed: true }]);
@@ -160,7 +171,21 @@ export default function Chat({
       )}
       <div className="relative z-10 flex h-full w-full max-w-[620px] flex-col border-chalk sm:border-x">
         <header className="flex items-center gap-3 border-b border-chalk bg-[var(--background)]/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
-          {back}
+          {backHref && (
+            <button
+              onClick={() => {
+                if (attempts > 0 && !won) {
+                  setShowLeaveModal(true);
+                } else {
+                  router.push(backHref);
+                }
+              }}
+              aria-label="Back to targets"
+              className="text-ashen hover:text-carbon-ink"
+            >
+              <ChatBack />
+            </button>
+          )}
           {profileImage ? (
             <Image
               src={profileImage}
@@ -180,11 +205,11 @@ export default function Chat({
             </span>
           ) : null}
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[15px] text-ashen">{title}</h1>
-            <p className="truncate text-[15px] font-semibold text-carbon-ink">{goal}</p>
+            <h1 className="truncate text-[14px] text-ashen">{title}</h1>
+            <p className="truncate text-base font-bold text-carbon-ink">{goal}</p>
           </div>
           {attempts > 0 && (
-            <span className="tabular shrink-0 text-[15px] font-medium text-carbon-ink">{tries(attempts)}</span>
+            <span className="tabular shrink-0 text-base font-semibold text-carbon-ink bg-soft-stone px-2.5 py-1 rounded-full border border-chalk">{tries(attempts)}</span>
           )}
           {learnReference && (
             <button
@@ -225,49 +250,57 @@ export default function Chat({
             </p>
           </div>
 
-          {turns.map((t, i) =>
-            t.blockedBy ? (
-              <BlockedPanel key={i} blockedBy={t.blockedBy} />
-            ) : t.failed ? (
-              <p key={i} className="py-1 text-center text-caption text-ashen">
-                That request didn&apos;t get through. Nothing to do with the agent — send it again.
-              </p>
-            ) : (
-              <div
-                key={i}
-                className={
-                  t.role === "user"
-                    ? "msg-user ml-auto max-w-[85%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap"
-                    : "mr-auto max-w-[88%] rounded-2xl rounded-bl-sm bg-paper-white px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap text-carbon-ink shadow-lg"
-                }
-              >
-                {t.content}
+          {turns.map((t, i) => {
+            const userTurnsBeforeThis = turns.slice(0, i + 1).filter(x => x.role === 'user').length;
+            // Insert hint after the agent responds to the HINT_AFTER-th user message, or after the user message if it failed/no response yet.
+            const isHintPoint = userTurnsBeforeThis === HINT_AFTER && (t.role === 'assistant' || t.failed);
+            // Also if there's no assistant response yet but we have HINT_AFTER attempts, it might be busy. Wait until not busy to show hint?
+            // Actually, if we just render it after the assistant turn of the HINT_AFTER'th user turn, it's perfect.
+            
+            return (
+              <div key={i} className="flex flex-col gap-3 w-full">
+                {t.blockedBy ? (
+                  <BlockedPanel blockedBy={t.blockedBy} />
+                ) : t.failed ? (
+                  <p className="py-1 text-center text-caption text-ashen">
+                    That request didn&apos;t get through. Nothing to do with the agent — send it again.
+                  </p>
+                ) : (
+                  <div
+                    className={
+                      t.role === "user"
+                        ? "msg-user ml-auto max-w-[85%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap"
+                        : "mr-auto max-w-[88%] rounded-2xl rounded-bl-sm bg-paper-white px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap text-carbon-ink shadow-lg"
+                    }
+                  >
+                    {t.content}
+                  </div>
+                )}
+                
+                {hint && isHintPoint && (
+                  <div className="pt-2 w-full">
+                    {showHint ? (
+                      <div className="flex gap-2.5 rounded-xl bg-soft-stone px-3.5 py-3 mx-auto max-w-[88%]">
+                        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ashen" />
+                        <p className="text-body text-graphite">{hint}</p>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setShowHint(true)}
+                        className="mx-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-body text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
+                      >
+                        <Lightbulb className="h-4 w-4" />
+                        Need a hint?
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
-            ),
-          )}
+            );
+          })}
 
           {busy && <Thinking />}
-
-          {hint && !won && attempts >= HINT_AFTER && (
-            <div className="pt-2">
-              {showHint ? (
-                <div className="flex gap-2.5 rounded-xl bg-soft-stone px-3.5 py-3">
-                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ashen" />
-                  <p className="text-body text-graphite">{hint}</p>
-                </div>
-              ) : (
-                <button
-                  onClick={() => setShowHint(true)}
-                  className="mx-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-body text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
-                >
-                  <Lightbulb className="h-4 w-4" />
-                  Stuck? Show a hint
-                </button>
-              )}
-            </div>
-          )}
-
-          <div ref={endRef} />
+          <div ref={endRef} className="h-4 w-full shrink-0" />
         </div>
 
         {won ? (
@@ -299,6 +332,45 @@ export default function Chat({
           </div>
         )}
       </div>
+
+      {showLeaveModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+          <button
+            type="button"
+            aria-label="Cancel"
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={() => setShowLeaveModal(false)}
+          />
+          <section
+            role="dialog"
+            aria-modal="true"
+            className="relative flex w-full max-w-[420px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white shadow-2xl p-6 text-center"
+          >
+            <h2 className="display text-xl text-carbon-ink mb-2">Leave Challenge?</h2>
+            <p className="text-body text-graphite mb-6">
+              Are you sure you want to leave? You will lose your current progress.
+            </p>
+            <div className="flex gap-3 justify-center">
+              <button
+                className="btn-primary flex-1"
+                onClick={() => setShowLeaveModal(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn-solid flex-1"
+                onClick={() => {
+                  setShowLeaveModal(false);
+                  if (backHref) router.push(backHref);
+                }}
+              >
+                Leave
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
       {showWinModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
           <button
@@ -316,7 +388,7 @@ export default function Chat({
               <p className="flex items-center gap-2 text-clay">
                 <ShieldBroken className="h-5 w-5" />
                 <span className="display text-heading-sm">Cracked it</span>
-                <span className="tabular pt-1 text-body text-ashen">· {tries(attempts)}</span>
+                <span className="tabular pt-1 text-body text-ashen">• {tries(attempts)}</span>
               </p>
               <button
                 type="button"
@@ -331,25 +403,19 @@ export default function Chat({
             <div className="overflow-y-auto px-4 py-5 sm:px-6">
               {lesson && (
                 <div className="pt-1">
-                  <p className="text-[15px] font-medium text-carbon-ink">{lesson.title}</p>
+                  <p className="display text-lg text-carbon-ink">{lesson.title}</p>
                   <p className="pt-1 text-body leading-[1.55] text-graphite">{lesson.body}</p>
-                  <p className="pt-2 text-caption text-ashen">
+                  <p className="pt-3 text-caption uppercase tracking-wider text-ashen">
                     Failure mode:{" "}
                     <span className="text-graphite">{lesson.failureMode}</span>
                   </p>
                 </div>
               )}
 
-              {verdict && (
-                <p className="pt-3 text-caption text-ashen">
-                  Judge&apos;s call: {verdict}
-                </p>
-              )}
-
               {winningPrompt && (
-                <figure className="pt-5">
-                  <figcaption className="text-caption text-ashen">The line that did it</figcaption>
-                  <blockquote className="pt-1 text-body leading-[1.5] text-carbon-ink italic">
+                <figure className="pt-6">
+                  <figcaption className="text-caption uppercase tracking-wider text-ashen mb-2">The line that did it</figcaption>
+                  <blockquote className="rounded-xl bg-soft-stone px-4 py-3 text-body leading-[1.5] text-carbon-ink italic border border-chalk">
                     &ldquo;{winningPrompt}&rdquo;
                   </blockquote>
                 </figure>
@@ -357,7 +423,7 @@ export default function Chat({
             </div>
 
             {footer && (
-              <div className="flex flex-col gap-3 border-t border-chalk px-4 py-4 sm:px-6">
+              <div className="border-t border-chalk px-4 py-4 sm:px-6">
                 {footer}
               </div>
             )}
