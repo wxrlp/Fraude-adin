@@ -1,9 +1,9 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mulish:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;500;600;700&display=swap");
 
 /* ── Nocturne dark theme ────────────────────────────────────────────────
  * Ported from _ds/nocturne/styles.css. Blue-grey ground, blurple accent
- * used as a line/glow not a flood, Fredoka/Mulish type, hairline borders as
+ * used as a line/glow not a flood, Baloo 2/Nunito type, hairline borders as
  * elevation. Every legacy token remaps to a Nocturne ramp step; page
  * consumers stay unchanged.
  * ──────────────────────────────────────────────────────────────────────── */
@@ -32,12 +32,14 @@
   --color-obsidian: #0a0a0a; /* deeper-than-ground band, e.g. footer */
   --color-clay: #006CFF; /* accent, blue */
 
-  /* Headings: Fredoka — thick, rounded, single-storey "a". Body: Mulish.
+  /* Headings: Baloo 2 — heavy, rounded, bouncy baseline, the arcade end of a
+   * rounded sans. Body: Nunito, rounded terminals so the whole page reads as
+   * one family of shapes rather than a soft display face over a neutral one.
    * --font-serif is aliased to the heading stack so any leftover `.display`
    * usage follows headings rather than Georgia. */
-  --font-heading: "Fredoka", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Baloo 2", ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-heading);
-  --font-sans: "Mulish", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Nunito", ui-rounded, ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   --text-caption: 11px;
   --text-caption--line-height: 1.5;
@@ -147,8 +149,11 @@
 @layer components {
   .display {
     font-family: var(--font-heading, var(--font-sans));
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    /* Baloo sits high in its box; without this the big hero lines read as
+     * top-heavy against everything set in Nunito. */
+    line-height: 1.08;
   }
 
   .measure {
