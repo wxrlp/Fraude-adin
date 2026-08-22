@@ -1,16 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
-import { ArrowRight } from "@/components/Icon";
+import PageHeader from "@/app/_site/PageHeader";
+import { ArrowRight, Refresh } from "@/components/Icon";
 import { NICKNAME_KEY } from "@/components/progress";
+import { allLevels } from "@/lib/agents";
 import Tabs from "./Tabs";
 
 // Stream D owns this route. Auto-refresh every 10s for the booth TV.
 // Play UI stores the handle in localStorage under `ab-nickname`.
 
 const REFRESH_MS = 10_000;
+
+// Gold, silver, bronze. Rank is the one place on this site where colour carries
+// meaning on its own, so these sit outside the accent ramp on purpose.
+const MEDAL: Record<number, string> = {
+  1: "#E3B341",
+  2: "#C7CCD1",
+  3: "#C2703F",
+};
 
 type Ranking = {
   rank: number;
@@ -20,6 +30,8 @@ type Ranking = {
   firstSeen: string;
 };
 
+const LEVEL_COUNT = allLevels().length;
+
 export default function Leaderboard() {
   const [rankings, setRankings] = useState<Ranking[]>([]);
   const [configured, setConfigured] = useState(true);
@@ -28,6 +40,7 @@ export default function Leaderboard() {
   // Without this, the first paint before any fetch resolves showed the empty
   // state — "No breaks yet" flashed on a board that had plenty.
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     try {
@@ -37,45 +50,53 @@ export default function Leaderboard() {
     }
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const r = await fetch("/api/leaderboard", { cache: "no-store" });
-        const data = (await r.json()) as { configured?: boolean; rankings?: Ranking[] };
-        if (cancelled) return;
-        setConfigured(data.configured !== false);
-        setRankings(data.rankings ?? []);
-        setOk(true);
-      } catch {
-        if (!cancelled) setOk(false);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch("/api/leaderboard", { cache: "no-store" });
+      const data = (await r.json()) as { configured?: boolean; rankings?: Ranking[] };
+      setConfigured(data.configured !== false);
+      setRankings(data.rankings ?? []);
+      setOk(true);
+    } catch {
+      setOk(false);
+    } finally {
+      setLoading(false);
     }
+  }, []);
 
+  useEffect(() => {
     void load();
     const id = setInterval(() => void load(), REFRESH_MS);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
-  }, []);
+    return () => clearInterval(id);
+  }, [load]);
+
+  async function refresh() {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  }
 
   return (
     <>
       <Header />
 
-      <main className="mx-auto max-w-[860px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
-            Leaderboard
-          </h1>
-          <p className="text-body text-ashen">Refreshes every 10 seconds</p>
-        </div>
+      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
+        <PageHeader
+          title="Leaderboard"
+          subtitle="Who has cracked what, live from the floor."
+          meta={
+            <button
+              onClick={() => void refresh()}
+              disabled={refreshing}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-chalk px-3.5 text-body font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
+            >
+              <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+              {refreshing ? "Refreshing" : "Refresh"}
+            </button>
+          }
+        />
 
-        <div className="pt-7">
+        <div className="pt-6">
           <Tabs />
         </div>
 
@@ -89,8 +110,8 @@ export default function Leaderboard() {
         )}
 
         {!ok && (
-          <p className="mt-6 rounded-xl bg-clay/8 px-4 py-4 text-body text-graphite">
-            Couldn&apos;t reach the board. Still trying — scores aren&apos;t lost.
+          <p className="surface-alert mt-6 rounded-xl px-4 py-4 text-body text-graphite">
+            Couldn&apos;t reach the board. Still trying. Scores aren&apos;t lost.
           </p>
         )}
 
@@ -110,11 +131,11 @@ export default function Leaderboard() {
         )}
 
         {!loading && configured && ok && rankings.length === 0 && (
-          <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-9 sm:px-9 sm:py-12">
-            <p className="display text-heading-sm leading-tight text-carbon-ink sm:text-heading">
+          <div className="rise mt-10 rounded-2xl border border-chalk bg-paper-white px-6 py-9 sm:px-9 sm:py-12">
+            <p className="display text-xl leading-tight text-carbon-ink sm:text-2xl">
               Nobody has broken anything yet.
             </p>
-            <p className="measure pt-2.5 text-[16px] leading-[1.6] text-graphite">
+            <p className="measure pt-2.5 text-base leading-[1.6] text-graphite">
               The board fills up as people crack agents. Three targets are waiting, and
               the first one usually goes in under a minute.
             </p>
@@ -138,18 +159,28 @@ export default function Leaderboard() {
                 <li
                   key={`podium-${row.nickname}`}
                   className={`rounded-2xl px-6 py-8 text-center ${
-                    mine ? "bg-clay/12 ring-1 ring-clay" : "bg-soft-stone"
+                    mine ? "border border-clay bg-clay/12" : "border border-chalk bg-paper-white"
                   }`}
                 >
-                  <p className="tabular display text-[46px] leading-none text-clay">{row.rank}</p>
-                  <p className="truncate pt-3 text-[20px] font-medium text-carbon-ink">
+                  <p
+                    className="tabular display text-3xl leading-none sm:text-hero"
+                    style={{ color: MEDAL[row.rank] }}
+                  >
+                    {row.rank}
+                  </p>
+                  <p className="truncate pt-3 text-xl font-medium text-carbon-ink">
                     {row.nickname}
                   </p>
-                  <p className="tabular display pt-3 text-[34px] leading-none text-carbon-ink">
-                    {row.levelsSolved}
-                  </p>
-                  <p className="pt-1 text-caption text-ashen">
-                    {row.levelsSolved === 1 ? "agent" : "agents"} · {row.attempts} attempts
+                  <div className="flex justify-center gap-1 pt-3">
+                    {Array.from({ length: LEVEL_COUNT }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`h-2.5 w-2.5 rounded-full ${i < row.levelsSolved ? "bg-carbon-ink" : "bg-chalk"}`}
+                      />
+                    ))}
+                  </div>
+                  <p className="pt-2 text-sm text-ashen">
+                    {row.attempts} attempts
                   </p>
                 </li>
               );
@@ -158,7 +189,17 @@ export default function Leaderboard() {
         )}
 
         {!loading && rankings.length > 0 && (
-          <ol className="pt-8">
+          <p className="flex items-center gap-2 pt-8 text-body text-ashen">
+            <span className="flex gap-1" aria-hidden>
+              <span className="h-2.5 w-2.5 rounded-full bg-carbon-ink" />
+              <span className="h-2.5 w-2.5 rounded-full bg-chalk" />
+            </span>
+            One dot per agent cracked, out of {LEVEL_COUNT}.
+          </p>
+        )}
+
+        {!loading && rankings.length > 0 && (
+          <ol className="pt-4">
             {rankings.map((row) => {
               const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
               const podium = row.rank <= 3;
@@ -170,32 +211,31 @@ export default function Leaderboard() {
                   } ${mine ? "bg-clay/8 sm:px-3" : ""}`}
                 >
                   <span
-                    className={`tabular display w-8 shrink-0 text-[26px] leading-none sm:w-12 sm:text-[34px] ${
-                      podium ? "text-clay" : "text-mist"
-                    }`}
+                    className="tabular display w-8 shrink-0 text-2xl leading-none sm:w-12 sm:text-3xl"
+                    style={{ color: MEDAL[row.rank] ?? "var(--color-mist)" }}
                   >
                     {row.rank}
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[18px] font-medium text-carbon-ink sm:text-[22px]">
+                    <p className="truncate text-lg font-medium text-carbon-ink sm:text-xl">
                       {row.nickname}
                       {mine && (
-                        <span className="pl-2 text-body font-normal text-clay">you</span>
+                        <span className="pl-2 text-base font-normal text-clay">you</span>
                       )}
                     </p>
-                    <p className="tabular pt-0.5 text-caption text-ashen">
+                    <p className="tabular pt-0.5 text-sm text-ashen">
                       {row.attempts} attempt{row.attempts === 1 ? "" : "s"}
                     </p>
                   </div>
 
-                  <div className="shrink-0 text-right">
-                    <span className="tabular display text-[26px] leading-none text-carbon-ink sm:text-[34px]">
-                      {row.levelsSolved}
-                    </span>
-                    <p className="pt-1 text-caption text-ashen">
-                      {row.levelsSolved === 1 ? "agent" : "agents"}
-                    </p>
+                  <div className="shrink-0 text-right flex gap-1 items-center justify-end">
+                    {Array.from({ length: LEVEL_COUNT }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`h-2.5 w-2.5 rounded-full ${i < row.levelsSolved ? "bg-carbon-ink" : "bg-chalk"}`}
+                      />
+                    ))}
                   </div>
                 </li>
               );

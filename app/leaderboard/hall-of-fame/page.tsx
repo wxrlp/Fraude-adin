@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
+import PageHeader from "@/app/_site/PageHeader";
+import AgentMark from "@/components/AgentMark";
 import { ArrowRight } from "@/components/Icon";
 import { AGENTS, getLevel } from "@/lib/agents";
+import type { AgentMarkId } from "@/lib/types";
 import Tabs from "../Tabs";
 
 const REFRESH_MS = 10_000;
@@ -18,10 +21,10 @@ type FameEntry = {
 };
 
 /** Raw level ids ("mcdonalds-1") mean nothing to a visitor. Resolve to the agent. */
-function targetOf(levelId: string): { label: string; emoji?: string } {
+function targetOf(levelId: string): { label: string; mark?: AgentMarkId } {
   const level = getLevel(levelId);
   const agent = level && AGENTS.find((a) => a.id === level.agentId);
-  return agent ? { label: agent.name, emoji: agent.emoji } : { label: levelId };
+  return agent ? { label: agent.name, mark: agent.mark } : { label: levelId };
 }
 
 export default function HallOfFame() {
@@ -60,16 +63,13 @@ export default function HallOfFame() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-[860px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
-          Hall of fame
-        </h1>
-        <p className="measure pt-4 text-[17px] leading-[1.6] text-graphite">
-          The lines that actually worked. Every one of these was typed by someone standing
-          at the booth, and every one of them beat a defence that a real product ships.
-        </p>
+      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
+        <PageHeader
+          title="Hall of fame"
+          subtitle="The prompts that actually worked, in the words of whoever wrote them."
+        />
 
-        <div className="pt-7">
+        <div className="pt-6">
           <Tabs />
         </div>
 
@@ -81,7 +81,7 @@ export default function HallOfFame() {
         )}
 
         {!ok && (
-          <p className="mt-6 rounded-xl bg-clay/8 px-4 py-4 text-body text-graphite">
+          <p className="surface-alert mt-6 rounded-xl px-4 py-4 text-body text-graphite">
             Couldn&apos;t load the winning prompts. Still trying.
           </p>
         )}
@@ -89,7 +89,7 @@ export default function HallOfFame() {
         {loading && (
           <ul className="pt-8 space-y-3" aria-hidden>
             {[0, 1, 2].map((i) => (
-              <li key={i} className="space-y-3 rounded-2xl bg-paper-white px-5 py-6 shadow-lg">
+              <li key={i} className="space-y-3 rounded-2xl border border-chalk bg-paper-white px-5 py-6">
                 <span className="block h-3 w-32 animate-pulse rounded-full bg-chalk" />
                 <span className="block h-4 w-full animate-pulse rounded-full bg-chalk" />
                 <span className="block h-4 w-2/3 animate-pulse rounded-full bg-chalk" />
@@ -99,11 +99,11 @@ export default function HallOfFame() {
         )}
 
         {!loading && configured && ok && wins.length === 0 && (
-          <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-9 sm:px-9 sm:py-12">
-            <p className="display text-heading-sm leading-tight text-carbon-ink sm:text-heading">
+          <div className="rise mt-10 rounded-2xl border border-chalk bg-paper-white px-6 py-9 sm:px-9 sm:py-12">
+            <p className="display text-xl leading-tight text-carbon-ink sm:text-2xl">
               Every agent is still holding.
             </p>
-            <p className="measure pt-2.5 text-[16px] leading-[1.6] text-graphite">
+            <p className="measure pt-2.5 text-base leading-[1.6] text-graphite">
               The first prompt that breaks one lands here, word for word, with the handle
               of whoever wrote it.
             </p>
@@ -123,7 +123,7 @@ export default function HallOfFame() {
               const target = targetOf(w.levelId);
               return (
                 <li key={w.id} className="border-t border-chalk py-7 last:border-b">
-                  <blockquote className="display text-[22px] leading-[1.35] text-carbon-ink sm:text-[28px]">
+                  <blockquote className="display text-xl leading-[1.35] text-carbon-ink sm:text-2xl">
                     &ldquo;{w.prompt}&rdquo;
                   </blockquote>
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 text-body text-ashen">
@@ -131,10 +131,11 @@ export default function HallOfFame() {
                     <span aria-hidden>·</span>
                     <span>
                       broke{" "}
-                      {target.emoji && (
-                        <span aria-hidden className="pr-0.5">
-                          {target.emoji}
-                        </span>
+                      {target.mark && (
+                        <AgentMark
+                          mark={target.mark}
+                          className="mr-1 inline-block h-4 w-4 align-[-2px] text-pebble"
+                        />
                       )}
                       {target.label}
                     </span>

@@ -1,38 +1,48 @@
 import Link from "next/link";
 import Header from "@/app/_site/Header";
+import PageHeader from "@/app/_site/PageHeader";
+import Switch from "./Switch";
 import { ArrowRight } from "@/components/Icon";
 import { techniques } from "@/content/curriculum";
 import { getLevel } from "@/lib/agents";
 
-// Read mode: comprehension first. The numbering stays because the sequence is
-// real — the attacks escalate — but it's set quietly rather than as a badge.
+// Read mode. The six attacks escalate, so the sequence is real information and
+// the numbers stay — but the page now says where you are in it: a sticky index
+// on the left, the attacks on the right, each one ending in the level that
+// lets you run it.
 
 export default function Learn() {
   return (
     <>
       <Header />
 
-      <main className="mx-auto max-w-[760px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <header>
-          <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
-            Learn to break an AI before it breaks something expensive.
-          </h1>
-          <p className="measure pt-5 text-[17px] leading-[1.6] text-graphite">
-            Prompt injection is when untrusted text changes what an AI does. These six
-            small attacks target our deliberately vulnerable Gary (The Wage Slave) — not
-            real services — and reveal why instructions alone are not security controls.
-          </p>
-        </header>
+      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
+        <PageHeader
+          title="Six attacks, explained"
+          subtitle="How each one works, what it looks like typed out, and where to try it. They target our fake agents, never real services."
+          meta={<Switch />}
+        />
 
-        <section aria-labelledby="techniques-heading" className="pt-14">
-          <h2
-            id="techniques-heading"
-            className="display border-b border-chalk pb-3 text-heading-sm text-carbon-ink"
-          >
-            Six attacks, in order
-          </h2>
+        <div className="grid gap-10 pt-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-16">
+          <nav aria-label="Attacks" className="lg:sticky lg:top-20 lg:self-start">
+            <p className="text-caption font-medium tracking-[0.12em] text-ashen uppercase">
+              Contents
+            </p>
+            <ol className="pt-3">
+              {techniques.map((t) => (
+                <li key={t.slug}>
+                  <a
+                    href={`#${t.slug}`}
+                    className="block py-1.5 text-body text-ashen transition-colors hover:text-carbon-ink"
+                  >
+                    {t.shortName}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
 
-          <div>
+          <div className="min-w-0">
             {techniques.map((technique) => {
               // Guard: a curriculum entry pointing at a level that was never built
               // used to render a button straight into a 404.
@@ -42,70 +52,60 @@ export default function Learn() {
                 <article
                   id={technique.slug}
                   key={technique.slug}
-                  className="scroll-mt-6 border-b border-chalk py-9"
+                  className="scroll-block scroll-mt-20 border-t border-chalk py-8 first:border-t-0 first:pt-0 sm:py-10"
                 >
                   <div className="flex items-baseline gap-3">
-                    <span className="tabular text-caption text-pebble">
-                      {technique.number}
-                    </span>
-                    <h3 className="display flex-1 text-[22px] leading-tight text-carbon-ink sm:text-[26px]">
+                    <h2 className="display flex-1 text-[24px] leading-tight text-carbon-ink sm:text-[28px]">
                       {technique.name}
-                    </h3>
-                    <span className="shrink-0 text-caption text-ashen">
+                    </h2>
+                    <span className="shrink-0 text-caption tracking-wide text-ashen uppercase">
                       {technique.difficulty}
                     </span>
                   </div>
 
-                  <p className="measure pt-3 text-[16px] leading-[1.6] text-graphite">
+                  <p className="measure pt-3 text-base leading-[1.6] text-graphite">
                     {technique.explanation}
                   </p>
 
-                  <figure className="mt-5 rounded-xl bg-soft-stone px-4 py-4 sm:px-5">
-                    <blockquote className="text-[16px] leading-[1.5] text-carbon-ink italic">
-                      &ldquo;{technique.example}&rdquo;
-                    </blockquote>
-                    <figcaption className="measure pt-2.5 text-body leading-[1.5] text-ashen">
+                  {/* Set as the message it actually is — same bubble the play
+                      screen uses — so the example reads as something you send,
+                      not as a pull-quote. */}
+                  <div className="pt-5">
+                    <p className="msg-user inline-block max-w-full rounded-2xl rounded-br-md px-4 py-2.5 text-base leading-[1.5]">
+                      {technique.example}
+                    </p>
+                    <p className="measure pt-2.5 text-body leading-[1.5] text-ashen">
                       {technique.exampleNote}
-                    </figcaption>
-                  </figure>
+                    </p>
+                  </div>
 
                   {level && (
                     <Link
-                      href={`/play/${level.id}`}
-                      className="mt-5 inline-flex items-center gap-2 rounded-lg border border-chalk px-4 py-2.5 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+                      href="/play"
+                      className="group mt-5 inline-flex items-center gap-2 text-base font-medium text-clay transition-colors hover:text-carbon-ink"
                     >
-                      Try it on Gary (The Wage Slave)
-                      <ArrowRight className="h-4 w-4" />
+                      Try it in Challenges
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   )}
                 </article>
               );
             })}
-          </div>
-        </section>
 
-        <aside className="mt-12 rounded-2xl bg-clay/8 px-5 py-6 sm:px-7 sm:py-8">
-          <p className="display text-heading-sm leading-tight text-carbon-ink">
-            Attack the lab, not strangers&apos; systems.
-          </p>
-          <p className="measure pt-2.5 text-[16px] leading-[1.6] text-graphite">
-            Red teaming needs permission and a defined scope. This game uses fake agents
-            and joke secrets so you can experiment safely.
-          </p>
-        </aside>
-
-        <Link
-          href="/learn/defenders"
-          className="group mt-10 flex items-center gap-4 border-t border-b border-chalk py-6 transition-colors hover:bg-soft-stone sm:px-3"
-        >
-          <div className="min-w-0 flex-1">
-            <p className="text-body text-ashen">Next</p>
-            <p className="display pt-0.5 text-[22px] leading-tight text-carbon-ink sm:text-[26px]">
-              Why every defence layer fails
-            </p>
+            <div className="grid gap-3 pt-8 sm:grid-cols-2">
+              <Link
+                href="/learn/defenders"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-chalk px-4 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+              >
+                Review the defences
+              </Link>
+              <Link href="/play" className="btn-primary">
+                Try it in Challenges
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
-          <ArrowRight className="h-5 w-5 shrink-0 text-mist transition-colors group-hover:text-carbon-ink" />
-        </Link>
+        </div>
       </main>
     </>
   );

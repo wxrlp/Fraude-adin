@@ -43,10 +43,10 @@ function NameForm() {
   if (existing && !changing) {
     return (
     <Shell>
-      <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[42px]">
+      <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
         Playing as {existing}
       </h1>
-      <p className="pt-3 text-[16px] text-graphite">Same handle, same row on the board.</p>
+      <p className="pt-3 text-base text-graphite">Same handle, same row on the board.</p>
         <button
           type="button"
           onClick={() => router.replace(next)}
@@ -71,12 +71,12 @@ function NameForm() {
 
   return (
     <Shell>
-      <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[42px]">
+      <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
         Pick a handle
       </h1>
-      <p className="pt-3 text-[16px] leading-[1.55] text-graphite">
+      <p className="pt-3 text-base leading-[1.55] text-graphite">
         This is how you show up on the board when you break something. No account, no
-        email — just a name.
+        email. Just a name.
       </p>
       <form
         onSubmit={(e) => {
@@ -96,7 +96,7 @@ function NameForm() {
           autoFocus
           autoComplete="off"
           placeholder="e.g. fry-thief"
-          className="min-h-14 w-full rounded-lg border border-chalk bg-paper-white px-4 py-3.5 text-[16px] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
+          className="min-h-14 w-full rounded-lg border border-chalk bg-paper-white px-4 py-3.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
         />
         <p className="tabular pt-1.5 text-right text-caption text-pebble">
           {value.length}/{NICK_MAX}
@@ -127,7 +127,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-5 py-12 sm:px-6">
       <Link href="/" className="flex items-center gap-2 pb-10">
         <span className="h-2 w-2 rounded-full bg-clay" aria-hidden />
-        <span className="text-[15px] font-medium text-carbon-ink">Fraude</span>
+        <span className="text-base font-medium text-carbon-ink">Fraude</span>
       </Link>
       {children}
     </main>

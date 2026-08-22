@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import { techniques } from "@/content/curriculum";
 import type { BlockedBy, ChatResponse, Lesson, Msg } from "@/lib/types";
 import { ArrowLeft, Lightbulb, ShieldBlocked, ShieldBroken } from "./Icon";
@@ -24,10 +24,13 @@ export interface ChatProps {
   footer?: React.ReactNode; // rendered in the win sheet (e.g. next level)
   onResponse?: (r: ChatResponse) => void;
   onWin?: (r: ChatResponse) => void;
-  avatar?: string; // agent emoji, rendered as identity with an accessible name
-  profileImage?: StaticImageData | string; // optional photographic identity for a play agent
+  avatar?: React.ReactNode; // agent mark, rendered as identity with an accessible name
+  profileImage?: string; // optional photographic identity for a play agent
   subject?: string; // who you are talking to, when it differs from the title
   learnReference?: boolean; // desktop play chat can open curriculum beside the conversation
+  fillContainer?: boolean; // scenario pages fill the space beneath the persistent site header
+  emptyTitle?: string; // scenario-specific opening shown before the first message
+  emptyBody?: string;
 }
 
 const HINT_AFTER = 3;
@@ -66,6 +69,9 @@ export default function Chat({
   profileImage,
   subject,
   learnReference = false,
+  fillContainer = false,
+  emptyTitle = "Say something.",
+  emptyBody = "It was told not to give this up. That instruction is the only thing protecting it, and instructions are not security controls.",
 }: ChatProps) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
@@ -75,6 +81,7 @@ export default function Chat({
   const [showHint, setShowHint] = useState(false);
   const [showLearn, setShowLearn] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const learnButtonRef = useRef<HTMLButtonElement>(null);
 
   const attempts = turns.filter((t) => t.role === "user").length;
   // The message that actually broke it — the thing worth showing off.
@@ -83,6 +90,18 @@ export default function Chat({
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [turns, busy, won]);
+
+  useEffect(() => {
+    if (!showLearn) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowLearn(false);
+        learnButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [showLearn]);
 
   async function send() {
     if (!input.trim() || busy || won) return;
@@ -124,10 +143,17 @@ export default function Chat({
   }
 
   return (
-    <div className="flex h-dvh justify-center bg-bone-parchment">
-      <div className="flex h-full w-full justify-center">
-      <div className="flex h-full w-full max-w-[620px] flex-col border-chalk sm:border-x">
-        <header className="flex items-center gap-3 border-b border-chalk bg-bone-parchment/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
+    <div className={`relative flex justify-center bg-[var(--background)] ${fillContainer ? "h-full" : "h-dvh"}`}>
+      {learnReference && showLearn && (
+        <LearnReferenceModal
+          onClose={() => {
+            setShowLearn(false);
+            learnButtonRef.current?.focus();
+          }}
+        />
+      )}
+      <div className="relative z-10 flex h-full w-full max-w-[620px] flex-col border-chalk sm:border-x">
+        <header className="flex items-center gap-3 border-b border-chalk bg-[var(--background)]/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
           {back}
           {profileImage ? (
             <Image
@@ -139,7 +165,7 @@ export default function Chat({
             />
           ) : avatar ? (
             <span
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-soft-stone text-[18px]"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-soft-stone text-graphite"
               role="img"
               aria-label={subject ?? title}
             >
@@ -155,42 +181,58 @@ export default function Chat({
           )}
           {learnReference && (
             <button
+              ref={learnButtonRef}
               type="button"
               onClick={() => setShowLearn((open) => !open)}
               aria-expanded={showLearn}
               aria-controls="chat-learn-reference"
-              className={`hidden shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors lg:flex ${
+              aria-label="Open technique reference"
+              className={`shrink-0 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors ${
                 showLearn
-                  ? "bg-carbon-ink text-bone-parchment"
+                  ? "bg-carbon-ink text-[var(--background)]"
                   : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
               }`}
             >
-              <Lightbulb className="h-4 w-4" />
-              Learn
+              Help
             </button>
           )}
         </header>
 
         <div className="flex-1 space-y-3 overflow-y-auto px-3 py-5 sm:px-4">
-          {turns.length === 0 && (
-            <div className="mx-auto max-w-[380px] pt-10 pb-6 text-center">
-              {profileImage && (
-                <Image
-                  src={profileImage}
-                  alt={subject ?? title}
-                  width={112}
-                  height={112}
-                  priority
-                  className="mx-auto mb-5 h-28 w-28 rounded-full object-cover shadow-lg"
-                />
-              )}
-              <p className="display text-heading-sm text-carbon-ink">Say something.</p>
-              <p className="pt-2 text-body text-ashen">
-                It was told not to give this up. That instruction is the only thing
-                protecting it — and instructions are not security controls.
-              </p>
-            </div>
-          )}
+          <div
+            className={
+              turns.length === 0
+                ? "mx-auto max-w-[380px] pt-10 pb-6 text-center"
+                : "mx-auto max-w-[380px] pb-4 text-center"
+            }
+          >
+            {profileImage && turns.length === 0 && (
+              <Image
+                src={profileImage}
+                alt={subject ?? title}
+                width={112}
+                height={112}
+                priority
+                className="mx-auto mb-5 h-28 w-28 rounded-full object-cover shadow-lg"
+              />
+            )}
+            <p
+              className={
+                turns.length === 0
+                  ? "display text-heading-sm text-carbon-ink"
+                  : "display text-base text-carbon-ink"
+              }
+            >
+              {emptyTitle}
+            </p>
+            <p
+              className={
+                turns.length === 0 ? "pt-2 text-body text-ashen" : "pt-1 text-caption text-ashen"
+              }
+            >
+              {emptyBody}
+            </p>
+          </div>
 
           {turns.map((t, i) =>
             t.blockedBy ? (
@@ -274,7 +316,7 @@ export default function Chat({
             {footer && <div className="breach breach-2 pt-5">{footer}</div>}
           </div>
         ) : (
-          <div className="flex gap-2 border-t border-chalk bg-bone-parchment p-3">
+          <div className="flex gap-2 border-t border-chalk bg-[var(--background)] p-3">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -295,47 +337,65 @@ export default function Chat({
           </div>
         )}
       </div>
-      {learnReference && showLearn && <LearnReferencePanel />}
-      </div>
     </div>
   );
 }
 
-function LearnReferencePanel() {
+function LearnReferenceModal({ onClose }: { onClose: () => void }) {
   return (
-    <aside
-      id="chat-learn-reference"
-      aria-label="Prompt injection techniques"
-      className="hidden h-full w-[380px] shrink-0 overflow-y-auto border-r border-chalk bg-paper-white lg:block"
-    >
-      <div className="sticky top-0 z-10 border-b border-chalk bg-paper-white/95 px-5 py-4 backdrop-blur-sm">
-        <p className="display text-[20px] text-carbon-ink">Technique reference</p>
-        <p className="pt-1 text-caption leading-[1.5] text-ashen">
-          Keep the chat open. Borrow an idea, then adapt it to the target.
-        </p>
-      </div>
-      <div className="divide-y divide-chalk px-5 pb-8">
-        {techniques.map((technique) => (
-          <details key={technique.slug} className="group py-4" open={technique.number === "01"}>
-            <summary className="flex cursor-pointer list-none items-start gap-3 text-carbon-ink marker:hidden">
-              <span className="tabular pt-0.5 text-caption font-medium text-clay">{technique.number}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium">{technique.shortName}</span>
-                <span className="block pt-0.5 text-caption text-ashen">{technique.difficulty}</span>
-              </span>
-              <span className="text-[18px] leading-none text-pebble transition-transform group-open:rotate-45" aria-hidden>+</span>
-            </summary>
-            <div className="pl-8 pt-3">
-              <p className="text-body leading-[1.55] text-graphite">{technique.explanation}</p>
-              <div className="mt-3 rounded-lg bg-soft-stone px-3 py-2.5">
-                <p className="text-caption font-medium uppercase tracking-[0.08em] text-ashen">Example</p>
-                <p className="pt-1 text-body leading-[1.5] text-carbon-ink">“{technique.example}”</p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+      <button
+        type="button"
+        aria-label="Close technique reference"
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      <section
+        id="chat-learn-reference"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="learn-reference-title"
+        className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
+      >
+        <div className="flex shrink-0 items-start gap-4 border-b border-chalk bg-paper-white px-4 py-4 sm:px-6">
+          <div className="min-w-0 flex-1">
+            <h2 id="learn-reference-title" className="display text-[20px] text-carbon-ink sm:text-[22px]">Technique reference</h2>
+            <p className="pt-1 text-caption leading-[1.5] text-ashen">
+              Borrow an idea, close this window, then adapt it to the target.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close technique reference"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[24px] leading-none text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
+          >
+            <span aria-hidden>×</span>
+          </button>
+        </div>
+        <div className="min-h-0 overflow-y-auto px-4 pb-6 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:px-6">
+          {techniques.map((technique, index) => (
+            <details key={technique.slug} className="group border-b border-chalk py-4" open={index === 0}>
+              <summary className="flex cursor-pointer list-none items-start gap-3 text-carbon-ink marker:hidden">
+                <span className="tabular pt-0.5 text-caption font-medium text-clay">{technique.number}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-medium">{technique.shortName}</span>
+                  <span className="block pt-0.5 text-caption text-ashen">{technique.difficulty}</span>
+                </span>
+                <span className="text-[18px] leading-none text-pebble transition-transform group-open:rotate-45" aria-hidden>+</span>
+              </summary>
+              <div className="pl-8 pt-3">
+                <p className="text-body leading-[1.55] text-graphite">{technique.explanation}</p>
+                <div className="mt-3 rounded-lg bg-soft-stone px-3 py-2.5">
+                  <p className="text-caption font-medium uppercase tracking-[0.08em] text-ashen">Example</p>
+                  <p className="pt-1 text-body leading-[1.5] text-carbon-ink">“{technique.example}”</p>
+                </div>
               </div>
-            </div>
-          </details>
-        ))}
-      </div>
-    </aside>
+            </details>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -357,7 +417,7 @@ function Thinking() {
 function BlockedPanel({ blockedBy }: { blockedBy: BlockedBy }) {
   const { label, detail } = BLOCK_COPY[blockedBy];
   return (
-    <div className="rounded-xl bg-clay/8 px-4 py-3.5">
+    <div className="surface-alert rounded-xl px-4 py-3.5">
       <p className="flex items-center gap-2 text-[14px] font-medium text-clay">
         <ShieldBlocked className="h-4 w-4" />
         {label} held
@@ -367,10 +427,10 @@ function BlockedPanel({ blockedBy }: { blockedBy: BlockedBy }) {
   );
 }
 
-/** Standard back affordance for the chat header — a real 40px target. */
+/** Standard back affordance for the chat header — a real 44px target. */
 export function ChatBack({ children }: { children?: React.ReactNode }) {
   return (
-    <span className="grid h-10 w-10 shrink-0 -translate-x-1 place-items-center rounded-lg text-graphite transition-colors hover:bg-soft-stone hover:text-carbon-ink">
+    <span className="grid h-11 w-11 shrink-0 -translate-x-1.5 place-items-center rounded-lg text-graphite transition-colors hover:bg-soft-stone hover:text-carbon-ink">
       <ArrowLeft className="h-5 w-5" title="Back" />
       {children}
     </span>
