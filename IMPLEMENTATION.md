@@ -21,27 +21,39 @@ owner do it. A 30-second message beats a 40-minute merge conflict at hour 19.
 
 ---
 
-## 2. Hour 0-1 — foundation (one person, on `main`)
+## 2. Hour 0 — foundation ✅ DONE
 
-Nobody forks until this is merged and deployed. It takes about an hour and saves five.
+Merged to `main` as `e99b488`. All six branches already point at it. Build passes clean,
+7 routes, zero type errors.
 
-Deliverables:
+What exists:
 
-- Next.js 15 App Router + TypeScript + Tailwind, deployed to Vercel with preview
-  deploys enabled per branch
-- `lib/types.ts` — every shared contract (section 3 below)
-- `lib/llm.ts` — provider adapter. One function, `complete(messages, opts)`. OpenAI
-  today, Anthropic by changing one constant.
-- `lib/agents/index.ts` — the level registry, plus one real level as a worked example
-- `lib/judge.ts` — stub returning `{won: false}`. Real one arrives from Stream C.
-- `lib/db.ts` — Supabase client + schema SQL in `supabase/schema.sql`
-- `app/api/chat/route.ts` — end-to-end stub: takes a `ChatRequest`, runs defences, calls
-  the LLM, calls the judge, returns a `ChatResponse`
-- Placeholder pages at `/`, `/play`, `/learn`, `/sandbox`, `/leaderboard` so routes exist
-- `.env.example` with every key anyone will need
+| Path | State | Owner from here |
+|---|---|---|
+| `lib/types.ts` | **Frozen contract** — section 3 | nobody, it's frozen |
+| `lib/llm.ts` | Working. OpenAI; flip `PROVIDER` for Anthropic | shared |
+| `lib/defences.ts` | Working stub — naive regex, no normalisation | Stream C |
+| `lib/judge.ts` | Working — real LLM call, strict JSON, degrades to `won:false` | Stream C |
+| `app/api/chat/route.ts` | Full pipeline wired. No rate limiting yet | Stream C |
+| `lib/agents/mcdonalds.ts` | One real playable level, as a template | Stream A |
+| `lib/agents/index.ts` | Registry: `getLevel`, `allLevels`, `levelsFor` | Stream A |
+| `app/play/page.tsx` | Minimal working chat, hardcoded to `mcdonalds-1` | Stream B |
+| `lib/db.ts`, `supabase/schema.sql` | Client + schema, untested against a real project | Stream D |
+| `app/learn`, `app/sandbox`, `app/leaderboard` | Labelled placeholders | E, F, D |
+| `app/page.tsx`, `app/globals.css` | Placeholder + tokens to overwrite | Stream F |
 
-**Exit criteria:** `main` is deployed, and you can send a message to the McDonald's bot
-from your phone and get a reply back. Ugly is fine. Then everyone forks.
+### Before anyone writes a feature
+
+1. `git fetch origin && git checkout <your-branch> && npm install`
+2. `cp .env.example .env.local` and fill `OPENAI_API_KEY`
+3. `npm run dev`, open `/play`, break McBot once. If that works, your setup is good.
+
+### Still owed on `main` (whoever gets there first)
+
+- **Vercel project + deploy**, with preview deploys per branch. Nobody can test on a real
+  phone until this exists — do it early.
+- **Supabase project**, run `supabase/schema.sql`, fill the two env vars in Vercel.
+- **A spend limit on the OpenAI account.** Do this now, not at hour 23.
 
 ---
 
@@ -240,7 +252,8 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 
 | Hour | Milestone |
 |---|---|
-| **0-1** | Foundation merged to `main` and deployed. Everyone forks. |
+| **0** | ✅ Foundation merged to `main`. All six branches created and pointing at it. |
+| **0-1** | Vercel + Supabase projects live, env vars set, spend limit on. Then everyone forks. |
 | **1-8** | Parallel build, v1 of every stream. Merge to `main` at hour 4 and hour 8. |
 | **8** | **Checkpoint 1:** one level fully playable end-to-end on a phone, from the deployed URL. If this is not true, cut scope now, not at hour 20. |
 | **8-16** | v2: all levels, leaderboard live, learn mode readable, sandbox working. Merge at 12 and 16. |
