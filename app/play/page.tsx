@@ -68,3 +68,6 @@ export default function Play() {
     </main>
   );
 }
+    </main>
+  );
+}
