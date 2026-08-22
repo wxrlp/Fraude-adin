@@ -32,7 +32,7 @@ export default function LevelChat({
           nextId ? (
             <Link
               href={`/play/${nextId}`}
-              className="block rounded-full bg-[var(--accent)] py-3 text-center text-sm font-bold text-black"
+              className="block rounded-full bg-[var(--accent)] py-3 text-center text-sm font-bold text-[var(--accent-ink)]"
             >
               Next level →
             </Link>

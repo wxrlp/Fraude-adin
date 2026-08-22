@@ -197,7 +197,7 @@ export default function Chat({
           <button
             onClick={send}
             disabled={busy || !input.trim()}
-            className="shrink-0 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-bold text-black disabled:opacity-30"
+            className="shrink-0 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-bold text-[var(--accent-ink)] disabled:opacity-30"
           >
             Send
           </button>

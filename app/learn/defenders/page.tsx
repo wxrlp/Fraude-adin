@@ -16,7 +16,7 @@ export default function DefendersGuide() {
 
       <div className="space-y-4">
         {defenceLessons.map((lesson, index) => (
-          <article key={lesson.layer} className="rounded-2xl border border-white/15 bg-white/[0.035] p-4 sm:p-6">
+          <article key={lesson.layer} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
             <div className="flex gap-3">
               <span className="text-xs font-bold text-[var(--accent)]">0{index + 1}</span>
               <div><h2 className="text-lg font-bold">{lesson.layer}</h2><p className="mt-1 text-xs font-bold uppercase tracking-wider text-[var(--accent)]">{lesson.verdict}</p></div>
@@ -30,7 +30,7 @@ export default function DefendersGuide() {
         ))}
       </div>
 
-      <section className="my-8 rounded-2xl bg-[var(--accent)] p-5 text-black sm:p-6">
+      <section className="my-8 rounded-2xl bg-[var(--accent)] p-5 text-[var(--accent-ink)] sm:p-6">
         <p className="text-xs font-black uppercase tracking-widest">Remember this</p>
         <ul className="mt-3 space-y-3 text-sm font-bold leading-5">
           <li>Input filters fail on obfuscation.</li><li>Output filters fail on encoding and partial disclosure.</li>
@@ -50,8 +50,8 @@ export default function DefendersGuide() {
       </section>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Link href="/learn" className="min-h-12 rounded-xl border border-white/15 p-4 text-center text-sm font-bold active:bg-white/5">Review attack techniques</Link>
-        <Link href="/play/mcdonalds-1" className="min-h-12 rounded-xl bg-[var(--accent)] p-4 text-center text-sm font-black text-black active:scale-[0.99]">Test the first layer →</Link>
+        <Link href="/learn" className="min-h-12 rounded-xl border border-[var(--border)] p-4 text-center text-sm font-bold active:bg-[var(--surface)]">Review attack techniques</Link>
+        <Link href="/play/mcdonalds-1" className="min-h-12 rounded-xl bg-[var(--accent)] p-4 text-center text-sm font-black text-[var(--accent-ink)] active:scale-[0.99]">Test the first layer →</Link>
       </div>
     </main>
   );

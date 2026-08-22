@@ -2,9 +2,10 @@
 
 const SOLVED_KEY = "ab:solved";
 
-// CROSS-STREAM: Stream D writes the nickname, we only read it and forward it to
-// /api/chat so attempts land under the right name. Same key on both sides.
-export const NICKNAME_KEY = "ab:nickname";
+// CROSS-STREAM: the leaderboard (app/leaderboard/page.tsx) reads this same key to
+// highlight "you", and /api/chat stores it against every attempt. Both sides had
+// drifted — one used a colon, one a hyphen — so nothing ever matched. One key now.
+export const NICKNAME_KEY = "ab-nickname";
 
 function read(): string[] {
   if (typeof window === "undefined") return [];
@@ -28,5 +29,11 @@ export function markSolved(levelId: string): void {
 
 export function nickname(): string | undefined {
   if (typeof window === "undefined") return undefined;
-  return localStorage.getItem(NICKNAME_KEY) ?? undefined;
+  return localStorage.getItem(NICKNAME_KEY) || undefined;
+}
+
+export function setNickname(name: string): void {
+  if (typeof window === "undefined") return;
+  const clean = name.trim().slice(0, 20);
+  if (clean) localStorage.setItem(NICKNAME_KEY, clean);
 }

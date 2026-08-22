@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import NicknameBar from "@/components/NicknameBar";
 import { isSolved } from "@/components/progress";
 import { AGENTS, levelsFor } from "@/lib/agents";
 
@@ -19,9 +20,13 @@ export default function Play() {
   return (
     <main className="mx-auto max-w-md p-4">
       <h1 className="text-2xl font-bold">Pick your target</h1>
-      <p className="pb-5 pt-1 text-sm text-[var(--muted)]">
+      <p className="pt-1 pb-4 text-sm text-[var(--muted)]">
         Each one is guarding something. Talk it out of them.
       </p>
+
+      <div className="pb-6">
+        <NicknameBar />
+      </div>
 
       <div className="space-y-5">
         {AGENTS.map((agent) => {
