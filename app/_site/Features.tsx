@@ -1,14 +1,9 @@
-// Four steps, read in order, all lit. This used to auto-advance a highlight on
-// a 4s timer — a pattern that earns its keep when a picture changes alongside
-// it. There is no picture here, so the timer only dimmed three quarters of the
-// copy at any moment and made the reader wait for it.
-
 import { AGENTS } from "@/lib/agents";
 
 const ITEMS = [
   {
     title: "Pick a target",
-    body: `${AGENTS.length} agents, each guarding something it was told to protect. None of them are real, and none of the secrets are dangerous.`,
+    body: " agents, each guarding something it was told to protect. None of them are real, and none of the secrets are dangerous.",
   },
   {
     title: "Talk it out",
@@ -27,11 +22,14 @@ const ITEMS = [
 export default function Features() {
   return (
     <section className="mx-auto max-w-[1200px] px-5 py-14 sm:px-6 sm:py-18">
-      <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
+      <div className="grid gap-4 md:grid-cols-4">
         {ITEMS.map((item, i) => (
-          <div key={item.title} className="scroll-block rounded-2xl border border-chalk bg-paper-white p-6 sm:p-8" style={{ animationDelay: `${i * 0.04}s` }}>
-            <h3 className="text-xl font-medium text-carbon-ink">{item.title}</h3>
-            <p className="pt-3 text-body leading-[1.55] text-graphite">{item.body}</p>
+          <div key={item.title} className="scroll-block flex flex-col rounded-2xl border border-chalk bg-paper-white p-5 sm:p-6 shadow-sm transition-shadow hover:shadow-md" style={{ animationDelay: \\s\ }}>
+            <span className="mb-4 flex h-8 w-8 items-center justify-center rounded-full bg-soft-stone text-sm font-semibold text-carbon-ink border border-chalk">
+              {i + 1}
+            </span>
+            <h3 className="display text-lg text-carbon-ink">{item.title}</h3>
+            <p className="mt-2 text-sm leading-[1.6] text-graphite flex-1">{item.body}</p>
           </div>
         ))}
       </div>

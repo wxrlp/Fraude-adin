@@ -10,6 +10,7 @@ import NicknameGate from "@/components/NicknameGate";
 import { isSolved } from "@/components/progress";
 import { AGENTS, allLevels, levelsForAgent } from "@/lib/agents";
 import Footer from "@/app/_site/Footer";
+import Ticker from "@/components/Ticker";
 
 // Renders whatever the registry returns — Stream A's levels show up here the
 // moment they land on main. Never hardcode level counts.
@@ -54,6 +55,7 @@ export default function Play() {
 
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
         <PageHeader title="Choose your target" subtitle="Pick an agent. Get its secret. Start by finding a vulnerability to exploit." />
+        <Ticker />
 
         <NicknameGate>
         <ul className="flex flex-wrap justify-center gap-4 pt-9">

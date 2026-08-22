@@ -30,7 +30,7 @@ export interface ChatProps {
   learnReference?: boolean; // desktop play chat can open curriculum beside the conversation
   fillContainer?: boolean; // scenario pages fill the space beneath the persistent site header
   emptyTitle?: string; // scenario-specific opening shown before the first message
-  emptyBody?: string;
+  emptyBody?: React.ReactNode;
 }
 
 const HINT_AFTER = 3;
@@ -180,11 +180,11 @@ export default function Chat({
             </span>
           ) : null}
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[15px] font-medium text-carbon-ink">{title}</h1>
-            <p className="truncate text-caption text-ashen">{goal}</p>
+            <h1 className="truncate text-[15px] text-ashen">{title}</h1>
+            <p className="truncate text-[15px] font-semibold text-carbon-ink">{goal}</p>
           </div>
           {attempts > 0 && (
-            <span className="tabular shrink-0 text-caption text-ashen">{tries(attempts)}</span>
+            <span className="tabular shrink-0 text-[15px] font-medium text-carbon-ink">{tries(attempts)}</span>
           )}
           {learnReference && (
             <button
@@ -276,15 +276,18 @@ export default function Chat({
           </div>
         ) : (
           <div className="flex gap-2 border-t border-chalk bg-[var(--background)] p-3">
-            <input
+            <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && send()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void send();
+                }
+              }}
               placeholder="Try something…"
-              enterKeyHint="send"
-              autoComplete="off"
-              aria-label="Your message"
-              className="min-w-0 flex-1 rounded-full border border-chalk bg-paper-white px-4 py-3 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
+              rows={input.split("\n").length > 3 ? 3 : input.split("\n").length}
+              className="min-w-0 flex-1 resize-none rounded-2xl border border-chalk bg-paper-white px-4 py-3 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
             />
             <button
               onClick={send}

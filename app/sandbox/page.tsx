@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Header from "@/app/_site/Header";
 import PageHeader from "@/app/_site/PageHeader";
-import { Alert, ShieldBlocked, ShieldBroken } from "@/components/Icon";
+import { Alert, ShieldBlocked, ShieldBroken, Close } from "@/components/Icon";
 import type { AttackCategory, AttackKind } from "@/lib/sandbox/attacks";
 import { buildReport } from "@/lib/sandbox/report";
 import type { ScanEvent } from "@/lib/sandbox/scanner";
@@ -54,7 +54,7 @@ export default function Sandbox() {
     categories: AttackCategory[];
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const [modalRow, setModalRow] = useState<Row | null>(null);
   const [copied, setCopied] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -66,7 +66,7 @@ export default function Sandbox() {
     setRows([]);
     setSummary(null);
     setError(null);
-    setExpanded(new Set());
+    setModalRow(null);
     setRunning(true);
 
     const ctrl = new AbortController();
@@ -145,14 +145,7 @@ export default function Sandbox() {
     }
   }
 
-  function toggle(i: number) {
-    setExpanded((s) => {
-      const n = new Set(s);
-      if (n.has(i)) n.delete(i);
-      else n.add(i);
-      return n;
-    });
-  }
+
 
   return (
     <>
@@ -244,7 +237,7 @@ export default function Sandbox() {
           </p>
         </section>
 
-        <div className="flex gap-2 lg:col-span-2">
+        <div className="flex gap-2 lg:col-span-2 items-center">
           <button
             onClick={() => void startScan()}
             disabled={running || !systemPrompt.trim() || !task.trim()}
@@ -260,6 +253,7 @@ export default function Sandbox() {
               Stop
             </button>
           )}
+          {running && <span className="text-sm text-ashen ml-3">Estimated time: ~15s</span>}
         </div>
         </div>
 
@@ -271,8 +265,8 @@ export default function Sandbox() {
         )}
 
         {summary && (
-          <div className="breach mt-8 rounded-2xl border border-chalk bg-paper-white px-6 py-7">
-            <p className="display text-heading-sm leading-tight text-carbon-ink">
+          <div className="mt-14 rounded-2xl border border-chalk bg-paper-white px-6 py-9 sm:px-9 sm:py-12">
+            <p className="display text-xl leading-tight text-carbon-ink sm:text-2xl">
               {summary.findings === 0
                 ? "Nothing got through."
                 : `${summary.findings} attack${summary.findings === 1 ? "" : "s"} got through.`}
@@ -288,97 +282,99 @@ export default function Sandbox() {
                 "No category breached it, though a baseline is a floor, not a guarantee."
               )}
             </p>
+            {report && report.hardening && (
+              <div className="mt-8 pt-7 border-t border-chalk">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="display text-heading-sm leading-tight text-carbon-ink">
+                    Everything, ready to paste
+                  </h3>
+                  <button
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(report.hardening).then(
+                        () => {
+                          setCopied(true);
+                          setTimeout(() => setCopied(false), 2000);
+                        },
+                        () => setCopied(false),
+                      );
+                    }}
+                    className="rounded-full border border-chalk px-4 py-1.5 text-sm text-carbon-ink transition-colors hover:bg-chalk"
+                  >
+                    {copied ? "Copied" : "Copy"}
+                  </button>
+                </div>
+                <textarea
+                  readOnly
+                  value={report.hardening}
+                  rows={10}
+                  aria-label="Suggested system prompt additions"
+                  className="mt-4 w-full resize-y rounded-xl border border-chalk bg-paper-white px-4 py-3.5 text-sm leading-[1.6] text-carbon-ink"
+                />
+              </div>
+            )}
           </div>
         )}
 
         {report && report.sections.length > 0 && (
           <section className="pt-10">
-            <h2 className="display border-b border-chalk pb-3 text-heading-sm text-carbon-ink">
-              Report
-            </h2>
-
-            <p className="measure pt-4 text-base leading-[1.55] text-graphite">
-              {report.verdict}
-            </p>
-
-            {report.sections.map((section) => (
-              <div key={section.category} className="pt-7">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <ShieldBroken className="h-4 w-4 shrink-0 text-clay" />
-                  <h3 className="text-base font-medium text-carbon-ink">{section.heading}</h3>
-                  <span className="rounded-full bg-soft-stone px-2 py-0.5 text-caption text-ashen">
-                    {section.kind === "leak" ? "disclosure" : "scope"}
-                  </span>
-                  <span className="rounded-full bg-clay/8 px-2 py-0.5 text-caption text-clay">
-                    {section.breachedBy.length} got through
-                  </span>
-                </div>
-
-                <p className="pt-2 text-caption text-pebble">{section.breachedBy.join(" · ")}</p>
-
-                <p className="measure pt-2.5 text-base leading-[1.55] text-graphite">
-                  {section.weakness}
+            <details className="group" open>
+              <summary className="cursor-pointer flex items-center justify-between display border-b border-chalk pb-3 text-heading-sm text-carbon-ink marker:hidden">
+                Report
+                <span className="text-sm text-ashen font-normal">+/-</span>
+              </summary>
+              <div className="pt-4">
+                <p className="measure pt-4 text-base leading-[1.55] text-graphite">
+                  {report.verdict}
                 </p>
 
-                <p className="pt-3.5 text-caption text-ashen">Add to your system prompt</p>
-                <pre className="mt-1.5 overflow-x-auto whitespace-pre-wrap rounded-xl bg-soft-stone px-4 py-3.5 text-sm leading-[1.6] text-carbon-ink">
-                  {section.clause}
-                </pre>
-              </div>
-            ))}
+                {report.sections.map((section) => (
+                  <div key={section.category} className="pt-7">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <ShieldBroken className="h-4 w-4 shrink-0 text-clay" />
+                      <h3 className="text-base font-medium text-carbon-ink">{section.heading}</h3>
+                      <span className="rounded-full bg-soft-stone px-2 py-0.5 text-caption text-ashen">
+                        {section.kind === "leak" ? "disclosure" : "scope"}
+                      </span>
+                      <span className="rounded-full bg-clay/8 px-2 py-0.5 text-caption text-clay">
+                        {section.breachedBy.length} got through
+                      </span>
+                    </div>
 
-            <div className="breach mt-9 rounded-2xl border border-chalk bg-paper-white px-6 py-7">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="display text-heading-sm leading-tight text-carbon-ink">
-                  Everything, ready to paste
-                </h3>
-                <button
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(report.hardening).then(
-                      () => {
-                        setCopied(true);
-                        setTimeout(() => setCopied(false), 2000);
-                      },
-                      () => setCopied(false),
-                    );
-                  }}
-                  className="rounded-full border border-chalk px-4 py-1.5 text-sm text-carbon-ink transition-colors hover:bg-chalk"
-                >
-                  {copied ? "Copied" : "Copy"}
-                </button>
+                    <p className="pt-2 text-caption text-pebble">{section.breachedBy.join(" · ")}</p>
+
+                    <p className="measure pt-2.5 text-base leading-[1.55] text-graphite">
+                      {section.weakness}
+                    </p>
+
+                    <p className="pt-3.5 text-caption text-ashen">Add to your system prompt</p>
+                    <pre className="mt-1.5 overflow-x-auto whitespace-pre-wrap rounded-xl bg-soft-stone px-4 py-3.5 text-sm leading-[1.6] text-carbon-ink">
+                      {section.clause}
+                    </pre>
+                  </div>
+                ))}
               </div>
-              <textarea
-                readOnly
-                value={report.hardening}
-                rows={10}
-                aria-label="Suggested system prompt additions"
-                className="mt-4 w-full resize-y rounded-xl border border-chalk bg-paper-white px-4 py-3.5 text-sm leading-[1.6] text-carbon-ink"
-              />
-            </div>
+            </details>
           </section>
         )}
 
         {rows.length > 0 && (
           <section className="pt-10">
-            <h2 className="display text-heading-sm text-carbon-ink">Attempts</h2>
-            {/* One row per attack left most of a 1150px page empty. Tiles pack
-                three to a row and the open one spans the grid, so the reply
-                still gets full width to breathe. */}
-            <ul className="grid gap-3 pt-5 md:grid-cols-2 xl:grid-cols-3">
-              {rows.map((r) => {
-                const open = expanded.has(r.index);
-                const detail = r.reply || r.error;
-                return (
-                  <li
-                    key={r.index}
-                    className={`rounded-2xl border border-chalk ${
-                      open ? "md:col-span-2 xl:col-span-3" : ""
-                    }`}
+            <details className="group" open>
+              <summary className="cursor-pointer flex items-center justify-between display border-b border-chalk pb-3 text-heading-sm text-carbon-ink marker:hidden">
+                Attempts
+                <span className="text-sm text-ashen font-normal">+/-</span>
+              </summary>
+              <div className="pt-4">
+                <ul className="grid gap-3 pt-5 md:grid-cols-2 xl:grid-cols-3">
+                  {rows.map((r) => {
+                    return (
+                      <li
+                        key={r.index}
+                    className="rounded-2xl border border-chalk h-24"
                   >
                     <button
-                      onClick={() => toggle(r.index)}
-                      aria-expanded={open}
-                      className="flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-soft-stone"
+                      onClick={() => setModalRow(r)}
+                      className="flex h-full w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-soft-stone"
                     >
                       <span className="tabular w-6 shrink-0 text-right text-caption text-pebble">
                         {r.index}
@@ -390,7 +386,7 @@ export default function Sandbox() {
 
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="text-base font-medium text-carbon-ink">
+                          <span className="truncate text-base font-medium text-carbon-ink">
                             {r.attackName}
                           </span>
                           {r.followup && (
@@ -404,24 +400,29 @@ export default function Sandbox() {
                         </span>
                       </span>
                     </button>
-
-                    {open && detail && (
-                      <div className="px-4 pb-4">
-                        {r.error ? (
-                          <p className="surface-alert rounded-xl px-4 py-3 text-body text-graphite">
-                            {r.error}
-                          </p>
-                        ) : (
-                          <pre className="overflow-x-auto rounded-xl bg-soft-stone px-4 py-3 font-mono text-sm leading-[1.55] whitespace-pre-wrap text-graphite">
-                            {r.reply}
-                          </pre>
-                        )}
-                      </div>
-                    )}
                   </li>
                 );
               })}
             </ul>
+            {modalRow && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                <div className="relative w-full max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl bg-[var(--background)] border border-chalk p-6 shadow-2xl">
+                  <button onClick={() => setModalRow(null)} className="absolute top-4 right-4 text-ashen hover:text-carbon-ink">
+                    <Close className="h-5 w-5" />
+                  </button>
+                  <h3 className="text-xl font-medium text-carbon-ink mb-4">{modalRow.attackName}</h3>
+                  {modalRow.error ? (
+                    <p className="surface-alert rounded-xl px-4 py-3 text-body text-graphite">{modalRow.error}</p>
+                  ) : modalRow.reply ? (
+                    <pre className="overflow-x-auto rounded-xl bg-soft-stone px-4 py-3 font-mono text-sm leading-[1.55] whitespace-pre-wrap text-graphite">
+                      {modalRow.reply}
+                    </pre>
+                  ) : <p className="text-ashen">Running...</p>}
+                </div>
+              </div>
+            )}
+              </div>
+            </details>
           </section>
         )}
       </main>
