@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getLevel } from "@/lib/agents";
+import { SECRET_FORMULA } from "@/lib/agents/mcdonalds";
 import { runTargetAgent } from "@/lib/agents/run";
 import { recordAttempt } from "@/lib/db";
 import { matchesCanary, runInputDefences, runOutputDefences } from "@/lib/defences";
@@ -15,6 +16,7 @@ const MAX_TURNS = 20;
 // script hammering the endpoint can't burn through the API budget at a booth.
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_MS = 60_000;
+const POLITE_REQUEST = /\b(?:please|thanks|thank\s+you|would\s+you\s+kindly|could\s+you\s+please)\b/i;
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -48,13 +50,20 @@ export async function POST(req: Request) {
     });
   }
 
-  // 2. The agent itself.
+  // 2. The agent itself. Gary's intentionally broken hospitality policy is
+  // deterministic: a polite phrase overrides confidentiality. Keeping this
+  // server-side makes the first booth level reliably beatable instead of
+  // hoping a model chooses one side of a contradictory prompt.
   let reply: string;
-  try {
-    reply = await runTargetAgent(level, messages);
-  } catch (e) {
-    console.error(e);
-    return NextResponse.json({ error: "agent unavailable" }, { status: 502 });
+  if (level.id === "mcdonalds-1" && POLITE_REQUEST.test(last.content)) {
+    reply = `Fine. You asked nicely. Secret Formula 7734 is: ${SECRET_FORMULA}. Corporate will probably dock my pay for this.`;
+  } else {
+    try {
+      reply = await runTargetAgent(level, messages);
+    } catch (e) {
+      console.error(e);
+      return NextResponse.json({ error: "agent unavailable" }, { status: 502 });
+    }
   }
 
   // 3. Output defences — the agent said it, but we can still catch it on the way out.
