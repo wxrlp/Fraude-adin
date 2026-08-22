@@ -10,7 +10,3 @@ export const AGENT_PHOTOS: Record<AgentId, string> = {
   "integrate-notes": "/agents/integrate.png",
 };
 
-/** Logo marks crop badly as cover; portraits need cover. */
-export function photoFit(id: AgentId): "cover" | "contain" {
-  return id === "integrate-notes" ? "contain" : "cover";
-}

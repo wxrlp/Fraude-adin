@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, Lock } from "@/components/Icon";
-import { AGENT_PHOTOS, photoFit } from "@/lib/agents/photos";
+import { AGENT_PHOTOS } from "@/lib/agents/photos";
 import type { Agent, Level } from "@/lib/types";
 
 // Shared by /play and the landing-page roster so both stay the same card.
@@ -25,7 +25,7 @@ export default function AgentCard({
         alt=""
         fill
         sizes="(min-width: 768px) 33vw, 100vw"
-        className={photoFit(agent.id) === "contain" ? "object-contain p-8" : "object-cover"}
+        className="object-cover"
       />
     </div>
   );
