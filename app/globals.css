@@ -1,23 +1,101 @@
 @import "tailwindcss";
 
-/* Stream F (feat/sandbox) owns the visual identity.
+/* ── Claude design system ────────────────────────────────────────────────
+ * Warm parchment printed artifact — ink on bone paper, clay as the only
+ * chromatic breath. Light theme. Stream G owns this file.
  *
- * TOKEN NAMES ARE FROZEN — every other stream references these by name.
- * VALUES ARE FREE — change them whenever you like, nobody else breaks.
- * Renaming or removing a token breaks five other branches; adding one is fine. */
-:root {
-  --background: #0a0a0f;
-  --foreground: #e8e8ed;
-  --accent: #00ff9d; /* win state, primary buttons */
-  --danger: #ff4d4d; /* blocked-by-a-defence state */
-  --muted: #8a8a95; /* secondary text */
-  --surface: #16161d; /* cards, message bubbles */
-  --border: #2a2a35;
+ * Two layers below:
+ *   1. @theme — the full Claude palette, as Tailwind utilities (bg-clay, etc.)
+ *   2. :root  — the FROZEN legacy token names five other branches reference.
+ *      Names unchanged, values remapped onto the palette. Do not rename these.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Colors */
+  --color-bone-parchment: #f8f8f6;
+  --color-paper-white: #ffffff;
+  --color-soft-stone: #efeeeb;
+  --color-carbon-ink: #121212;
+  --color-graphite: #373734;
+  --color-ashen: #7b7974;
+  --color-pebble: #9c9a92;
+  --color-mist: #b7b7b5;
+  --color-chalk: #e7e6e1;
+  --color-obsidian: #000000;
+  --color-clay: #d97757;
+
+  /* Type. Georgia is a listed substitute for Anthropic Serif and ships on every
+   * device — no webfont download, no build-time network, no layout shift. */
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+
+  --text-caption: 11px;
+  --text-caption--line-height: 1.5;
+  --text-body: 14px;
+  --text-body--line-height: 1.5;
+  --text-heading-sm: 24px;
+  --text-heading-sm--line-height: 1.33;
+  --text-heading: 30px;
+  --text-heading--line-height: 1.2;
+
+  --radius-lg: 8px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+
+  --shadow-lg: rgba(0, 0, 0, 0.04) 0px 4px 20px 0px;
+  --shadow-lg-2: oklab(0.431435 -0.02915 -0.125723 / 0.1) 0px 4px 24px 0px;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  -webkit-text-size-adjust: 100%;
+/* ── Frozen legacy tokens — REMAPPED, NOT RENAMED ───────────────────────── */
+:root {
+  --background: #f8f8f6; /* bone parchment */
+  --foreground: #121212; /* carbon ink */
+  --surface: #ffffff; /* paper white — cards above the canvas */
+  --border: #e7e6e1; /* chalk hairline */
+  --muted: #7b7974; /* ashen */
+
+  /* Actions are dark-on-light in this system — never a chromatic fill. */
+  --accent: #121212;
+  /* NEW: text colour on an --accent fill. Was hardcoded `text-black`, which is
+   * invisible now that --accent is near-black. See the note in IMPLEMENTATION.md. */
+  --accent-ink: #f8f8f6;
+
+  /* Clay is the only chromatic breath. Used here for the blocked-by-a-defence
+   * state: the system explicitly rejects reds for error, so this stays on-brand
+   * while still reading as "something stopped you". */
+  --danger: #d97757;
+}
+
+/* These MUST stay inside @layer, or they beat every Tailwind utility. Unlayered
+ * CSS wins over layered CSS in the cascade no matter the specificity — an
+ * unlayered `a { color: inherit }` silently kills text-* on every link. */
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Links are typography, not coloured emphasis. */
+  a {
+    color: inherit;
+    text-decoration: none;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+}
+
+@layer components {
+  /* The serif is the signature: headlines only, weight 400, never bolded up. */
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: normal;
+  }
 }
