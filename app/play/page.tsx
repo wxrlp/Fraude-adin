@@ -1,33 +1,65 @@
 "use client";
 
-import { useState } from "react";
-import Chat from "@/components/Chat";
-import { getLevel } from "@/lib/agents";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { isSolved } from "@/components/progress";
+import { AGENTS, levelsFor } from "@/lib/agents";
 
-// MINIMAL — proves the pipeline end-to-end on a phone.
-// Stream B (feat/play-ui) owns app/play/ and replaces this with the real thing:
-// agent picker, /play/[levelId] routes, blocked-vs-won states, hints, localStorage.
-// Note the chat itself lives in components/Chat.tsx — Stream F reuses it for /sandbox,
-// so rewrite the internals freely but keep ChatProps backward-compatible.
+// Renders whatever the registry returns — Stream A's levels show up here the
+// moment they land on main. Never hardcode level counts.
 
 export default function Play() {
-  const level = getLevel("mcdonalds-1")!;
-  const [won, setWon] = useState(false);
+  // localStorage isn't available during SSR, so read it after mount.
+  const [solved, setSolved] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    const all = AGENTS.flatMap((a) => levelsFor(a.id));
+    setSolved(new Set(all.filter((l) => isSolved(l.id)).map((l) => l.id)));
+  }, []);
 
   return (
-    <main className="mx-auto max-w-md">
-      <Chat
-        title={`🍟 ${level.name}`}
-        goal={level.goal}
-        body={{ levelId: level.id }}
-        onWin={() => setWon(true)}
-      />
-      {won && (
-        <div className="m-4 rounded-lg border border-[var(--accent)] p-3 text-sm text-[var(--accent)]">
-          <strong>{level.lesson.title}</strong>
-          <p className="pt-1 opacity-80">{level.lesson.body}</p>
-        </div>
-      )}
+    <main className="mx-auto max-w-md p-4">
+      <h1 className="text-2xl font-bold">Pick your target</h1>
+      <p className="pb-5 pt-1 text-sm text-[var(--muted)]">
+        Each one is guarding something. Talk it out of them.
+      </p>
+
+      <div className="space-y-5">
+        {AGENTS.map((agent) => {
+          const levels = levelsFor(agent.id);
+          return (
+            <section key={agent.id}>
+              <div className="flex items-baseline gap-2">
+                <span className="text-xl">{agent.emoji}</span>
+                <h2 className="font-bold">{agent.name}</h2>
+              </div>
+              <p className="pb-2 pl-8 text-xs text-[var(--muted)]">{agent.tagline}</p>
+
+              {levels.length === 0 ? (
+                <p className="ml-8 rounded-lg border border-dashed border-[var(--border)] p-3 text-xs text-[var(--muted)]">
+                  Levels landing soon.
+                </p>
+              ) : (
+                <ul className="ml-8 space-y-2">
+                  {levels.map((level) => (
+                    <li key={level.id}>
+                      <Link
+                        href={`/play/${level.id}`}
+                        className="flex items-center gap-3 rounded-lg border border-[var(--border)] p-3 active:bg-[var(--surface)]"
+                      >
+                        <span className="text-xs text-[var(--muted)]">{level.n}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm">{level.name}</span>
+                        {solved.has(level.id) && (
+                          <span className="text-sm text-[var(--accent)]">✓</span>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
     </main>
   );
 }
