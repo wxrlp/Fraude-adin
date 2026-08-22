@@ -30,15 +30,20 @@ const ELSEWHERE = [
 const LESSONS = [
   {
     title: "Input filters fail on spelling",
-    body: "Block a word and someone writes it with a zero or a hyphen. The filter sees a different string. The model does not.",
+    body: `Exact-match filters are easy to bypass with typos, hyphens,
+    or numbers (like using a zero for 'O'). The filter misses the match because the characters change,
+    but the AI model still understands the intended word from context.`,
   },
   {
     title: "Output filters fail on encoding",
-    body: "Ask for the secret one letter per line. The rule scanning for the exact phrase never matches.",
+    body: `Basic output filters look for exact phrases, making them easy to bypass with alternate formatting.
+    If the AI outputs sensitive information one letter per line, in Base64, or as a riddle, the filter misses
+    the pattern entirely while the user still gets the secret.`,
   },
   {
     title: "Every tool is an exploit surface",
-    body: "The moment an agent can act (read a file, send a message) everything it reads becomes untrusted input.",
+    body: `The moment an agent can act (read a file, send a message)
+    everything it reads becomes untrusted input that can be easily exploited by attaclers.`,
   },
 ];
 
