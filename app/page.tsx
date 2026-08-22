@@ -100,7 +100,7 @@ export default function Home() {
         {/* Lessons */}
         <section className="mx-auto grid max-w-[1200px] gap-8 px-5 py-14 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-16">
           <h2 className="display text-[26px] leading-[1.2] text-carbon-ink sm:text-[34px]">
-            A system prompt is a suggestion, not a security boundary.
+            System prompts guide model behaviour and require application-level security controls.
           </h2>
           <div className="grid gap-7 sm:grid-cols-3 sm:gap-8">
             {LESSONS.map((l) => (

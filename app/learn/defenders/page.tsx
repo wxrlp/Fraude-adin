@@ -11,7 +11,7 @@ import Switch from "../Switch";
 const CHECKLIST = [
   {
     title: "Remove secrets",
-    body: "If the model never receives a credential, it cannot repeat it.",
+    body: "Keep credentials outside the model context to prevent disclosure.",
   },
   {
     title: "Shrink permissions",
@@ -40,8 +40,8 @@ export default function DefendersGuide() {
 
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
         <PageHeader
-          title="Five defences, and where each gives"
-          subtitle="Every layer here helps and none is a shield. Build for the day one of them misreads an attacker."
+          title="Build security with multiple layers"
+          subtitle="Each layer reduces risk and can still fail. Plan for errors at every stage."
           meta={<Switch />}
         />
 
