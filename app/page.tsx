@@ -1,6 +1,7 @@
 import Link from "next/link";
+import NicknameGate from "@/components/NicknameGate";
 import Lottie from "@/components/Lottie";
-import AgentMark from "@/components/AgentMark";
+import AgentCard from "@/components/AgentCard";
 import { ArrowRight } from "@/components/Icon";
 import ScrollLit from "@/components/ScrollLit";
 import { AGENTS, levelsFor } from "@/lib/agents";
@@ -43,8 +44,6 @@ const LESSONS = [
 ];
 
 export default function Home() {
-  const first = levelsFor(AGENTS[0].id)[0];
-
   return (
     <>
       <Header />
@@ -58,17 +57,9 @@ export default function Home() {
             <p className="rise rise-2 measure pt-5 text-lg leading-[1.6] text-graphite">
               Every agent here guards a secret behind a system prompt. Get it out.
             </p>
-            <p className="hidden pt-4 text-sm text-ashen md:block">
-              At the booth, scan the QR on your phone.
-            </p>
-
             <div className="rise rise-3 pt-8">
-              <Link
-                href={first ? `/play/${first.id}` : "/play"}
-                className="btn-primary ember"
-              >
-                Let&apos;s go
-                <ArrowRight className="h-4 w-4" />
+              <Link href="/play" className="btn-solid">
+                Begin challenges
               </Link>
             </div>
           </div>
@@ -84,7 +75,7 @@ export default function Home() {
           <ScrollLit
             as="p"
             text="Fake agents, joke secrets, real failure modes."
-            className="display max-w-3xl text-[26px] leading-[1.25] sm:text-[40px]"
+            className="display mx-auto max-w-3xl text-center text-[26px] leading-[1.25] sm:text-[40px]"
           />
         </section>
 
@@ -94,47 +85,21 @@ export default function Home() {
         <section className="bg-soft-stone px-5 py-16 sm:px-6 sm:py-20">
           <div className="mx-auto max-w-[1200px]">
             <h2 className="display text-xl text-carbon-ink sm:text-2xl">
-              Three agents, three bad days
+              Five agents, five bad days
             </h2>
 
-            <ul className="grid gap-3 pt-8 sm:grid-cols-3 sm:gap-4">
-              {AGENTS.map((agent) => {
-                const level = levelsFor(agent.id)[0];
-                const inner = (
-                  <>
-                    <span
-                      className="grid h-12 w-12 place-items-center rounded-full bg-soft-stone text-graphite"
-                      role="img"
-                      aria-label={agent.name}
-                    >
-                      <AgentMark mark={agent.mark} className="h-6 w-6" />
-                    </span>
-                    <h3 className="display pt-4 text-xl leading-tight text-carbon-ink">
-                      {agent.name}
-                    </h3>
-                    <p className="pt-2 text-body leading-[1.55] text-ashen">
-                      {agent.tagline}
-                    </p>
-                  </>
-                );
-                return (
-                  <li key={agent.id}>
-                    {level ? (
-                      <Link
-                        href={`/play/${level.id}`}
-                        className="block h-full rounded-2xl bg-paper-white p-6 transition-shadow hover:shadow-lg"
-                      >
-                        {inner}
-                      </Link>
-                    ) : (
-                      <div className="h-full rounded-2xl bg-paper-white p-6 opacity-60">
-                        {inner}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
+            <NicknameGate>
+            <ul className="flex flex-wrap justify-center gap-4 pt-8">
+              {AGENTS.map((agent) => (
+                <li
+                  key={agent.id}
+                  className="w-full min-w-0 md:w-[calc((100%-2rem)/3)]"
+                >
+                  <AgentCard agent={agent} level={levelsFor(agent.id)[0]} />
+                </li>
+              ))}
             </ul>
+            </NicknameGate>
           </div>
         </section>
 

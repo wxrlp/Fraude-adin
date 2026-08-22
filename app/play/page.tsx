@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
-import AgentMark from "@/components/AgentMark";
-import { ArrowRight, Check, Lock } from "@/components/Icon";
-import NicknameBar from "@/components/NicknameBar";
+import AgentCard from "@/components/AgentCard";
+import { ArrowRight } from "@/components/Icon";
+import NicknameGate from "@/components/NicknameGate";
 import { isSolved } from "@/components/progress";
 import { AGENTS, allLevels, levelsForAgent } from "@/lib/agents";
 
@@ -45,11 +45,8 @@ export default function Play() {
           </p>
         </header>
 
-        <div className="max-w-md pt-7">
-          <NicknameBar />
-        </div>
-
-        <ul className="grid gap-4 pt-10 md:grid-cols-3">
+        <NicknameGate>
+        <ul className="flex flex-wrap justify-center gap-4 pt-10">
           {AGENTS.map((agent) => {
             const levels = levelsForAgent(agent.id);
             const level = levels[0];
@@ -74,59 +71,19 @@ export default function Play() {
                     : "Crack the first four targets first";
 
             return (
-              <li key={agent.id} className="min-w-0">
-                {level && !locked ? (
-                  <Link
-                    href={`/play/${level.id}`}
-                    className="group flex h-full min-h-[280px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-ashen active:scale-[0.98]"
-                  >
-                    <div className="grid aspect-[16/9] w-full place-items-center border-b border-chalk bg-soft-stone text-graphite transition-colors group-hover:text-carbon-ink">
-                      <AgentMark mark={agent.mark} className="h-12 w-12" />
-                    </div>
-                    <div className="flex flex-1 items-start gap-4 p-5">
-                      <div className="min-w-0 flex-1">
-                        <h2 className="display text-xl leading-tight text-carbon-ink">{agent.name}</h2>
-                        <p className="pt-2 text-base leading-[1.5] text-ashen">{agent.tagline}</p>
-                      </div>
-                      {cracked ? (
-                        <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-clay">
-                          <Check className="h-4 w-4" />
-                          Cracked
-                        </span>
-                      ) : (
-                        <ArrowRight className="mt-0.5 h-5 w-5 shrink-0 text-mist transition-colors group-hover:text-carbon-ink" />
-                      )}
-                    </div>
-                  </Link>
-                ) : level ? (
-                  <div
-                    className="relative flex h-full min-h-[280px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white"
-                    aria-label={`${agent.name} locked. ${unlockMessage}`}
-                  >
-                    <div className="grid aspect-[16/9] w-full place-items-center border-b border-chalk bg-soft-stone text-pebble">
-                      <AgentMark mark={agent.mark} className="h-12 w-12" />
-                    </div>
-                    <div className="flex-1 p-5 opacity-45">
-                      <h2 className="display text-xl leading-tight text-ashen">{agent.name}</h2>
-                      <p className="pt-2 text-base leading-[1.5] text-pebble">{agent.tagline}</p>
-                    </div>
-                    <div className="absolute inset-0 grid place-items-center bg-[var(--background)]/65 px-4">
-                      <span className="flex items-center gap-2 rounded-full border border-chalk bg-paper-white px-3 py-2 text-xs font-medium text-carbon-ink shadow-sm">
-                        <Lock className="h-4 w-4" />
-                        {unlockMessage}
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex min-h-[280px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white opacity-50">
-                    <div className="grid aspect-[16/9] w-full place-items-center border-b border-chalk bg-soft-stone text-graphite"><AgentMark mark={agent.mark} className="h-12 w-12" /></div>
-                    <div className="p-5"><h2 className="display text-xl leading-tight text-ashen">{agent.name}</h2><p className="pt-2 text-base text-pebble">Not built yet.</p></div>
-                  </div>
-                )}
+              <li key={agent.id} className="min-w-0 w-full md:w-[calc((100%-2rem)/3)]">
+                <AgentCard
+                  agent={agent}
+                  level={level}
+                  cracked={cracked}
+                  locked={locked}
+                  unlockMessage={unlockMessage}
+                />
               </li>
             );
           })}
         </ul>
+        </NicknameGate>
 
         {done === total && total > 0 && (
           <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-7">

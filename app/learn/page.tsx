@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Faq from "@/app/_site/Faq";
 import Header from "@/app/_site/Header";
 import { ArrowRight, Lock } from "@/components/Icon";
 import { techniques } from "@/content/curriculum";
@@ -98,7 +97,6 @@ export default function Learn() {
           <ArrowRight className="h-5 w-5 shrink-0 text-mist transition-colors group-hover:text-carbon-ink" />
         </Link>
 
-        <Faq heading="Related questions" />
       </main>
     </>
   );
