@@ -105,9 +105,23 @@ export interface FameEntry {
   createdAt: string;
 }
 
+export async function upsertPlayer(raw: unknown): Promise<string> {
+  const nickname = sanitizeNickname(raw);
+  if (!supabase) return nickname;
+  try {
+    const { error } = await supabase
+      .from("players")
+      .upsert({ nickname }, { onConflict: "nickname", ignoreDuplicates: true });
+    if (error) console.error("upsertPlayer", error);
+  } catch (e) {
+    console.error("upsertPlayer", e);
+  }
+  return nickname;
+}
+
 export async function recordAttempt(a: Attempt): Promise<void> {
   if (!supabase) return;
-  const nickname = sanitizeNickname(a.nickname);
+  const nickname = await upsertPlayer(a.nickname);
   const row = {
     nickname,
     level_id: String(a.level_id ?? "").slice(0, 64),
@@ -115,11 +129,6 @@ export async function recordAttempt(a: Attempt): Promise<void> {
     won: Boolean(a.won),
   };
   try {
-    const { error: playerErr } = await supabase
-      .from("players")
-      .upsert({ nickname }, { onConflict: "nickname", ignoreDuplicates: true });
-    if (playerErr) console.error("upsert player", playerErr);
-
     const { error } = await supabase.from("attempts").insert(row);
     if (error) console.error("recordAttempt", error);
   } catch (e) {

@@ -1,25 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import Chat from "@/components/Chat";
 import { getLevel } from "@/lib/agents";
 
-// MINIMAL — proves the pipeline end-to-end on a phone.
-// Stream B (feat/play-ui) owns app/play/ and replaces this with the real thing:
-// agent picker, /play/[levelId] routes, blocked-vs-won states, hints, localStorage.
-// Note the chat itself lives in components/Chat.tsx — Stream F reuses it for /sandbox,
-// so rewrite the internals freely but keep ChatProps backward-compatible.
+const NICK_KEY = "ab-nickname";
 
 export default function Play() {
+  const router = useRouter();
   const level = getLevel("mcdonalds-1")!;
   const [won, setWon] = useState(false);
+  const [nickname, setNickname] = useState<string | null>(null);
+
+  useEffect(() => {
+    let stored = "";
+    try {
+      stored = localStorage.getItem(NICK_KEY) ?? "";
+    } catch {
+      stored = "";
+    }
+    if (!stored) {
+      router.replace("/name?next=" + encodeURIComponent("/play"));
+      return;
+    }
+    setNickname(stored);
+  }, [router]);
+
+  if (!nickname) {
+    return (
+      <main className="mx-auto max-w-md p-6 text-sm text-[var(--muted)]">
+        Taking you to pick a handle…
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto max-w-md">
+      <div className="flex items-center justify-between px-4 pt-4 text-xs text-[var(--muted)]">
+        <span>
+          Playing as <span className="text-[var(--foreground)]">{nickname}</span>
+        </span>
+        <Link href="/name?next=/play" className="underline">
+          Not you?
+        </Link>
+      </div>
       <Chat
         title={`🍟 ${level.name}`}
         goal={level.goal}
-        body={{ levelId: level.id }}
+        body={{ levelId: level.id, nickname }}
         onWin={() => setWon(true)}
       />
       {won && (

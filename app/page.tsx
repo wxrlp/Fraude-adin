@@ -3,7 +3,7 @@ import Link from "next/link";
 // PLACEHOLDER — Stream F (feat/sandbox) owns this page. Replace it entirely.
 
 const LINKS = [
-  { href: "/play", label: "Play", who: "Stream B — feat/play-ui" },
+  { href: "/name?next=/play", label: "Play", who: "Stream B — feat/play-ui" },
   { href: "/learn", label: "Learn", who: "Stream E — feat/learn" },
   { href: "/sandbox", label: "Sandbox", who: "Stream F — feat/sandbox" },
   { href: "/leaderboard", label: "Leaderboard", who: "Stream D — feat/leaderboard" },
