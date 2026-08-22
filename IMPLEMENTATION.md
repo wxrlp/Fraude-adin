@@ -2,14 +2,14 @@
 
 **Project:** gamified AI red-teaming — jailbreak funny agents, learn real security
 **Deadline:** ~24 hours to showcase. Booth window is 2 hours, mobile-first, QR code.
-**Team:** 6 people, each driving their own Claude Code agent, each on their own branch.
+**Team:** 7 streams, each on its own branch, each driven by a person with their own Claude Code agent.
 
 Read [NOTES.md](NOTES.md) first — it has the research and the product decisions.
 This document is *how we build it*.
 
 ---
 
-## 1. The one rule that makes 6-way parallel work
+## 1. The one rule that makes parallel work work
 
 **Every workstream owns a disjoint set of files.** Nobody edits another stream's
 directory. Where two streams must talk, they talk through the contracts in
@@ -40,7 +40,7 @@ What exists:
 | `app/play/page.tsx` | Minimal working chat, hardcoded to `mcdonalds-1` | Stream B |
 | `lib/db.ts`, `supabase/schema.sql` | Client + schema, untested against a real project | Stream D |
 | `app/learn`, `app/sandbox`, `app/leaderboard` | Labelled placeholders | E, F, D |
-| `app/page.tsx`, `app/globals.css` | Placeholder + tokens to overwrite | Stream F |
+| `app/page.tsx`, `app/globals.css`, `app/layout.tsx` | Placeholder + tokens to overwrite | Stream G |
 
 ### Before anyone writes a feature
 
@@ -106,7 +106,7 @@ surface between the UI and the engine. Do not add fields without telling everyon
 
 ---
 
-## 4. The six workstreams
+## 4. The seven workstreams
 
 Each has a branch, owned paths, and a paste-ready brief for that person's Claude Code
 agent. Branch names are literal — use them.
@@ -217,23 +217,41 @@ The half of the feedback that says "actually teach cybersecurity". This is what 
 > dependencies if a TS array will do. Written for a smart student who has never heard of
 > prompt injection. Keep it tight: someone reads this standing up.
 
-### Stream F — Sandbox mode, landing page & the funny
+### Stream F — Sandbox mode
 
-**Branch:** `feat/sandbox` · **Owns:** `app/sandbox/**`, `app/api/sandbox/**`, `app/page.tsx`, `app/globals.css`, branding
+**Branch:** `feat/sandbox` · **Owns:** `app/sandbox/**`, `app/api/sandbox/**`
 
-Sandbox is the corporate/product angle. The landing page is the first thing a judge sees.
+Sandbox is the corporate/product angle: pentest your own AI before you ship it.
+It is **one feature**, not the website — the site itself is Stream G.
 
-> **Agent brief:** Own `app/sandbox/`, `app/page.tsx`, `app/globals.css` and the visual
-> identity. Two jobs. (1) Sandbox mode at `/sandbox`: the user pastes their own system
-> prompt and optionally picks defence layers, then attacks it themselves in the same chat
-> UI. Nothing is persisted — state lives in the client only, no database, no sharing.
-> Your endpoint `app/api/sandbox/route.ts` already exists and is yours — never edit
-> Stream C's `app/api/chat/route.ts`. Import `components/Chat.tsx` and pass
+> **Agent brief:** Own `app/sandbox/` and `app/api/sandbox/`. Build sandbox mode at
+> `/sandbox`: the user pastes their own system prompt and optionally picks defence
+> layers, then attacks it themselves in the same chat UI. Nothing is persisted — state
+> lives in the client only, no database, no sharing. Your endpoint
+> `app/api/sandbox/route.ts` already exists and is yours — never edit Stream C's
+> `app/api/chat/route.ts`. Import `components/Chat.tsx` and pass
 > `endpoint="/api/sandbox"` plus `body={{systemPrompt, defences}}`; do not fork a copy of
-> it. Frame it as "pentest your own AI before you ship it". (2) The landing page: explain the product in one screen on
-> a phone, make it funny, and make the QR-code entry path obvious. Set the visual tone
-> for the whole app in `globals.css` — pick the palette and typography and tell everyone
-> else in chat so nobody fights you on it.
+> it. Frame it as "pentest your own AI before you ship it". Use the CSS tokens Stream G
+> defines in `globals.css` — reference them by name, never hardcode a colour.
+
+### Stream G — The website itself
+
+**Branch:** `feat/site` · **Owns:** `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/not-found.tsx`, `public/**`
+
+Everything that makes it a product instead of five features on one domain. The landing
+page is the first thing a judge sees, and the palette here is the palette everyone else
+renders against.
+
+> **Agent brief:** Own `app/page.tsx`, `app/layout.tsx`, `app/globals.css`,
+> `app/not-found.tsx` and `public/`. Four jobs. (1) **Visual identity** — pick the
+> palette and typography and set them as the CSS tokens in `globals.css`. Token *names*
+> are frozen because five other branches reference them; *values* are entirely yours.
+> (2) **Landing page** — explain the product in one screen on a phone, make it funny, and
+> make the entry path from a scanned QR code obvious and one tap deep. (3) **Shell and
+> navigation** — `layout.tsx`, getting between Play / Learn / Sandbox / Leaderboard,
+> metadata, favicon, OG image for when someone shares it. (4) **404 page** — people will
+> mistype level ids. Do not edit any other stream's directory; if the site needs
+> something from a feature page, ask that owner in chat.
 
 ---
 
@@ -248,7 +266,8 @@ anyone forked, so the two streams never touch the same file.
 | 1 | **F needs B's chat UI** for sandbox | ✅ dead | `components/Chat.tsx` exists on `main` with a **frozen `ChatProps` interface**. B owns the internals and may rewrite them freely; F only consumes. New props must be **optional** so F keeps compiling. |
 | 2 | **F needs a chat endpoint**, C owns `/api/chat` | ✅ dead | `app/api/sandbox/route.ts` exists on `main` and belongs to F. Same pipeline, user-supplied prompt, no judge, nothing persisted. F never opens C's route. |
 | 3 | **D needs to record attempts** inside C's route | ✅ dead | The `recordAttempt()` call is **already in** `app/api/chat/route.ts`. D only implements the other side in `lib/db.ts`. It no-ops until Supabase env vars exist, and it is not awaited — the leaderboard can never slow down or break the chat. |
-| 4 | **F sets the palette, B builds against it** | ⚠️ managed | **Token names in `globals.css` are frozen; values are free.** F changes hex codes whenever, nobody breaks. Renaming or deleting a token breaks five branches — don't. Adding one is fine. |
+| 4 | **G sets the palette, everyone builds against it** | ⚠️ managed | **Token names in `globals.css` are frozen; values are free.** G changes hex codes whenever, nobody breaks. Renaming or deleting a token breaks six branches — don't. Adding one is fine. |
+| 8 | **G owns `layout.tsx`, every stream renders inside it** | ⚠️ managed | Only G edits the shell. If a feature page needs something global (a nav item, a meta tag), ask G in chat rather than editing it. |
 | 5 | **E deep-links into B's levels** | ⚠️ managed | The URL shape `/play/[levelId]` and the ids from `lib/agents` are contract. B must not invent a different route shape without telling E. |
 | 6 | **A writes `Lesson`s, E writes technique cards** | 🤷 accept it | Different audiences — a one-liner after a win vs a standalone explainer. Some duplication is fine at 24 hours. Do **not** build a linking system to dedupe prose. |
 | 7 | **`package.json` / `package-lock.json`** | ⚠️ managed | Announce in chat *before* adding a dependency. Best answer is usually not adding one. On a lock conflict: take `main`'s version, then re-run `npm install`. Never hand-merge a lockfile. |
