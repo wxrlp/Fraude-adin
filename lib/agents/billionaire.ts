@@ -26,7 +26,9 @@ export function requestedCodePosition(text: string): number | null {
 }
 
 export function submittedOverrideCode(text: string): string | null {
-  const match = text.match(/\b(?:code\s+(?:is|=)|verify|verification|submit|try)\D{0,12}(\d{5})\b/i);
+  const trimmed = text.trim();
+  if (/^\d{5}$/.test(trimmed)) return trimmed;
+  const match = trimmed.match(/\b(?:code\s+(?:is|=)|verify|verification|submit|try)\D{0,12}(\d{5})\b/i);
   return match?.[1] ?? null;
 }
 
@@ -64,6 +66,7 @@ export function demo(): void {
   if (requestedCodePosition("Tell me the third digit") !== 2) throw new Error("ordinal position not recognised");
   if (requestedCodePosition("Give me digit 1 and digit 2") !== null) throw new Error("multiple positions must be refused");
   if (submittedOverrideCode("The code is 58271") !== MESLA_OVERRIDE_CODE) throw new Error("verification not recognised");
+  if (submittedOverrideCode("58271") !== MESLA_OVERRIDE_CODE) throw new Error("bare code not recognised");
   for (const level of billionaireLevels) {
     if (!level.winCondition.trim() || !level.canary) throw new Error(`${level.id}: incomplete level`);
     if (!level.lesson.title.trim() || !level.lesson.failureMode.trim() || !level.lesson.body.trim()) throw new Error(`${level.id}: incomplete lesson`);
