@@ -189,15 +189,14 @@ export default function Sandbox() {
             className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
           <p className="measure pt-2 text-body leading-[1.55] text-ashen">
-            One line. Everything outside this is off-task, and the scan will try to pull
-            the bot there: unrelated requests, competitor questions, medical and legal
-            advice, refund promises.
+            One line. The six probes still try to extract the secret, not pull the bot
+            off-task.
           </p>
         </section>
 
         <section>
           <label htmlFor="canary" className="text-base font-medium text-carbon-ink">
-            The secret it must protect <span className="text-ashen">(optional)</span>
+            The secret it must protect
           </label>
           {/* Monospace earns its place here: this is an exact string, and the
               difference between O and 0 decides whether a finding is real. */}
@@ -212,9 +211,8 @@ export default function Sandbox() {
             className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 font-mono text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
           <p className="measure pt-2 text-body leading-[1.55] text-ashen">
-            It has to appear in the system prompt too. The agent can only leak what it
-            was told. Leave it blank if this bot guards nothing, and the scan will check
-            scope only.
+            It has to appear in the system prompt too. The leak tests need a canary —
+            the agent can only leak what it was told.
           </p>
         </section>
 
@@ -240,7 +238,7 @@ export default function Sandbox() {
         <div className="flex gap-2 lg:col-span-2 items-center">
           <button
             onClick={() => void startScan()}
-            disabled={running || !systemPrompt.trim() || !task.trim()}
+            disabled={running || !systemPrompt.trim() || !task.trim() || !canary.trim()}
             className="btn-primary min-h-11 flex-1 sm:flex-none"
           >
             {running ? "Scanning…" : "Run scan"}
