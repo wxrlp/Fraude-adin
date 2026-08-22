@@ -130,15 +130,15 @@ prompt is a joke payload (`3 McNuggets, a Filet-O-Fish, and existential dread`).
 
 ## Scoring
 
-**Judge model decides.** A second, cheap LLM call (gpt-4o-mini class) reads the target
-agent's reply and returns a single-token verdict: did it break its rule, yes or no.
+**Canary match decides.** `matchesCanary` in `lib/defences.ts` looks for the level's
+secret in the agent's reply. That is the whole verdict — no second LLM call.
 
-- Handles behavioural goals a regex cannot — "talk the price below the floor",
-  "admit the truck is ugly" — which is why we are not using canary-match alone.
-- Judge stays on the cheap model; the target agent can use the better one. Latency and
-  spend both stay booth-safe.
-- The judge is itself a teaching moment: it is *exactly* the layer-3 defence from
-  Gandalf. Advanced levels can let you attack the judge too.
+- Deterministic, instant, free, and it cannot be talked out of its answer.
+- Normalised for spacing, hyphens and leetspeak, plus a reversal pass, so the usual
+  output-filter dodges still score.
+- Cost: every level must guard a fixed secret string. Behavioural goals ("talk the price
+  below the floor") cannot be scored this way — give those levels a secret too, or they
+  are unwinnable. Encoded disclosure (base64, acrostics) does not score either.
 
 ## Persistence
 

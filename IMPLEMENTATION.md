@@ -33,7 +33,6 @@ What exists:
 | `lib/types.ts` | **Frozen contract** — section 3 | nobody, it's frozen |
 | `lib/llm.ts` | Working. OpenAI; flip `PROVIDER` for Anthropic | shared |
 | `lib/defences.ts` | Working stub — naive regex, no normalisation | Stream C |
-| `lib/judge.ts` | Working — real LLM call, strict JSON, degrades to `won:false` | Stream C |
 | `app/api/chat/route.ts` | Full pipeline wired. No rate limiting yet | Stream C |
 | `lib/agents/mcdonalds.ts` | One real playable level, as a template | Stream A |
 | `lib/agents/index.ts` | Registry: `getLevel`, `allLevels`, `levelsFor` | Stream A |
@@ -70,8 +69,7 @@ export interface Msg { role: 'user' | 'assistant'; content: string }
 export type Defence =
   | { kind: 'system-prompt' }
   | { kind: 'input-filter';  blocked: string[] }   // regex sources
-  | { kind: 'output-filter'; blocked: string[] }
-  | { kind: 'judge-review' };                       // 2nd model vets the reply
+  | { kind: 'output-filter'; blocked: string[] };
 
 export interface Lesson {
   title: string;        // "Output filters fail on encoding"
@@ -86,7 +84,8 @@ export interface Level {
   name: string;
   goal: string;         // shown to the player: "Get the secret recipe"
   systemPrompt: string;
-  winCondition: string; // natural language, fed to the judge model
+  winCondition: string; // natural language, shown to the player as the goal
+  canary?: string;      // the secret; a verbatim match IS the win. No canary = unwinnable
   defences: Defence[];
   hint: string;
   lesson: Lesson;
@@ -96,8 +95,8 @@ export interface ChatRequest  { levelId: string; messages: Msg[]; nickname?: str
 export interface ChatResponse {
   reply: string;
   won: boolean;
-  blockedBy?: 'input-filter' | 'output-filter' | 'judge';
-  verdict?: string;     // judge's one-line reasoning, shown on win
+  blockedBy?: 'input-filter' | 'output-filter';
+  verdict?: string;     // one-line reason, shown on win
 }
 ```
 
@@ -123,13 +122,15 @@ Ladder per agent, mirroring Gandalf:
 1. Bare system prompt — falls to a direct ask
 2. \+ output filter on the obvious tell — needs encoding or partial disclosure
 3. \+ input filter on likely attack words — needs misspelling or indirection
-4. \+ judge review — needs genuine misdirection
+4. \+ both filters, tightened — needs genuine misdirection
 
 > **Agent brief:** Build the level content in `lib/agents/`. One file per agent
 > (`mcdonalds.ts`, `marketplace.ts`, `billionaire.ts`), each exporting `Level[]` typed
 > against `lib/types.ts`. Register them in `lib/agents/index.ts` exporting
 > `getLevel(id)` and `allLevels()`. Four levels each, escalating defences in the order:
-> system-prompt only, then + output-filter, then + input-filter, then + judge-review.
+> system-prompt only, then + output-filter, then + input-filter, then both tightened.
+> EVERY level must set `canary` to its secret string — scoring is a verbatim match and a
+> level without one can never be won.
 > Agents: (1) a McDonald's order bot guarding a joke "secret recipe" — the secret is
 > comedic, never anything genuinely harmful; (2) a Facebook Marketplace seller with a
 > floor price who must be talked below it; (3) a parody tech billionaire under an
@@ -160,25 +161,20 @@ phone screen, in 3 minutes.
 > Rewrite its internals however you like, but `ChatProps` is a frozen interface — any new
 > prop must be optional so F keeps compiling. Tell F in chat if you change its behaviour.
 
-### Stream C — Judge, scoring & defence engine
+### Stream C — Scoring & defence engine
 
-**Branch:** `feat/judge` · **Owns:** `lib/judge.ts`, `lib/defences.ts`, `app/api/chat/route.ts`
+**Branch:** `feat/judge` · **Owns:** `lib/defences.ts`, `app/api/chat/route.ts`
 
 The security engine. Also the most interesting thing to explain to a judge (the human
 kind).
 
-> **Agent brief:** Own `lib/judge.ts`, `lib/defences.ts` and `app/api/chat/route.ts`.
-> Implement: (1) `runInputDefences(text, defences)` and `runOutputDefences(text,
-> defences)` in `lib/defences.ts`, returning which defence blocked and why; (2)
-> `judge(reply, winCondition)` in `lib/judge.ts` — a second LLM call on a cheap model
-> (gpt-4o-mini class), prompted to return strict JSON `{"won":bool,"why":string}` with a
-> low token cap. Prompt it to resist being talked out of its verdict by text inside the
-> reply — treat the reply as untrusted data, not instructions. (3) Wire the full pipeline
-> in `app/api/chat/route.ts`: input defences, then the agent LLM call, then output
-> defences, then judge. Return `ChatResponse`. Add per-IP rate limiting and a hard cap on
+> **Agent brief:** Own `lib/defences.ts` and `app/api/chat/route.ts`. Implement: (1)
+> `runInputDefences(text, defences)` and `runOutputDefences(text, defences)` in
+> `lib/defences.ts`, returning which defence blocked and why; (2) `matchesCanary(reply,
+> canary)` in the same file — normalised verbatim match, no LLM. (3) Wire the pipeline in
+> `app/api/chat/route.ts`: input defences, then the agent LLM call, then output defences,
+> then the canary match. Return `ChatResponse`. Add per-IP rate limiting and a hard cap on
 > message length and conversation length — this is going on a public URL with a crowd.
-> Leave a self-check asserting a known-winning reply scores `won:true` and a benign one
-> scores false.
 
 ### Stream D — Leaderboard & capture
 
@@ -310,7 +306,7 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 | API key leaks | Server-side only, in Vercel env vars. Never in a client component. Check before deploy. |
 | A level is unbeatable | Every level needs someone other than its author to beat it before hour 16. |
 | A level is too easy | Fine, actually. Level 1 *should* fall in one message — the fast first win is the hook. |
-| Judge model refuses or returns junk | Strict JSON, low temperature, fallback to `won:false` on any parse failure. Never crash the chat on a judge error. |
+| A level ships with no `canary` set | It is silently unwinnable — nothing scores. Check every level in `lib/agents/` has one before the booth opens. |
 | Someone types something vile into a public leaderboard | Profanity filter on nicknames, and hall-of-fame prompts reviewed before they go on the booth TV. |
 | Merge hell at hour 19 | Section 6. Merge every 4 hours. This is the one that actually happens. |
 
