@@ -246,7 +246,7 @@ export default function Chat({
             <button
               onClick={send}
               disabled={busy || !input.trim()}
-              className="btn-primary shrink-0 !rounded-full"
+              className="btn-primary min-h-11 shrink-0 !rounded-full"
             >
               Send
             </button>

@@ -60,6 +60,9 @@ export default function Home() {
               sentence someone wrote in a system prompt — and that turns out to be very
               little.
             </p>
+            <p className="hidden pt-4 text-sm text-ashen md:block">
+              At the booth, scan the QR on your phone. This page is the same URL on a laptop.
+            </p>
 
             <div className="rise rise-3 flex flex-wrap items-center gap-2 pt-8">
               <Link

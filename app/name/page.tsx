@@ -42,12 +42,11 @@ function NameForm() {
 
   if (existing && !changing) {
     return (
-      <Shell>
-        <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[42px]">
-          Playing as {existing}
-        </h1>
-        <p className="pt-3 text-[16px] text-graphite">Same handle, same row on the board.</p>
-
+    <Shell>
+      <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[42px]">
+        Playing as {existing}
+      </h1>
+      <p className="pt-3 text-[16px] text-graphite">Same handle, same row on the board.</p>
         <button
           type="button"
           onClick={() => router.replace(next)}
@@ -79,7 +78,6 @@ function NameForm() {
         This is how you show up on the board when you break something. No account, no
         email — just a name.
       </p>
-
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -98,7 +96,7 @@ function NameForm() {
           autoFocus
           autoComplete="off"
           placeholder="e.g. fry-thief"
-          className="w-full rounded-lg border border-chalk bg-paper-white px-4 py-3.5 text-[16px] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
+          className="min-h-14 w-full rounded-lg border border-chalk bg-paper-white px-4 py-3.5 text-[16px] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
         />
         <p className="tabular pt-1.5 text-right text-caption text-pebble">
           {value.length}/{NICK_MAX}

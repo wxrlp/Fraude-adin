@@ -118,7 +118,7 @@ export default function HallOfFame() {
         )}
 
         {!loading && wins.length > 0 && (
-          <ul className="pt-8">
+          <ul className="pt-8 lg:grid lg:grid-cols-2 lg:gap-x-10">
             {wins.map((w) => {
               const target = targetOf(w.levelId);
               return (

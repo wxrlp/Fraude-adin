@@ -128,6 +128,35 @@ export default function Leaderboard() {
           </div>
         )}
 
+        {/* Laptop gets a podium; the list below drops its own top three so the
+         * same names don't appear twice. Phones only ever see the list. */}
+        {!loading && rankings.length > 0 && (
+          <ol className="hidden gap-4 pt-8 lg:grid lg:grid-cols-3">
+            {rankings.slice(0, 3).map((row) => {
+              const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
+              return (
+                <li
+                  key={`podium-${row.nickname}`}
+                  className={`rounded-2xl px-6 py-8 text-center ${
+                    mine ? "bg-clay/12 ring-1 ring-clay" : "bg-soft-stone"
+                  }`}
+                >
+                  <p className="tabular display text-[46px] leading-none text-clay">{row.rank}</p>
+                  <p className="truncate pt-3 text-[20px] font-medium text-carbon-ink">
+                    {row.nickname}
+                  </p>
+                  <p className="tabular display pt-3 text-[34px] leading-none text-carbon-ink">
+                    {row.levelsSolved}
+                  </p>
+                  <p className="pt-1 text-caption text-ashen">
+                    {row.levelsSolved === 1 ? "agent" : "agents"} · {row.attempts} attempts
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+
         {!loading && rankings.length > 0 && (
           <ol className="pt-8">
             {rankings.map((row) => {
@@ -137,8 +166,8 @@ export default function Leaderboard() {
                 <li
                   key={row.nickname}
                   className={`flex items-center gap-4 border-t border-chalk py-4 last:border-b sm:gap-6 sm:py-5 ${
-                    mine ? "bg-clay/8 sm:px-3" : ""
-                  }`}
+                    podium ? "lg:hidden" : ""
+                  } ${mine ? "bg-clay/8 sm:px-3" : ""}`}
                 >
                   <span
                     className={`tabular display w-8 shrink-0 text-[26px] leading-none sm:w-12 sm:text-[34px] ${
