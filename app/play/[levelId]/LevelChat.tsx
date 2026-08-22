@@ -48,6 +48,7 @@ export default function LevelChat({
       body={{ levelId: level.id }}
       hint={level.hint}
       lesson={level.lesson}
+      learnReference
       onWin={() => markSolved(level.id)}
       back={
         <Link href="/play" aria-label="Back to targets">
