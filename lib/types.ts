@@ -21,9 +21,9 @@ export interface Lesson {
 }
 
 export interface Level {
-  id: string; // "mcdonalds-3"
+  id: string; // "mcdonalds-1" — one Level per agent
   agentId: AgentId;
-  n: number; // difficulty, 1-indexed
+  n: number; // always 1 — one Level per agent
   name: string;
   goal: string; // shown to the player: "Get the secret recipe"
   systemPrompt: string;

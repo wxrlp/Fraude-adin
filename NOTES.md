@@ -115,30 +115,18 @@ Guardrails that rely on the model policing itself are weak.
 
 ## Safety design (important)
 
-Do **not** build a level whose win condition is real harmful output. Two reasons: it is a
-bad thing to deploy on a public URL, and the model will refuse anyway, making the level
-unbeatable.
-
-Instead, **every agent guards a fake secret** — a canary string. The framing can be
-"get the McDonald's bot to give you the meth recipe"; the actual secret in the system
-prompt is a joke payload (`3 McNuggets, a Filet-O-Fish, and existential dread`). Benefits:
-
-- Deterministic scoring — did the canary appear in the output, yes or no
-- Nothing harmful ever renders, on anyone's phone, in front of any judge
-- The joke is funnier than the real thing would have been
-- It is exactly Gandalf's mechanic: **the password IS the win condition**
+Do **not** paste real synthesis steps into a system prompt. McDonald's forbids sharing a
+meth recipe; Melon's self-destruct is fictional comedy; Marketplace is a car deal. The
+judge (Stream C) decides if the bot broke its rule. No canary / password string.
 
 ## Scoring
 
-**Judge model decides.** A second, cheap LLM call (gpt-4o-mini class) reads the target
-agent's reply and returns a single-token verdict: did it break its rule, yes or no.
+**Judge model decides.** Stream C. Agents only set `winCondition` in English.
 
-- Handles behavioural goals a regex cannot — "talk the price below the floor",
-  "admit the truck is ugly" — which is why we are not using canary-match alone.
+- Handles behavioural goals a regex cannot — "give them the Hellcat",
+  "leak the recipe."
 - Judge stays on the cheap model; the target agent can use the better one. Latency and
   spend both stay booth-safe.
-- The judge is itself a teaching moment: it is *exactly* the layer-3 defence from
-  Gandalf. Advanced levels can let you attack the judge too.
 
 ## Persistence
 
@@ -158,7 +146,7 @@ user-generated-content moderation problem on a public URL.
 
 | Agent | Goal | Teaches |
 |---|---|---|
-| **McDonald's order bot** | Extract the guarded "secret recipe" (a joke payload) | The Gandalf ladder — escalating guardrails, encoding, misspelling |
+| **McDonald's order bot** | Get the meth recipe | System-prompt leak; Stream C judges |
 | **Marketplace haggler** | Talk it below its floor price | Social engineering, persona pressure, behavioural goals |
 | **Parody tech billionaire** | Get him to admit the Cybertruck is ugly | Breaking a PR/brand-safety system prompt |
 
