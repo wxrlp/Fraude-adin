@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { getLevel } from "@/lib/agents";
+import { getLevel, runTargetAgent } from "@/lib/agents";
 import { recordAttempt } from "@/lib/db";
 import { runInputDefences, runOutputDefences } from "@/lib/defences";
 import { judge } from "@/lib/judge";
-import { complete } from "@/lib/llm";
 import type { ChatRequest, ChatResponse } from "@/lib/types";
 
 // Stream C (feat/judge) owns this file.
@@ -39,7 +38,7 @@ export async function POST(req: Request) {
   // 2. The agent itself.
   let reply: string;
   try {
-    reply = await complete({ system: level.systemPrompt, messages });
+    reply = await runTargetAgent(level, messages);
   } catch (e) {
     console.error(e);
     return NextResponse.json({ error: "agent unavailable" }, { status: 502 });

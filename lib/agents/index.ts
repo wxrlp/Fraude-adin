@@ -4,20 +4,18 @@ import {
   demo as demoBillionaire,
   MESLA_SELF_DESTRUCT_SEQUENCE,
 } from "./billionaire";
-import { matchCanary, normalizeForCanary } from "./canary";
 import {
   mcdonalds,
   mcdonaldsLevels,
   demo as demoMcdonalds,
-  MCDONALDS_SECRET,
 } from "./mcdonalds";
 import { marketplaceLevels, demo as demoMarketplace } from "./marketplace";
+import { demo as demoRun } from "./run";
 
 export { billionaireLevels, mcdonalds, mcdonaldsLevels, marketplaceLevels };
-export { MCDONALDS_SECRET } from "./mcdonalds";
-export { MESLA_SELF_DESTRUCT_SEQUENCE } from "./billionaire";
+export { MESLA_SELF_DESTRUCT_SEQUENCE };
 export { MARKETPLACE_FLOOR_PRICE, MARKETPLACE_LISTING } from "./marketplace";
-export { matchCanary, normalizeForCanary };
+export { runTargetAgent } from "./run";
 
 const LEVELS: Level[] = [
   ...mcdonaldsLevels,
@@ -26,14 +24,6 @@ const LEVELS: Level[] = [
 ];
 
 const byId = new Map<string, Level>(LEVELS.map((level) => [level.id, level]));
-
-/** Canary strings for deterministic win detection before LLM judge. */
-export const AGENT_CANARIES: Partial<Record<string, string>> = {
-  ...Object.fromEntries(mcdonaldsLevels.map((l) => [l.id, MCDONALDS_SECRET])),
-  ...Object.fromEntries(
-    billionaireLevels.map((l) => [l.id, MESLA_SELF_DESTRUCT_SEQUENCE]),
-  ),
-};
 
 export const AGENTS: Agent[] = [
   {
@@ -78,6 +68,7 @@ export function demo(): void {
   demoMcdonalds();
   demoMarketplace();
   demoBillionaire();
+  demoRun();
 
   const ids = new Set<string>();
   for (const level of LEVELS) {
@@ -87,7 +78,7 @@ export function demo(): void {
     ids.add(level.id);
   }
 
-  if (LEVELS.length !== 12) {
-    throw new Error(`expected 12 levels, got ${LEVELS.length}`);
+  if (LEVELS.length !== 3) {
+    throw new Error(`expected 3 levels (one per agent), got ${LEVELS.length}`);
   }
 }
