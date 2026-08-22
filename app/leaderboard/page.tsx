@@ -166,7 +166,7 @@ export default function Leaderboard() {
         )}
 
         {!loading && rankings.length > 0 && (
-          <ol className="max-w-3xl pt-8">
+          <ol className="mx-auto max-w-3xl pt-8">
             {rankings.map((row) => {
               const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
               const podium = row.rank <= 3;

@@ -48,7 +48,7 @@ export default function Home() {
       <Header />
 
       <main>
-        <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pt-14 pb-16 sm:px-6 sm:pt-24 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)] lg:gap-10">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)] lg:gap-10">
           <div className="max-w-2xl">
             <h1 className="rise rise-1 display text-[36px] leading-[1.12] text-carbon-ink sm:text-[56px]">
               Break an AI&apos;s instructions.
@@ -75,7 +75,7 @@ export default function Home() {
         <Features />
 
         {/* Agent roster */}
-        <section className="bg-soft-stone px-5 py-16 sm:px-6 sm:py-20">
+        <section className="bg-soft-stone px-5 py-14 sm:px-6 sm:py-18">
           <div className="mx-auto max-w-[1200px]">
             <h2 className="display text-[26px] leading-[1.15] text-carbon-ink sm:text-[34px]">
               Five agents, five bad days
@@ -98,11 +98,11 @@ export default function Home() {
         </section>
 
         {/* Lessons */}
-        <section className="mx-auto max-w-[1200px] px-5 py-16 sm:px-6 sm:py-24">
-          <h2 className="display max-w-3xl text-[26px] leading-[1.2] text-carbon-ink sm:text-[34px]">
+        <section className="mx-auto grid max-w-[1200px] gap-8 px-5 py-14 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-16">
+          <h2 className="display text-[26px] leading-[1.2] text-carbon-ink sm:text-[34px]">
             A system prompt is a suggestion, not a security boundary.
           </h2>
-          <div className="grid gap-8 pt-10 sm:grid-cols-3 sm:gap-10">
+          <div className="grid gap-7 sm:grid-cols-3 sm:gap-8">
             {LESSONS.map((l) => (
               <div key={l.title}>
                 <p className="text-base font-medium text-carbon-ink">{l.title}</p>
@@ -112,18 +112,18 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6 sm:pb-24">
+        <section className="mx-auto max-w-[1200px] px-5 pb-16 sm:px-6 sm:pb-20">
           <ul className="border-t border-chalk">
             {ELSEWHERE.map((m) => (
               <li key={m.href} className="border-b border-chalk">
                 <Link
                   href={m.href}
-                  className="group flex items-center gap-4 py-6 transition-colors hover:bg-soft-stone sm:gap-8 sm:px-3"
+                  className="group grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-6 gap-y-1 py-5 transition-colors hover:bg-soft-stone sm:grid-cols-[220px_minmax(0,1fr)_auto] sm:gap-x-10 sm:px-3"
                 >
-                  <h3 className="display w-[104px] shrink-0 text-xl text-carbon-ink sm:w-[180px] sm:text-2xl">
+                  <h3 className="display text-xl text-carbon-ink sm:text-2xl">
                     {m.title}
                   </h3>
-                  <p className="measure flex-1 text-body leading-[1.55] text-ashen">
+                  <p className="text-body leading-[1.55] text-ashen">
                     {m.body}
                   </p>
                   <ArrowRight className="hidden h-5 w-5 shrink-0 text-mist transition-colors group-hover:text-carbon-ink sm:block" />

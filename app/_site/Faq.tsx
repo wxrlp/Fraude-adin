@@ -10,7 +10,7 @@ import { Plus } from "@/components/Icon";
 
 export default function Faq({ heading = "Frequently asked questions" }: { heading?: string }) {
   return (
-    <section className="mx-auto max-w-[1200px] px-5 py-16 sm:px-6 sm:py-24">
+    <section className="mx-auto max-w-[1200px] px-5 py-14 sm:px-6 sm:py-20">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-16">
         <h2 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
           {heading}
