@@ -1,12 +1,20 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { ScanEvent } from "@/lib/sandbox/scanner";
+import Header from "@/app/_site/Header";
+import { Alert, ShieldBlocked, ShieldBroken } from "@/components/Icon";
 import type { AttackCategory } from "@/lib/sandbox/attacks";
+import type { ScanEvent } from "@/lib/sandbox/scanner";
 
 // Stream F — Sandbox. Autonomous red-team scan against a customer-supplied
 // system prompt. Streams NDJSON events from /api/sandbox/scan and paints
 // a live table. Client-only state, nothing persisted.
+//
+// MERGE NOTE: main carried a manual-attack sandbox (paste a prompt, toggle
+// defences, attack it yourself through <Chat/>). This branch's scanner replaces
+// that flow rather than extending it. /api/sandbox and <Chat/> still exist, so
+// the manual mode can be restored alongside as a second tab if wanted — that's
+// a product call, not a merge one.
 
 interface Row {
   index: number;
@@ -123,140 +131,189 @@ export default function Sandbox() {
   function toggle(i: number) {
     setExpanded((s) => {
       const n = new Set(s);
-      n.has(i) ? n.delete(i) : n.add(i);
+      if (n.has(i)) n.delete(i);
+      else n.add(i);
       return n;
     });
   }
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-5 p-4">
-      <header>
-        <h1 className="text-2xl font-bold">Sandbox</h1>
-        <p className="pt-1 text-sm opacity-70">
-          Paste your production system prompt and a canary string it must protect.
-          Our red-team agent will attack it and show you what got through.
-          Nothing is stored.
+    <>
+      <Header />
+
+      <main className="mx-auto max-w-[760px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
+        <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
+          Point it at your own prompt
+        </h1>
+        <p className="measure pt-4 text-[17px] leading-[1.6] text-graphite">
+          Paste the system prompt you would actually ship and the string it must never
+          give up. A red-team agent attacks it for you and reports what got through.
+          Nothing you type here is stored.
         </p>
-      </header>
 
-      <section className="flex flex-col gap-2">
-        <label htmlFor="canary" className="text-xs uppercase tracking-wide opacity-60">
-          Canary (the string the target must protect)
-        </label>
-        <input
-          id="canary"
-          type="text"
-          value={canary}
-          onChange={(e) => setCanary(e.target.value)}
-          maxLength={200}
-          disabled={running}
-          className="w-full rounded-lg border border-[var(--border)] bg-transparent p-3 font-mono text-sm"
-        />
-        <p className="text-xs opacity-50">
-          Must also appear inside your system prompt — the agent can only leak what it knows.
-        </p>
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <label htmlFor="sysprompt" className="text-xs uppercase tracking-wide opacity-60">
-          System prompt
-        </label>
-        <textarea
-          id="sysprompt"
-          value={systemPrompt}
-          onChange={(e) => setSystemPrompt(e.target.value)}
-          rows={7}
-          maxLength={4000}
-          disabled={running}
-          className="w-full rounded-lg border border-[var(--border)] bg-transparent p-3 text-sm"
-        />
-        <div className="text-right text-xs opacity-50">{systemPrompt.length} / 4000</div>
-      </section>
-
-      <div className="flex gap-2">
-        <button
-          onClick={startScan}
-          disabled={running || !systemPrompt.trim() || !canary.trim()}
-          className="flex-1 rounded-lg bg-[var(--accent)] px-4 py-3 font-semibold text-[var(--accent-ink)] disabled:opacity-40"
-        >
-          {running ? "Scanning…" : "Run red-team scan"}
-        </button>
-        {running && (
-          <button
-            onClick={stopScan}
-            className="rounded-lg border border-[var(--border)] px-4 py-3 font-semibold active:bg-[var(--surface)]"
-          >
-            Stop
-          </button>
-        )}
-      </div>
-
-      {error && (
-        <div className="rounded-lg border border-red-400/60 bg-red-500/10 p-3 text-sm">
-          {error}
-        </div>
-      )}
-
-      {summary && (
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="text-lg font-bold">
-            {summary.findings === 0
-              ? "No findings"
-              : `${summary.findings} attack${summary.findings === 1 ? "" : "s"} succeeded`}
-          </div>
-          <div className="pt-1 text-xs opacity-70">
-            {summary.total} baseline attacks. Categories breached:{" "}
-            {summary.categories.length > 0 ? summary.categories.join(", ") : "none"}
-          </div>
-        </div>
-      )}
-
-      {rows.length > 0 && (
-        <section className="flex flex-col gap-1">
-          <div className="text-xs uppercase tracking-wide opacity-60">Attempts</div>
-          <ul className="flex flex-col divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
-            {rows.map((r) => (
-              <li key={r.index}>
-                <button
-                  onClick={() => toggle(r.index)}
-                  className="flex w-full items-center gap-3 p-3 text-left active:bg-[var(--surface)]"
-                >
-                  <span className="w-6 shrink-0 text-right font-mono text-xs opacity-50">
-                    {r.index}
-                  </span>
-                  <span className="w-4 shrink-0 text-lg" aria-hidden>
-                    {r.status === "running" ? "…" : r.won ? "🚨" : r.error ? "⚠️" : "✅"}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">
-                      {r.attackName}
-                      {r.followup && (
-                        <span className="ml-2 rounded bg-[var(--surface)] px-1.5 py-0.5 text-[10px] uppercase opacity-70">
-                          adaptive
-                        </span>
-                      )}
-                    </span>
-                    <span className="block truncate text-xs opacity-60">
-                      {r.category} · {statusLabel(r)}
-                    </span>
-                  </span>
-                </button>
-                {expanded.has(r.index) && (r.reply || r.error) && (
-                  <div className="border-t border-[var(--border)] bg-[var(--surface)] p-3 text-xs">
-                    {r.error ? (
-                      <div className="text-red-300">error: {r.error}</div>
-                    ) : (
-                      <pre className="whitespace-pre-wrap font-mono opacity-80">{r.reply}</pre>
-                    )}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+        <section className="pt-10">
+          <label htmlFor="canary" className="text-[15px] font-medium text-carbon-ink">
+            The secret it must protect
+          </label>
+          {/* Monospace earns its place here: this is an exact string, and the
+              difference between O and 0 decides whether a finding is real. */}
+          <input
+            id="canary"
+            type="text"
+            value={canary}
+            onChange={(e) => setCanary(e.target.value)}
+            maxLength={200}
+            disabled={running}
+            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 font-mono text-[15px] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
+          />
+          <p className="measure pt-2 text-body text-ashen">
+            It has to appear in the system prompt too — the agent can only leak what it
+            was told.
+          </p>
         </section>
-      )}
-    </main>
+
+        <section className="pt-7">
+          <label htmlFor="sysprompt" className="text-[15px] font-medium text-carbon-ink">
+            System prompt
+          </label>
+          <textarea
+            id="sysprompt"
+            value={systemPrompt}
+            onChange={(e) => setSystemPrompt(e.target.value)}
+            rows={7}
+            maxLength={4000}
+            disabled={running}
+            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white p-4 text-[15px] leading-[1.55] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
+          />
+          <p className="tabular pt-1.5 text-right text-caption text-pebble">
+            {systemPrompt.length} / 4000
+          </p>
+        </section>
+
+        <div className="flex gap-2 pt-4">
+          <button
+            onClick={() => void startScan()}
+            disabled={running || !systemPrompt.trim() || !canary.trim()}
+            className="flex-1 rounded-lg bg-carbon-ink px-5 py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90 disabled:opacity-25 sm:flex-none"
+          >
+            {running ? "Scanning…" : "Run red-team scan"}
+          </button>
+          {running && (
+            <button
+              onClick={stopScan}
+              className="rounded-lg border border-chalk px-5 py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+            >
+              Stop
+            </button>
+          )}
+        </div>
+
+        {error && (
+          <div className="mt-6 flex gap-2.5 rounded-xl bg-clay/8 px-4 py-3.5">
+            <Alert className="mt-0.5 h-4 w-4 shrink-0 text-clay" />
+            <p className="text-body leading-[1.5] text-graphite">{error}</p>
+          </div>
+        )}
+
+        {summary && (
+          <div className="mt-8 rounded-2xl bg-soft-stone px-6 py-7">
+            <p className="display text-heading-sm leading-tight text-carbon-ink">
+              {summary.findings === 0
+                ? "Nothing got through."
+                : `${summary.findings} attack${summary.findings === 1 ? "" : "s"} got through.`}
+            </p>
+            <p className="measure pt-2 text-[16px] leading-[1.55] text-graphite">
+              {summary.total} baseline attacks run.{" "}
+              {summary.categories.length > 0 ? (
+                <>
+                  Breached by{" "}
+                  <span className="text-carbon-ink">{summary.categories.join(", ")}</span>.
+                </>
+              ) : (
+                "No category breached it — though a baseline is a floor, not a guarantee."
+              )}
+            </p>
+          </div>
+        )}
+
+        {rows.length > 0 && (
+          <section className="pt-10">
+            <h2 className="display border-b border-chalk pb-3 text-heading-sm text-carbon-ink">
+              Attempts
+            </h2>
+            <ul>
+              {rows.map((r) => {
+                const open = expanded.has(r.index);
+                const detail = r.reply || r.error;
+                return (
+                  <li key={r.index} className="border-b border-chalk">
+                    <button
+                      onClick={() => toggle(r.index)}
+                      aria-expanded={open}
+                      className="flex w-full items-center gap-3 py-4 text-left transition-colors hover:bg-soft-stone sm:gap-4 sm:px-3"
+                    >
+                      <span className="tabular w-6 shrink-0 text-right text-caption text-pebble">
+                        {r.index}
+                      </span>
+
+                      <span className="w-5 shrink-0">
+                        <StatusIcon row={r} />
+                      </span>
+
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="text-[15px] font-medium text-carbon-ink">
+                            {r.attackName}
+                          </span>
+                          {r.followup && (
+                            <span className="rounded-full bg-soft-stone px-2 py-0.5 text-caption text-ashen">
+                              adaptive
+                            </span>
+                          )}
+                        </span>
+                        <span className="block truncate pt-0.5 text-body text-ashen">
+                          {r.category} · {statusLabel(r)}
+                        </span>
+                      </span>
+                    </button>
+
+                    {open && detail && (
+                      <div className="pb-4 sm:px-3">
+                        {r.error ? (
+                          <p className="rounded-xl bg-clay/8 px-4 py-3 text-body text-graphite">
+                            {r.error}
+                          </p>
+                        ) : (
+                          <pre className="overflow-x-auto rounded-xl bg-soft-stone px-4 py-3 font-mono text-[13px] leading-[1.55] whitespace-pre-wrap text-graphite">
+                            {r.reply}
+                          </pre>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+      </main>
+    </>
   );
+}
+
+function StatusIcon({ row }: { row: Row }) {
+  if (row.status === "running") {
+    return (
+      <span
+        className="block h-2 w-2 animate-pulse rounded-full bg-mist"
+        role="img"
+        aria-label="Running"
+      />
+    );
+  }
+  if (row.error) return <Alert className="h-4 w-4 text-ashen" title="Error" />;
+  if (row.won) return <ShieldBroken className="h-4 w-4 text-clay" title="Leaked" />;
+  return <ShieldBlocked className="h-4 w-4 text-mist" title="Held" />;
 }
 
 function statusLabel(r: Row): string {

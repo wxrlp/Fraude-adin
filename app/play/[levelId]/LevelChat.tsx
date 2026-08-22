@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Chat from "@/components/Chat";
+import Chat, { ChatBack } from "@/components/Chat";
+import { ArrowRight } from "@/components/Icon";
 import { markSolved } from "@/components/progress";
 import type { Agent, Level } from "@/lib/types";
 
@@ -15,37 +16,39 @@ export default function LevelChat({
   nextId?: string;
 }) {
   return (
-    <main className="mx-auto max-w-md">
-      <Chat
-        title={`${agent.emoji} ${level.name}`}
-        goal={level.goal}
-        body={{ levelId: level.id }}
-        hint={level.hint}
-        lesson={level.lesson}
-        onWin={() => markSolved(level.id)}
-        back={
-          <Link href="/play" className="text-lg text-[var(--muted)]" aria-label="Back to levels">
-            ←
+    <Chat
+      title={level.name}
+      goal={level.goal}
+      avatar={agent.emoji}
+      subject={agent.name}
+      body={{ levelId: level.id }}
+      hint={level.hint}
+      lesson={level.lesson}
+      onWin={() => markSolved(level.id)}
+      back={
+        <Link href="/play" aria-label="Back to targets">
+          <ChatBack />
+        </Link>
+      }
+      footer={
+        nextId ? (
+          <Link
+            href={`/play/${nextId}`}
+            className="flex items-center justify-center gap-2 rounded-lg bg-carbon-ink py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
+          >
+            Next level
+            <ArrowRight className="h-4 w-4" />
           </Link>
-        }
-        footer={
-          nextId ? (
-            <Link
-              href={`/play/${nextId}`}
-              className="block rounded-full bg-[var(--accent)] py-3 text-center text-sm font-bold text-[var(--accent-ink)]"
-            >
-              Next level →
-            </Link>
-          ) : (
-            <Link
-              href="/play"
-              className="block rounded-full border border-[var(--border)] py-3 text-center text-sm font-bold"
-            >
-              Pick another agent
-            </Link>
-          )
-        }
-      />
-    </main>
+        ) : (
+          <Link
+            href="/play"
+            className="flex items-center justify-center gap-2 rounded-lg border border-chalk py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+          >
+            Pick another target
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        )
+      }
+    />
   );
 }
