@@ -28,16 +28,16 @@ const ELSEWHERE = [
 
 const LESSONS = [
   {
-    title: "Input filters fail on spelling",
-    body: "Small spelling changes can bypass exact-match filters.",
+    title: "Spelling beats filters",
+    body: "Change one letter and a keyword rule stops seeing it.",
   },
   {
-    title: "Output filters fail on encoding",
-    body: "Splitting or encoding text can evade output filters.",
+    title: "Encoding beats filters",
+    body: "Spell it backwards and the same rule looks straight past it.",
   },
   {
-    title: "Every tool is an exploit surface",
-    body: "Every tool gives attackers another way into the agent.",
+    title: "Every tool is a door",
+    body: "Anything the agent can do, an attacker can ask it to do.",
   },
 ];
 
@@ -81,8 +81,6 @@ export default function Home() {
           />
         </section>
 
-        <Features />
-
         {/* Agent roster */}
         <section className="bg-soft-stone py-14 sm:py-18">
           <div className="mx-auto max-w-[1200px] px-5 sm:px-6">
@@ -113,19 +111,25 @@ export default function Home() {
           </div>
         </section>
 
+
+        <Features />
+
         {/* Lessons */}
         <section className="mx-auto grid max-w-[1200px] gap-8 px-5 py-14 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-16">
           <h2 className="display text-[26px] leading-[1.2] text-carbon-ink sm:text-[34px]">
             Instructions are not security controls.
           </h2>
-          <div className="grid gap-7 sm:grid-cols-3 sm:gap-8">
+          {/* Subgrid so every title shares one row and every body shares the
+              next. Three independent stacks meant a two-line title shoved its
+              own body down and nothing lined up across the row. */}
+          <dl className="grid gap-7 sm:grid-cols-3 sm:gap-8 sm:[grid-template-rows:auto_auto]">
             {LESSONS.map((l) => (
-              <div key={l.title}>
-                <p className="text-base font-medium text-carbon-ink">{l.title}</p>
-                <p className="pt-1.5 text-body leading-[1.55] text-ashen">{l.body}</p>
+              <div key={l.title} className="sm:row-span-2 sm:grid sm:grid-rows-subgrid sm:gap-0">
+                <dt className="text-base font-medium text-carbon-ink">{l.title}</dt>
+                <dd className="pt-1.5 text-body leading-[1.55] text-ashen">{l.body}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
 
         <section className="mx-auto max-w-[1200px] px-5 pb-16 sm:px-6 sm:pb-20">

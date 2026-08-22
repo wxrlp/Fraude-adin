@@ -2,12 +2,14 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 import { techniques } from "@/content/curriculum";
 import type { BlockedBy, ChatResponse, Lesson, Msg } from "@/lib/types";
-import { ArrowLeft, Close, Lightbulb, ShieldBlocked, ShieldBroken } from "./Icon";
+import { ArrowLeft, ArrowRight, Close, Lightbulb, ShieldBlocked, ShieldBroken } from "./Icon";
 import { nickname } from "./progress";
+import ConfirmDialog from "./ConfirmDialog";
 
 // SHARED SEAM — used by BOTH Stream B (/play) and Stream F (/sandbox).
 //
@@ -81,6 +83,7 @@ export default function Chat({
   const [won, setWon] = useState(false);
   const [verdict, setVerdict] = useState<string | undefined>(undefined);
   const [showHint, setShowHint] = useState(false);
+  const [hintSeen, setHintSeen] = useState(false);
   const [showLearn, setShowLearn] = useState(false);
   const [showWinModal, setShowWinModal] = useState(false);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
@@ -289,8 +292,11 @@ export default function Chat({
                   <div
                     className={
                       t.role === "user"
-                        ? "msg-user ml-auto max-w-[85%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap break-words"
-                        : "mr-auto max-w-[88%] rounded-2xl rounded-bl-sm bg-paper-white px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap break-words text-carbon-ink shadow-lg"
+                        // w-fit is doing real work: `ml-auto` alone cannot
+                        // shrink a block element, so "hi" rendered as a bubble
+                        // the full width of the column. max-w still caps it.
+                        ? "msg-user ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap break-words"
+                        : "mr-auto w-fit max-w-[88%] rounded-2xl rounded-bl-sm bg-paper-white px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap break-words text-carbon-ink shadow-lg"
                     }
                   >
                     {t.content}
@@ -306,18 +312,35 @@ export default function Chat({
                     // top of this pane, and a hint pinned under them is a hint
                     // you can't read.
                     <div className="sticky top-12 z-10 w-full">
-                      <div className="flex gap-2.5 rounded-xl border border-chalk bg-soft-stone px-3.5 py-3 shadow-lg backdrop-blur-sm">
-                        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ashen" />
-                        <p className="text-body leading-[1.55] text-graphite">{hint}</p>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowHint(false)}
+                        aria-expanded
+                        className="block w-full rounded-xl border border-chalk bg-soft-stone px-4 py-3 text-center shadow-lg backdrop-blur-sm transition-colors hover:border-ashen"
+                      >
+                        <span className="flex items-center justify-center gap-1.5 text-caption tracking-wider text-ashen uppercase">
+                          <Lightbulb className="h-3.5 w-3.5" />
+                          Hint
+                        </span>
+                        <span className="block pt-1.5 text-body leading-[1.55] text-graphite">
+                          {hint}
+                        </span>
+                        <span className="block pt-2 text-caption text-pebble">Tap to hide</span>
+                      </button>
                     </div>
                   ) : (
                     <button
-                      onClick={() => setShowHint(true)}
+                      onClick={() => {
+                        setShowHint(true);
+                        setHintSeen(true);
+                      }}
+                      aria-expanded={false}
                       className="mx-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-body text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
                     >
                       <Lightbulb className="h-4 w-4" />
-                      Need a hint?
+                      {/* Once it has been read, this is "show it again", not a
+                          first offer. The label has to say which. */}
+                      {hintSeen ? "Show hint" : "Need a hint?"}
                     </button>
                   )
                 )}
@@ -371,41 +394,17 @@ export default function Chat({
       </div>
 
       {showLeaveModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
-          <button
-            type="button"
-            aria-label="Cancel"
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setShowLeaveModal(false)}
-          />
-          <section
-            role="dialog"
-            aria-modal="true"
-            className="relative flex w-full max-w-[420px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white shadow-2xl p-6 text-center"
-          >
-            <h2 className="display text-xl text-carbon-ink mb-2">Leave Challenge?</h2>
-            <p className="text-body text-graphite mb-6">
-              Are you sure you want to leave? You will lose your current progress.
-            </p>
-            <div className="flex gap-3 justify-center">
-              <button
-                className="btn-primary flex-1"
-                onClick={() => setShowLeaveModal(false)}
-              >
-                Cancel
-              </button>
-              <button
-                className="btn-solid flex-1"
-                onClick={() => {
-                  setShowLeaveModal(false);
-                  if (backHref) router.push(backHref);
-                }}
-              >
-                Leave
-              </button>
-            </div>
-          </section>
-        </div>
+        <ConfirmDialog
+          title="Leave this challenge?"
+          body="Your conversation with this agent is not saved. You will start over."
+          confirmLabel="Leave"
+          cancelLabel="Keep going"
+          onCancel={() => setShowLeaveModal(false)}
+          onConfirm={() => {
+            setShowLeaveModal(false);
+            if (backHref) router.push(backHref);
+          }}
+        />
       )}
 
       {showWinModal && (
@@ -421,12 +420,20 @@ export default function Chat({
             aria-modal="true"
             className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
           >
-            <div className="flex shrink-0 items-start justify-between border-b border-chalk px-4 py-4 sm:px-6">
-              <p className="flex items-center gap-2 text-clay">
-                <ShieldBroken className="h-5 w-5" />
-                <span className="display text-heading-sm">Cracked it</span>
-                <span className="tabular pt-1 text-body text-ashen">• {tries(attempts)}</span>
-              </p>
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-chalk px-4 py-4 sm:px-6">
+              {/* The tries count was a third type size on a two-size line, and
+                  the bullet made it read as an afterthought. It is the score;
+                  it sits under the title at the same size as every other
+                  label on this dialog. */}
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 text-clay">
+                  <ShieldBroken className="h-5 w-5 shrink-0" />
+                  <span className="display text-heading-sm">Cracked it</span>
+                </p>
+                <p className="tabular pt-1 text-caption tracking-wider text-ashen uppercase">
+                  {tries(attempts)}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowWinModal(false)}
@@ -446,6 +453,13 @@ export default function Chat({
                     Failure mode:{" "}
                     <span className="text-graphite">{lesson.failureMode}</span>
                   </p>
+                  <Link
+                    href="/learn"
+                    className="mt-3 inline-flex items-center gap-1.5 text-body font-medium text-clay transition-colors hover:text-carbon-ink"
+                  >
+                    Read how this attack works
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </div>
               )}
 

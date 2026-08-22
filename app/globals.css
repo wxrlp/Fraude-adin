@@ -32,6 +32,14 @@
   --color-obsidian: #0a0a0a; /* deeper-than-ground band, e.g. footer */
   --color-clay: #006CFF; /* accent, blue */
 
+  /* Pass/fail. The only two colours on the site outside the blue accent, and
+   * they exist because "held" and "got through" is the one distinction a scan
+   * result has to carry at a glance. Contrast on #161616: green 6.4:1,
+   * red 5.1:1, both above AA. Never the sole signal — an icon shape and a text
+   * label carry the same meaning. */
+  --color-pass: #3FB950;
+  --color-fail: #F85149;
+
   /* Headings: Baloo 2 — heavy, rounded, bouncy baseline, the arcade end of a
    * rounded sans. Body: Nunito, rounded terminals so the whole page reads as
    * one family of shapes rather than a soft display face over a neutral one.

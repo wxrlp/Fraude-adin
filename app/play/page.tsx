@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "@/app/_site/Header";
 import PageHeader from "@/app/_site/PageHeader";
 import AgentCard from "@/components/AgentCard";
@@ -28,14 +28,28 @@ export default function Play() {
   const [highlight, setHighlight] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   
+  // Timers are held so a second click restarts them instead of stacking. Before
+  // this, clicking twice left the first click's timeout running, so the toast
+  // vanished part-way through the second showing and the duration looked random.
+  const timers = useRef<{ highlight?: number; toast?: number }>({});
+  useEffect(
+    () => () => {
+      window.clearTimeout(timers.current.highlight);
+      window.clearTimeout(timers.current.toast);
+    },
+    [],
+  );
+
   function point(agentId: string, blockerName: string) {
+    window.clearTimeout(timers.current.highlight);
+    window.clearTimeout(timers.current.toast);
     setHighlight(agentId);
     setToastMessage(`Crack ${blockerName} first to proceed`);
     document
       .getElementById(`agent-${agentId}`)
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
-    window.setTimeout(() => setHighlight(null), 2000);
-    window.setTimeout(() => setToastMessage(null), 3000);
+    timers.current.highlight = window.setTimeout(() => setHighlight(null), 2000);
+    timers.current.toast = window.setTimeout(() => setToastMessage(null), 3000);
   }
 
   const total = allLevels().length;

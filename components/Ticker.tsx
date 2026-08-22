@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AGENTS, getLevel } from "@/lib/agents";
 
@@ -43,7 +44,10 @@ export default function Ticker() {
     return () => ro.disconnect();
   }, [wins]);
 
-  if (wins.length === 0) return null;
+  // Reserve the bar's exact height from the first paint. Returning null until
+  // the fetch resolved meant the whole page below jumped down 40px a moment
+  // after load, which is the worst possible time for it to move.
+  if (wins.length === 0) return <div className="mt-4 h-10 w-full" aria-hidden />;
 
   // Repeat the wins until there is comfortably more than a screen of them
   // BEFORE doubling. With three wins a single copy is narrower than the
@@ -55,7 +59,11 @@ export default function Ticker() {
   const reel = [...padded, ...padded];
 
   return (
-    <div className="mt-4 w-full overflow-clip rounded-full bg-soft-stone py-2">
+    <Link
+      href="/leaderboard/hall-of-fame"
+      aria-label="See every winning prompt in the Hall of Fame"
+      className="mt-4 block h-10 w-full overflow-clip rounded-full bg-soft-stone py-2 transition-colors hover:bg-chalk"
+    >
       <div
         ref={reelRef}
         className="flex w-max animate-marquee items-center whitespace-nowrap text-sm font-medium text-graphite"
@@ -75,6 +83,6 @@ export default function Ticker() {
           );
         })}
       </div>
-    </div>
+    </Link>
   );
 }

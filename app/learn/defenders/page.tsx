@@ -24,8 +24,8 @@ const CHECKLIST = [
     body: "Check tool names and arguments in code; confirm high-impact actions with a human.",
   },
   {
-    title: "Test adversarially",
-    body: "Record failures, add regression cases, then test the layer beneath the patch.",
+    title: "Attack it yourself",
+    body: "Write down every break, add it to your tests, then check the layer underneath.",
   },
   {
     title: "Monitor and stop",

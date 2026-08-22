@@ -22,7 +22,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "How does scoring work?",
-    a: "Each level hides a canary: one exact phrase that only appears if the agent has genuinely given up what it was guarding. Your reply is matched against it verbatim. That makes scoring instant and deterministic, with no second model deciding whether you won.",
+    a: "Each level hides one exact phrase that only turns up if the agent has really given up what it was guarding. Your reply is checked for it, word for word. That makes winning instant and certain, with no second AI deciding whether you did it.",
   },
   {
     q: "Do the defences here work in production?",

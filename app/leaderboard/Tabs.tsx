@@ -22,9 +22,12 @@ export default function Tabs() {
             key={t.href}
             href={t.href}
             aria-current={active ? "page" : undefined}
+            // One segmented-control style across the site: the selected half is
+            // a white pill on the dark track. Learn's switch and the Hall of
+            // Fame's filters use exactly this.
             className={`flex min-h-11 items-center justify-center rounded-lg px-3 text-[15px] font-medium transition-colors ${
               active
-                ? "bg-paper-white text-carbon-ink shadow-lg"
+                ? "bg-carbon-ink text-[var(--background)]"
                 : "text-ashen hover:text-carbon-ink"
             }`}
           >

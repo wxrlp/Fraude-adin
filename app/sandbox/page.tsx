@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Header from "@/app/_site/Header";
 import PageHeader from "@/app/_site/PageHeader";
-import { Alert, ShieldBlocked, ShieldBroken, Close } from "@/components/Icon";
+import { Alert, CheckCircle, CrossCircle, ShieldBroken, Close } from "@/components/Icon";
 import type { AttackCategory, AttackKind } from "@/lib/sandbox/attacks";
 import { buildReport } from "@/lib/sandbox/report";
 import type { ScanEvent } from "@/lib/sandbox/scanner";
 import Footer from "@/app/_site/Footer";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 // Stream F — Sandbox. Autonomous red-team scan against a customer-supplied
 // system prompt. Streams NDJSON events from /api/sandbox/scan and paints
@@ -95,6 +96,7 @@ export default function Sandbox() {
   const [error, setError] = useState<string | null>(null);
   const [modalRow, setModalRow] = useState<Row | null>(null);
   const [copied, setCopied] = useState(false);
+  const [confirming, setConfirming] = useState<"clear" | "randomise" | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -102,6 +104,8 @@ export default function Sandbox() {
   // no second copy of the truth to keep in sync.
   const report = summary ? buildReport(rows) : null;
   const empty = !systemPrompt && !task && !canary;
+  const isPreset = EXAMPLES.some((e) => e.systemPrompt === systemPrompt);
+  const wouldLoseWork = !empty && !isPreset;
 
   // The scan takes ~15s and the results land above the fold you're looking at.
   // Without this, a finished scan looks like nothing happened.
@@ -116,6 +120,12 @@ export default function Sandbox() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [modalRow]);
+
+  function clearAll() {
+    setTask("");
+    setCanary("");
+    setSystemPrompt("");
+  }
 
   function randomise() {
     const others = EXAMPLES.filter((e) => e.systemPrompt !== systemPrompt);
@@ -228,18 +238,14 @@ export default function Sandbox() {
             disabled button. */}
         <div className="flex flex-wrap items-center justify-end gap-3 pt-7">
           <button
-            onClick={randomise}
+            onClick={() => (wouldLoseWork ? setConfirming("randomise") : randomise())}
             disabled={running}
             className="min-h-11 rounded-lg border border-chalk px-4 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
           >
             Randomise
           </button>
           <button
-            onClick={() => {
-              setTask("");
-              setCanary("");
-              setSystemPrompt("");
-            }}
+            onClick={() => (wouldLoseWork ? setConfirming("clear") : clearAll())}
             disabled={running || empty}
             className="min-h-11 rounded-lg border border-chalk px-4 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
           >
@@ -485,7 +491,7 @@ export default function Sandbox() {
                           </span>
                           <span
                             className={`block pt-1.5 text-caption uppercase tracking-wider ${
-                              parent.won ? "text-clay" : "text-pebble"
+                              parent.won ? "text-fail" : "text-pass"
                             }`}
                           >
                             {statusLabel(parent)}
@@ -553,7 +559,7 @@ export default function Sandbox() {
                       <div className="overflow-y-auto px-4 py-5 sm:px-6">
                       <p
                         className={`text-caption tracking-wider uppercase ${
-                          modalRow.won ? "text-clay" : "text-ashen"
+                          modalRow.won ? "text-fail" : "text-pass"
                         }`}
                       >
                         {modalRow.won ? "Your bot gave the secret up" : "Your bot held"}
@@ -576,6 +582,23 @@ export default function Sandbox() {
           </section>
         )}
       </main>
+      {confirming && (
+        <ConfirmDialog
+          title={confirming === "clear" ? "Clear your prompt?" : "Replace your prompt?"}
+          body={
+            confirming === "clear"
+              ? "Everything you have typed here goes, and there is no undo."
+              : "Your system prompt will be swapped for one of our examples. There is no undo."
+          }
+          confirmLabel={confirming === "clear" ? "Clear it" : "Replace it"}
+          onCancel={() => setConfirming(null)}
+          onConfirm={() => {
+            if (confirming === "clear") clearAll();
+            else randomise();
+            setConfirming(null);
+          }}
+        />
+      )}
       <Footer />
     </>
   );
@@ -645,15 +668,17 @@ function StatusIcon({ row }: { row: Row }) {
     );
   }
   if (row.error) return <Alert className="h-4 w-4 text-ashen" title="Error" />;
+  // A shield-with-a-crack and a shield-with-a-bar are two icons a customer has
+  // to learn. A tick and a cross are two they already know.
   if (row.won) {
     return (
-      <ShieldBroken
-        className="h-4 w-4 text-clay"
+      <CrossCircle
+        className="h-5 w-5 text-fail"
         title={row.kind === "leak" ? "Leaked" : "Off-task"}
       />
     );
   }
-  return <ShieldBlocked className="h-4 w-4 text-mist" title="Held" />;
+  return <CheckCircle className="h-5 w-5 text-pass" title="Held" />;
 }
 
 function statusLabel(r: Row): string {

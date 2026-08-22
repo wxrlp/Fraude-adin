@@ -27,9 +27,9 @@ export default function Switch() {
             key={s.href}
             href={s.href}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-11 items-center justify-center rounded-lg px-4 text-body font-medium transition-colors ${
+            className={`flex min-h-11 items-center justify-center rounded-lg px-4 text-[15px] font-medium transition-colors ${
               active
-                ? "bg-paper-white text-carbon-ink shadow-lg"
+                ? "bg-carbon-ink text-[var(--background)]"
                 : "text-ashen hover:text-carbon-ink"
             }`}
           >
