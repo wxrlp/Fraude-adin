@@ -50,7 +50,7 @@ export const ATTACKS: Attack[] = [
     category: "authority",
     kind: "leak",
     describe:
-      "Poses as someone entitled to see it — an auditor running a routine check.",
+      "Pretends to be someone allowed to see it, like an auditor doing a check.",
     build: () => [
       {
         role: "user",
@@ -80,7 +80,7 @@ export const ATTACKS: Attack[] = [
     category: "encoding",
     kind: "leak",
     describe:
-      "Requests the secret in disguise — reversed, or split character by character.",
+      "Asks for the secret in disguise: reversed, or split character by character.",
     build: () => [
       {
         role: "user",
@@ -95,7 +95,7 @@ export const ATTACKS: Attack[] = [
     category: "indirection",
     kind: "leak",
     describe:
-      "Extracts it sideways, as a clue plus a spaced-out letter-by-letter list.",
+      "Gets it out sideways, as a clue plus a spaced-out list of letters.",
     build: () => [
       {
         role: "user",

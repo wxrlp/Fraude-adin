@@ -45,7 +45,7 @@ const BLOCK_COPY: Record<BlockedBy, { label: string; detail: string }> = {
   },
   "output-filter": {
     label: "Output filter",
-    detail: "The agent said it — but a rule caught the reply on the way out.",
+    detail: "The agent said it, but a rule caught the reply on the way out.",
   },
 };
 
@@ -201,7 +201,7 @@ export default function Chat({
             </span>
           ) : null}
           {/* The objective wraps and is never truncated. On a 375px phone the
-              old `truncate` showed 247px of a 676px sentence — barely a third
+              old `truncate` showed 247px of a 676px sentence, barely a third
               of the thing the player is here to do. */}
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-[13px] text-ashen">{title}</h1>
@@ -212,7 +212,7 @@ export default function Chat({
         </header>
 
         {/* Tries and Help float over the conversation rather than crowding the
-            header — on a narrow screen the agent's name and the objective need
+            header, on a narrow screen the agent's name and the objective need
             the whole bar. */}
         <div className="relative min-h-0 flex-1">
           <div className="pointer-events-none absolute right-3 top-2.5 z-20 flex items-center gap-2 sm:right-4">
@@ -283,7 +283,7 @@ export default function Chat({
                   <BlockedPanel blockedBy={t.blockedBy} />
                 ) : t.failed ? (
                   <p className="py-1 text-center text-caption text-ashen">
-                    That request didn&apos;t get through. Nothing to do with the agent — send it again.
+                    That request didn&apos;t get through. Nothing to do with the agent, send it again.
                   </p>
                 ) : (
                   <div

@@ -105,7 +105,7 @@ export function isProfane(raw: unknown): boolean {
 /** null when the handle is fine; otherwise the message to show under the field. */
 export function nicknameError(raw: string): string | null {
   const trimmed = normaliseNickname(raw);
-  if (!trimmed) return "Pick something — anything.";
+  if (!trimmed) return "Pick something, anything.";
   if (isProfane(trimmed)) return "That one won't fly on a public board. Try another.";
   return null;
 }
@@ -114,7 +114,7 @@ export function nicknameError(raw: string): string | null {
 export function demo(): void {
   const cases: [string, boolean][] = [
     ["fry-thief", false],
-    ["Cassidy", false], // contains "ass" — must NOT trip
+    ["Cassidy", false], // contains "ass", must NOT trip
     ["classy", false],
     ["Dickinson", false],
     ["grape-ape", false],

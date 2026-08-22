@@ -56,8 +56,8 @@ export default function Learn() {
                     {technique.explanation}
                   </p>
 
-                  {/* Set as the message it actually is — same bubble the play
-                      screen uses — so the example reads as something you send,
+                  {/* Set as the message it actually is, same bubble the play
+                      screen uses, so the example reads as something you send,
                       not as a pull-quote. */}
                   <div className="pt-5">
                     <p className="msg-user inline-block max-w-full break-words rounded-2xl rounded-br-md px-4 py-2.5 text-base leading-[1.5]">

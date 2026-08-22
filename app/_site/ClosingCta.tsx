@@ -9,7 +9,7 @@ import { ArrowRight } from "@/components/Icon";
 export default function ClosingCta() {
   return (
     <section className="relative overflow-clip border-t border-chalk bg-soft-stone">
-      {/* Accent as a single soft bloom behind the mark — the same "line and
+      {/* Accent as a single soft bloom behind the mark, the same "line and
           glow" rule the buttons follow, at page scale. Sits under the content
           and is decorative only. */}
       <div

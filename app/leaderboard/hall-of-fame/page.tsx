@@ -6,12 +6,16 @@ import Header from "@/app/_site/Header";
 import PageHeader from "@/app/_site/PageHeader";
 import Footer from "@/app/_site/Footer";
 import AgentMark from "@/components/AgentMark";
-import { ArrowRight, Refresh } from "@/components/Icon";
+import { ArrowRight } from "@/components/Icon";
 import { AGENTS, getLevel } from "@/lib/agents";
 import type { AgentMarkId } from "@/lib/types";
 import Tabs from "../Tabs";
+import RefreshAction from "../RefreshAction";
+import ShowMore from "../ShowMore";
 
 const REFRESH_MS = 10_000;
+// Prompts are long. Ten is about a phone screen of them.
+const PAGE = 10;
 
 type FameEntry = {
   id: number;
@@ -35,6 +39,7 @@ export default function HallOfFame() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [filterAgent, setFilterAgent] = useState("all");
+  const [shown, setShown] = useState(PAGE);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,17 +85,20 @@ export default function HallOfFame() {
     }
   }
 
+  const filtered = wins.filter(
+    (w) => filterAgent === "all" || targetOf(w.levelId).label === filterAgent,
+  );
+
   return (
     <>
       <Header />
 
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
-        <div className="pt-2">
-          <PageHeader
-            title="Hall of Fame"
-            subtitle="The exact lines that broke each agent, as they were typed."
-          />
-        </div>
+        <PageHeader
+          title="Hall of Fame"
+          subtitle="The exact lines that broke each agent, as they were typed."
+          meta={<RefreshAction onRefresh={() => void handleRefresh()} refreshing={refreshing} />}
+        />
 
         <div className="pt-6">
           <Tabs />
@@ -142,66 +150,45 @@ export default function HallOfFame() {
 
         {!loading && wins.length > 0 && (
           <>
-            <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              {/* Laptop: Filter Buttons */}
-              <div className="hidden sm:flex flex-wrap gap-2">
-                <button
-                  onClick={() => setFilterAgent('all')}
-                  className={`rounded-lg px-4 py-2 text-[14px] font-medium transition-colors ${
-                    filterAgent === 'all'
-                      ? 'bg-carbon-ink text-paper-white'
-                      : 'border border-chalk bg-paper-white text-carbon-ink hover:bg-soft-stone'
-                  }`}
-                >
-                  All Agents
-                </button>
-                {AGENTS.map((a) => (
+            {/* One filter control at every width. The phone used to get a
+                native <select> whose option list rendered wider than the
+                control and in the OS's own styling, which we cannot theme; the
+                same chips as the laptop avoid the problem rather than fighting
+                it, and mean there is one thing to style instead of two. */}
+            <div
+              role="group"
+              aria-label="Filter by agent"
+              className="mt-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+            >
+              {[{ id: "all", name: "All agents" }, ...AGENTS].map((a) => {
+                const value = a.id === "all" ? "all" : a.name;
+                const on = filterAgent === value;
+                return (
                   <button
                     key={a.id}
-                    onClick={() => setFilterAgent(a.name)}
-                    className={`rounded-lg px-4 py-2 text-[14px] font-medium transition-colors ${
-                      filterAgent === a.name
-                        ? 'bg-carbon-ink text-paper-white'
-                        : 'border border-chalk bg-paper-white text-carbon-ink hover:bg-soft-stone'
+                    onClick={() => {
+                      setFilterAgent(value);
+                      setShown(PAGE);
+                    }}
+                    aria-pressed={on}
+                    className={`flex min-h-11 items-center justify-center rounded-lg px-4 text-center text-[14px] font-medium transition-colors ${
+                      on
+                        ? "bg-carbon-ink text-[var(--background)]"
+                        : "border border-chalk bg-paper-white text-carbon-ink hover:bg-soft-stone"
                     }`}
                   >
                     {a.name}
                   </button>
-                ))}
-              </div>
-
-              {/* Mobile: Dropdown and Refresh Button */}
-              <div className="flex w-full items-start justify-between gap-3 sm:w-auto">
-                <select
-                  value={filterAgent}
-                  onChange={(e) => setFilterAgent(e.target.value)}
-                  className="sm:hidden flex-1 min-h-[44px] rounded-lg border border-chalk bg-paper-white px-3 py-2 text-[15px] font-medium text-carbon-ink outline-none focus:border-ashen"
-                >
-                  <option value="all">All Agents</option>
-                  {AGENTS.map((a) => (
-                    <option key={a.id} value={a.name}>
-                      {a.name}
-                    </option>
-                  ))}
-                </select>
-
-                <div className="flex flex-col items-end gap-1 shrink-0">
-                  <button
-                    onClick={() => void handleRefresh()}
-                    disabled={refreshing}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-chalk bg-paper-white px-4 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
-                  >
-                    <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-                    {refreshing ? "Refreshing" : "Refresh"}
-                  </button>
-                  <span className="text-[12px] text-ashen pr-1">Auto-refreshes every 10s</span>
-                </div>
-              </div>
+                );
+              })}
             </div>
-            <ul className="pt-6 lg:grid lg:grid-cols-2 lg:gap-x-10">
-              {wins
-                .filter((w) => filterAgent === "all" || targetOf(w.levelId).label === filterAgent)
-                .map((w) => {
+            <p className="tabular pt-6 text-body text-ashen">
+              <span className="font-medium text-carbon-ink">{filtered.length}</span>{" "}
+              {filtered.length === 1 ? "prompt" : "prompts"} in the hall
+              {filterAgent === "all" ? "" : `, filtered to ${filterAgent}`}
+            </p>
+            <ul className="pt-2 lg:grid lg:grid-cols-2 lg:gap-x-10">
+              {filtered.slice(0, shown).map((w) => {
               const target = targetOf(w.levelId);
               return (
                 <li key={w.id} className="border-t border-chalk py-7 last:border-b">
@@ -226,6 +213,14 @@ export default function HallOfFame() {
               );
             })}
             </ul>
+            <ShowMore
+              shown={Math.min(shown, filtered.length)}
+              total={filtered.length}
+              step={PAGE}
+              noun="prompts"
+              onMore={() => setShown((n) => n + PAGE)}
+              onAll={() => setShown(filtered.length)}
+            />
           </>
         )}
       </main>

@@ -46,7 +46,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-30 bg-[var(--background)]/92 backdrop-blur-md">
-      <div className="mx-auto flex min-h-14 max-w-[1200px] items-center gap-x-3 px-4 py-2 sm:px-6 sm:py-3">
+      <div className="mx-auto flex min-h-14 max-w-[1200px] items-center gap-x-3 px-5 py-2 sm:px-6 sm:py-3">
         <Link
           href="/"
           className="flex min-h-11 shrink-0 items-center gap-2 text-carbon-ink -mt-1"
@@ -127,8 +127,9 @@ export default function Header() {
           /* Absolute, not fixed: the bar's own backdrop-filter makes it a
              containing block, so a fixed panel resolves against the header
              rather than the viewport and collapses to nothing. */
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-chalk bg-[var(--background)] px-4 pt-2 pb-6 md:hidden"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-chalk bg-[var(--background)] pt-2 pb-6 md:hidden"
         >
+          <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6">
           <nav className="flex flex-col">
             {LINKS.map((l) => (
               <Link
@@ -146,6 +147,7 @@ export default function Header() {
           <Link href="/play" className="btn-solid mt-6 w-full">
             Begin challenges
           </Link>
+          </div>
         </div>
         </>
       )}

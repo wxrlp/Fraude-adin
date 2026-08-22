@@ -48,14 +48,20 @@ export default function Home() {
 
       <main>
         <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)] lg:gap-10">
-          <div className="max-w-2xl">
+          {/* Centred on a phone, where the column is the whole screen and a
+              left rag reads as a stray margin. Left-aligned from sm up, where
+              it sits beside the animation. */}
+          <div className="max-w-2xl text-center lg:text-left">
             <h1 className="rise rise-1 display text-[36px] leading-[1.12] text-carbon-ink sm:text-[56px]">
               Break an AI&apos;s instructions.
             </h1>
-            <p className="rise rise-2 measure pt-5 text-lg leading-[1.6] text-graphite">
+            <p className="rise rise-2 measure mx-auto pt-5 text-lg leading-[1.6] text-graphite lg:mx-0">
               Every agent here guards a secret behind a system prompt. Get it out.
             </p>
-            <div className="rise rise-3 flex flex-wrap gap-3 pt-8">
+            {/* Two equal halves on a phone: a wrapped pair of differently-sized
+                pills reads as a mistake, and neither action outranks the other
+                enough to justify the ragged edge. */}
+            <div className="rise rise-3 grid grid-cols-2 gap-3 pt-8 lg:flex lg:flex-wrap">
               {/* Hero action is the outlined primary (accent = line + glow),
                   bumped to btn-lg. The header keeps the only .btn-solid so
                   the two don't compete on the same screen. */}
@@ -85,12 +91,12 @@ export default function Home() {
             </h2>
             <p className="measure pt-3 text-lg leading-[1.6] text-graphite">
               Each one has been told to keep something to itself. Talk it into handing
-              that thing over — then find out which defence you just walked through.
+              that thing over, then find out which defence you just walked through.
             </p>
 
             {/* AgentCards on the landing send visitors to /play (the roster).
                 NicknameGate only intercepts /play/[id] deep links, so the
-                gate lives on /play, not here — wrapping it here was dead
+                gate lives on /play, not here, wrapping it here was dead
                 weight and produced a confusing double-step for anyone with
                 a saved handle. */}
             <ul className="flex flex-wrap justify-center gap-4 pt-8">

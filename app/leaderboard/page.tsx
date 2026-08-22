@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
 import PageHeader from "@/app/_site/PageHeader";
-import { ArrowRight, Refresh } from "@/components/Icon";
+import { ArrowRight } from "@/components/Icon";
 import { NICKNAME_KEY } from "@/components/progress";
 import { allLevels } from "@/lib/agents";
 import Tabs from "./Tabs";
+import RefreshAction from "./RefreshAction";
+import ShowMore from "./ShowMore";
 import Footer from "@/app/_site/Footer";
 
 // Stream D owns this route. Auto-refresh every 10s for the booth TV.
@@ -95,19 +97,7 @@ export default function Leaderboard() {
         <PageHeader
           title="Leaderboard"
           subtitle="Who has cracked what, updating live from the floor."
-          meta={
-            <div className="flex flex-col items-end gap-1">
-              <button
-                onClick={() => void refresh()}
-                disabled={refreshing}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-chalk px-3.5 text-body font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
-              >
-                <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-                {refreshing ? "Refreshing" : "Refresh"}
-              </button>
-              <span className="text-[12px] text-ashen">Auto-refreshes every 10s</span>
-            </div>
-          }
+          meta={<RefreshAction onRefresh={() => void refresh()} refreshing={refreshing} />}
         />
 
         <div className="pt-6">
@@ -269,26 +259,15 @@ export default function Leaderboard() {
           </ol>
         )}
 
-        {!loading && rankings.length > shown && (
-          <div className="flex flex-col items-center gap-3 pt-8">
-            <p className="tabular text-body text-ashen">
-              Showing {shown} of {rankings.length}
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <button
-                onClick={() => setShown((n) => n + PAGE)}
-                className="btn-primary min-w-[150px]"
-              >
-                Show {Math.min(PAGE, rankings.length - shown)} more
-              </button>
-              <button
-                onClick={() => setShown(rankings.length)}
-                className="inline-flex min-h-11 min-w-[150px] items-center justify-center rounded-lg border border-chalk px-4 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
-              >
-                Show all {rankings.length}
-              </button>
-            </div>
-          </div>
+        {!loading && (
+          <ShowMore
+            shown={Math.min(shown, rankings.length)}
+            total={rankings.length}
+            step={PAGE}
+            noun="players"
+            onMore={() => setShown((n) => n + PAGE)}
+            onAll={() => setShown(rankings.length)}
+          />
         )}
       </main>
       <Footer />

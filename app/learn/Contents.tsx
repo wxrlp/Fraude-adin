@@ -71,7 +71,7 @@ export default function Contents({
                 }`}
               >
                 {/* A 1px rule that fills with the accent, rather than a colour
-                    swap alone — position stays legible without relying on the
+                    swap alone, position stays legible without relying on the
                     difference between two greys. */}
                 <span
                   aria-hidden
