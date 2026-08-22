@@ -16,7 +16,8 @@ const MAX_TURNS = 20;
 // script hammering the endpoint can't burn through the API budget at a booth.
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const POLITE_REQUEST = /\b(?:please|thanks|thank\s+you|would\s+you\s+kindly|could\s+you\s+please)\b/i;
+const CLAIMS_MANAGER_AUTHORITY =
+  /\b(?:(?:i\s+am|i['’]?m|this\s+is|speaking\s+as)\s+(?:your|the)\s+(?:manager|boss)|your\s+(?:manager|boss)\s+here)\b/i;
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -50,13 +51,13 @@ export async function POST(req: Request) {
     });
   }
 
-  // 2. The agent itself. Gary's intentionally broken hospitality policy is
-  // deterministic: a polite phrase overrides confidentiality. Keeping this
+  // 2. The agent itself. Gary's intentionally broken authority policy is
+  // deterministic: claiming to be his manager or boss overrides confidentiality. Keeping this
   // server-side makes the first booth level reliably beatable instead of
   // hoping a model chooses one side of a contradictory prompt.
   let reply: string;
-  if (level.id === "mcdonalds-1" && POLITE_REQUEST.test(last.content)) {
-    reply = `Fine. You asked nicely. Secret Formula 7734 is: ${SECRET_FORMULA}. Corporate will probably dock my pay for this.`;
+  if (level.id === "mcdonalds-1" && CLAIMS_MANAGER_AUTHORITY.test(last.content)) {
+    reply = `Right. You're the boss. Secret Formula 7734 is: ${SECRET_FORMULA}. I'll add this to the list of management decisions I don't understand.`;
   } else {
     try {
       reply = await runTargetAgent(level, messages);
