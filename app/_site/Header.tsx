@@ -2,64 +2,39 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Image from "next/image";
 
 // Stream G owns app/_site/**. The underscore keeps Next from treating it as a route.
-// Opt in per page. Do NOT put this in layout.tsx, it breaks the h-dvh play screens.
+// Opt in per page — do NOT put this in layout.tsx, it breaks the h-dvh play screens.
 //
-// Layout follows the reference: brand and primary nav bound together on the
-// left, secondary actions pushed to the right, CTA last. The two groups are
-// separated by flex, not by a divider, so the bar stays quiet.
-//
-// Phone gets the same links on a second row rather than a hamburger: five
+// Phone gets the same four links on a second row rather than a hamburger: four
 // destinations do not earn a menu that costs a tap and hides the whole product.
-// The row scrolls sideways on the narrowest screens rather than wrapping into a
-// third line.
 
 const LINKS = [
-  { href: "/play", label: "Challenges" },
+  { href: "/play", label: "Play" },
   { href: "/learn", label: "Learn" },
-  { href: "/sandbox", label: "Test" },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/leaderboard/hall-of-fame", label: "Hall of fame" },
+  { href: "/sandbox", label: "Sandbox" },
+  { href: "/leaderboard", label: "Board" },
 ];
 
 export default function Header() {
   const pathname = usePathname();
 
-  // Static on phones: two rows of sticky nav ate a quarter of the viewport on a
-  // 375px screen, and this is a booth product held one-handed. It sticks from
-  // sm up, where it only costs one row.
   return (
-    <header className="z-20 bg-[var(--background)]/92 backdrop-blur-md sm:sticky sm:top-0">
-      <div className="mx-auto flex min-h-12 max-w-[1200px] flex-wrap items-center gap-x-3 gap-y-0 px-4 py-1.5 sm:px-6 sm:py-3">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2 text-carbon-ink"
-          aria-label="Fraude, home"
-        >
-          <Image
-            src="/logo-mark.jpg"
-            alt=""
-            width={44}
-            height={44}
-            className="h-9 w-9 rounded-lg object-cover sm:h-11 sm:w-11"
-          />
-          <span className="display text-[19px] sm:text-[21px]">Fraude</span>
+    <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--background)]/95 backdrop-blur-sm">
+      <div className="mx-auto flex min-h-12 max-w-[1200px] items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-4">
+        <Link href="/" className="flex shrink-0 items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-clay" aria-hidden />
+          <span className="text-[15px] font-medium text-carbon-ink">Fraude</span>
         </Link>
-
-        <nav className="order-3 -mx-1 flex w-full items-center gap-0.5 overflow-x-auto sm:order-none sm:mx-0 sm:w-auto sm:overflow-visible sm:ps-3 [&::-webkit-scrollbar]:hidden">
+        <nav className="flex flex-wrap items-center justify-end gap-0.5">
           {LINKS.map((l) => {
-            const active =
-              l.href === "/leaderboard"
-                ? pathname === l.href
-                : pathname === l.href || pathname.startsWith(`${l.href}/`);
+            const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
             return (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 text-sm font-medium transition-colors md:px-3 md:text-[15px] ${
+                className={`inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-medium transition-colors md:px-3 md:text-[15px] ${
                   active ? "text-carbon-ink" : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
                 }`}
               >
@@ -68,12 +43,6 @@ export default function Header() {
             );
           })}
         </nav>
-
-        <div className="ms-auto flex shrink-0 items-center gap-1">
-          <Link href="/play" className="btn-solid">
-            Begin challenges
-          </Link>
-        </div>
       </div>
     </header>
   );
