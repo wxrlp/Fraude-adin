@@ -166,7 +166,7 @@ export default function Chat({
         />
       )}
       <div className="relative z-10 flex h-full w-full max-w-[620px] flex-col border-chalk sm:border-x">
-        <header className="flex items-center gap-3 border-b border-chalk bg-[var(--background)]/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
+        <header className="flex items-start gap-3 border-b border-chalk bg-[var(--background)]/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
           {backHref && (
             <button
               onClick={() => {
@@ -200,9 +200,14 @@ export default function Chat({
               {avatar}
             </span>
           ) : null}
+          {/* The objective wraps and is never truncated. On a 375px phone the
+              old `truncate` showed 247px of a 676px sentence — barely a third
+              of the thing the player is here to do. */}
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[14px] text-ashen">{title}</h1>
-            <p className="truncate text-base font-bold text-carbon-ink">{goal}</p>
+            <h1 className="truncate text-[13px] text-ashen">{title}</h1>
+            <p className="text-[15px] leading-[1.35] font-bold break-words text-carbon-ink">
+              {goal}
+            </p>
           </div>
         </header>
 

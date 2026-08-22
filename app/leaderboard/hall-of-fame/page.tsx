@@ -88,7 +88,7 @@ export default function HallOfFame() {
         <div className="pt-2">
           <PageHeader
             title="Hall of Fame"
-            subtitle="The prompts that actually worked, in the words of whoever wrote them."
+            subtitle="The exact lines that broke each agent, as they were typed."
           />
         </div>
 

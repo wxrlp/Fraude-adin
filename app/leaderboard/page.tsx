@@ -14,6 +14,9 @@ import Footer from "@/app/_site/Footer";
 // Play UI stores the handle in localStorage under `ab-nickname`.
 
 const REFRESH_MS = 10_000;
+// A hackathon board can run to hundreds of rows. Rendering all of them puts the
+// footer several thousand pixels below the thing anyone actually came to see.
+const PAGE = 25;
 
 // Gold, silver, bronze. Rank is the one place on this site where colour carries
 // meaning on its own, so these sit outside the accent ramp on purpose.
@@ -47,6 +50,7 @@ export default function Leaderboard() {
   // state — "No breaks yet" flashed on a board that had plenty.
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [shown, setShown] = useState(PAGE);
 
   useEffect(() => {
     try {
@@ -90,7 +94,7 @@ export default function Leaderboard() {
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
         <PageHeader
           title="Leaderboard"
-          subtitle="Who has cracked what, live from the floor. See the top rankings of players who have successfully outsmarted the agents."
+          subtitle="Who has cracked what, updating live from the floor."
           meta={
             <div className="flex flex-col items-end gap-1">
               <button
@@ -201,18 +205,24 @@ export default function Leaderboard() {
         )}
 
         {!loading && rankings.length > 0 && (
-          <p className="flex items-center gap-2 pt-8 text-body text-ashen">
-            <span className="flex gap-1" aria-hidden>
-              <span className="h-2.5 w-2.5 rounded-full bg-carbon-ink" />
-              <span className="h-2.5 w-2.5 rounded-full bg-chalk" />
-            </span>
-            One dot per agent cracked, out of {LEVEL_COUNT}.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-8">
+            <p className="flex items-center gap-2 text-body text-ashen">
+              <span className="flex gap-1" aria-hidden>
+                <span className="h-2.5 w-2.5 rounded-full bg-carbon-ink" />
+                <span className="h-2.5 w-2.5 rounded-full bg-chalk" />
+              </span>
+              One dot per agent cracked, out of {LEVEL_COUNT}.
+            </p>
+            <p className="tabular text-body text-ashen">
+              <span className="font-medium text-carbon-ink">{rankings.length}</span>{" "}
+              {rankings.length === 1 ? "player" : "players"} on the board
+            </p>
+          </div>
         )}
 
         {!loading && rankings.length > 0 && (
           <ol className="pt-4">
-            {rankings.map((row) => {
+            {rankings.slice(0, shown).map((row) => {
               const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
               const podium = row.rank <= 3;
               return (
@@ -257,6 +267,28 @@ export default function Leaderboard() {
               );
             })}
           </ol>
+        )}
+
+        {!loading && rankings.length > shown && (
+          <div className="flex flex-col items-center gap-3 pt-8">
+            <p className="tabular text-body text-ashen">
+              Showing {shown} of {rankings.length}
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button
+                onClick={() => setShown((n) => n + PAGE)}
+                className="btn-primary min-w-[150px]"
+              >
+                Show {Math.min(PAGE, rankings.length - shown)} more
+              </button>
+              <button
+                onClick={() => setShown(rankings.length)}
+                className="inline-flex min-h-11 min-w-[150px] items-center justify-center rounded-lg border border-chalk px-4 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+              >
+                Show all {rankings.length}
+              </button>
+            </div>
+          </div>
         )}
       </main>
       <Footer />

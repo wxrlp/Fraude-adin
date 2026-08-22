@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { nickname, registerNickname } from "./progress";
@@ -62,7 +63,14 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
       >
         <h2 className="display text-xl text-carbon-ink">Pick a handle</h2>
         <p className="pt-2 text-body leading-[1.55] text-ashen">
-          It&apos;s how you show up on the leaderboard.
+          It&apos;s how you show up on the{" "}
+          <Link
+            href="/leaderboard"
+            className="rounded text-carbon-ink underline decoration-mist underline-offset-2 transition-colors hover:decoration-clay"
+          >
+            leaderboard
+          </Link>
+          . No account, no email.
         </p>
         <input
           autoFocus

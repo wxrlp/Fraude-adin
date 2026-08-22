@@ -1,10 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AGENTS, getLevel } from "@/lib/agents";
+
+// Pixels per second. Slow enough to read a name as it passes; the duration is
+// derived from this and the measured width, so a board with two wins scrolls at
+// exactly the same speed as one with fifty.
+const SPEED = 34;
 
 export default function Ticker() {
   const [wins, setWins] = useState<{ nickname: string; levelId: string }[]>([]);
+  const [duration, setDuration] = useState(0);
+  const reelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -24,17 +31,36 @@ export default function Ticker() {
     };
   }, []);
 
+  // One measured pass rather than a fixed duration: a fixed one made two wins
+  // race and ten crawl.
+  useLayoutEffect(() => {
+    const reel = reelRef.current;
+    if (!reel) return;
+    const measure = () => setDuration(reel.scrollWidth / 2 / SPEED);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(reel);
+    return () => ro.disconnect();
+  }, [wins]);
+
   if (wins.length === 0) return null;
 
-  // Doubled, then translated by exactly -50%: the second copy is under the
-  // cursor the instant the first scrolls off, so the loop never shows a gap or
-  // a jump. `overflow-clip` (not hidden) so it cannot be scrolled at all —
-  // hidden still leaves a programmatically scrollable box.
-  const reel = [...wins, ...wins];
+  // Repeat the wins until there is comfortably more than a screen of them
+  // BEFORE doubling. With three wins a single copy is narrower than the
+  // container, so translating by -50% dragged an empty stretch across the bar
+  // — the gap. Padding the list out first means the reel is always wider than
+  // what you can see, and the loop is seamless at any board size.
+  const padded = [...wins];
+  while (padded.length < 12) padded.push(wins[padded.length % wins.length]);
+  const reel = [...padded, ...padded];
 
   return (
-    <div className="mt-4 w-full overflow-clip rounded-full bg-soft-stone py-2 shadow-inner">
-      <div className="flex w-max animate-marquee items-center whitespace-nowrap text-sm font-medium text-graphite">
+    <div className="mt-4 w-full overflow-clip rounded-full bg-soft-stone py-2">
+      <div
+        ref={reelRef}
+        className="flex w-max animate-marquee items-center whitespace-nowrap text-sm font-medium text-graphite"
+        style={duration ? { animationDuration: `${duration}s` } : undefined}
+      >
         {reel.map((w, i) => {
           const level = getLevel(w.levelId);
           const agent = level && AGENTS.find((a) => a.id === level.agentId);

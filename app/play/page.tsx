@@ -54,7 +54,7 @@ export default function Play() {
       <Header />
 
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
-        <PageHeader title="Choose your target" subtitle="Pick an agent. Get its secret. Start by finding a vulnerability to exploit." />
+        <PageHeader title="Choose your target" subtitle="Pick an agent, find its weak spot, take what it is guarding." />
         <Ticker />
 
         <NicknameGate>

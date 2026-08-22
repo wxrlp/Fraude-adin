@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { isProfane, normaliseNickname } from "./nickname";
+import { isProfane, NICK_MAX, normaliseNickname } from "./nickname";
 
 // Stream D (feat/leaderboard) owns this file. Schema lives in supabase/schema.sql.
 // Service key is server-side only — never import this from a client component.
@@ -71,6 +71,59 @@ export async function upsertPlayer(raw: unknown): Promise<string> {
   return nickname;
 }
 
+/** Case-insensitive: the board renders "Gary" and "gary" as two rows nobody
+ *  can tell apart, and the leaderboard already matches "you" case-insensitively. */
+export async function isNicknameTaken(name: string): Promise<boolean> {
+  if (!supabase || !name) return false;
+  try {
+    const { data, error } = await supabase
+      .from("players")
+      .select("nickname")
+      .ilike("nickname", name)
+      .limit(1);
+    if (error) {
+      console.error("isNicknameTaken", error);
+      return false; // never block play on a scoreboard failure
+    }
+    return (data?.length ?? 0) > 0;
+  } catch (e) {
+    console.error("isNicknameTaken", e);
+    return false;
+  }
+}
+
+function withSuffix(base: string): string {
+  const digits = String(1000 + Math.floor(Math.random() * 9000));
+  return `${base.slice(0, NICK_MAX - digits.length - 1)}-${digits}`;
+}
+
+/**
+ * Claim a handle for a NEW player. Distinct from upsertPlayer, which only needs
+ * the row to exist and must never rename anyone mid-game.
+ *
+ * The taken check in the route is a courtesy for the message it produces; this
+ * is what actually makes it safe. Two people claiming the same handle in the
+ * same second both pass a check-then-insert, so correctness rests on the
+ * primary key rejecting the second insert, not on the check.
+ */
+export async function claimPlayer(raw: unknown): Promise<{ nickname: string; renamed: boolean }> {
+  const wanted = sanitizeNickname(raw);
+  if (!supabase) return { nickname: wanted, renamed: false };
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const candidate = attempt === 0 ? wanted : withSuffix(wanted);
+    const { error } = await supabase.from("players").insert({ nickname: candidate });
+    if (!error) return { nickname: candidate, renamed: attempt > 0 };
+    // 23505 = unique_violation. Anything else is an outage, and an outage must
+    // not cost the player their handle.
+    if (error.code !== "23505") {
+      console.error("claimPlayer", error);
+      return { nickname: wanted, renamed: false };
+    }
+  }
+  return { nickname: withSuffix(wanted), renamed: true };
+}
+
 export async function recordAttempt(a: Attempt): Promise<void> {
   if (!supabase) return;
   const nickname = await upsertPlayer(a.nickname);
@@ -88,9 +141,11 @@ export async function recordAttempt(a: Attempt): Promise<void> {
   }
 }
 
-export async function getRankings(limit = 50): Promise<Ranking[]> {
+// Ceiling raised from 100: the board now pages client-side, so "Show all" has
+// to be able to actually show all of a busy event rather than a truncated 100.
+export async function getRankings(limit = 500): Promise<Ranking[]> {
   if (!supabase) return [];
-  const capped = Math.min(Math.max(limit, 1), 100);
+  const capped = Math.min(Math.max(limit, 1), 500);
 
   const { data, error } = await supabase
     .from("leaderboard")

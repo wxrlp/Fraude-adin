@@ -25,7 +25,9 @@ export default function Features() {
       <div className="grid gap-4 md:grid-cols-4">
         {ITEMS.map((item, i) => (
           <div key={item.title} className="scroll-block flex flex-col rounded-2xl border border-chalk bg-paper-white p-5 sm:p-6 shadow-sm transition-shadow hover:shadow-md" style={{ animationDelay: `${i * 0.04}s` }}>
-            <h3 className="display text-lg text-carbon-ink">{item.title}</h3>
+            {/* h2, not h3: this is the first section after the hero h1, and an
+                h3 here left the page jumping h1 → h3 for screen readers. */}
+            <h2 className="display text-lg text-carbon-ink">{item.title}</h2>
             <p className="mt-2 text-sm leading-[1.6] text-graphite flex-1">{item.body}</p>
           </div>
         ))}

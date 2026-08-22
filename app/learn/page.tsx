@@ -2,6 +2,7 @@ import Link from "next/link";
 import Header from "@/app/_site/Header";
 import PageHeader from "@/app/_site/PageHeader";
 import Switch from "./Switch";
+import Contents from "./Contents";
 import { ArrowRight } from "@/components/Icon";
 import { techniques } from "@/content/curriculum";
 import { getLevel } from "@/lib/agents";
@@ -20,28 +21,15 @@ export default function Learn() {
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
         <PageHeader
           title="Six attacks, explained"
-          subtitle="How each one works, what it looks like typed out, and where to try it. They target our fake agents, never real services."
+          subtitle="Six ways to talk an AI out of what it was told to protect."
           meta={<Switch />}
         />
 
         <div className="grid gap-10 pt-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-16">
-          <nav aria-label="Attacks" className="lg:sticky lg:top-20 lg:self-start">
-            <p className="text-caption font-medium tracking-[0.12em] text-ashen uppercase">
-              Contents
-            </p>
-            <ol className="pt-3">
-              {techniques.map((t) => (
-                <li key={t.slug}>
-                  <a
-                    href={`#${t.slug}`}
-                    className="block py-1.5 text-body text-ashen transition-colors hover:text-carbon-ink"
-                  >
-                    {t.shortName}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <Contents
+            label="Attacks"
+            items={techniques.map((t) => ({ slug: t.slug, label: t.shortName }))}
+          />
 
           <div className="min-w-0">
             {techniques.map((technique) => {

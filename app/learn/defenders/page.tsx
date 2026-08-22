@@ -4,6 +4,7 @@ import PageHeader from "@/app/_site/PageHeader";
 import { ArrowRight } from "@/components/Icon";
 import { defenceLessons } from "@/content/curriculum";
 import Switch from "../Switch";
+import Contents from "../Contents";
 import Footer from "@/app/_site/Footer";
 
 // Same shape as the attacks page: a sticky index on the left, the entries on
@@ -42,36 +43,18 @@ export default function DefendersGuide() {
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
         <PageHeader
           title="Five defences, and where each gives"
-          subtitle="Every layer here helps and none is a shield. Build for the day one of them misreads an attacker."
+          subtitle="Five ways to stop an attack, and where each one gives way."
           meta={<Switch />}
         />
 
         <div className="grid gap-10 pt-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-16">
-          <nav aria-label="Defences" className="lg:sticky lg:top-20 lg:self-start">
-            <p className="text-caption font-medium tracking-[0.12em] text-ashen uppercase">
-              Contents
-            </p>
-            <ol className="pt-3">
-              {defenceLessons.map((l) => (
-                <li key={l.layer}>
-                  <a
-                    href={`#${slugOf(l.layer)}`}
-                    className="block py-1.5 text-body text-ashen transition-colors hover:text-carbon-ink"
-                  >
-                    {l.layer}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a
-                  href="#checklist"
-                  className="block py-1.5 text-body text-ashen transition-colors hover:text-carbon-ink"
-                >
-                  Launch checklist
-                </a>
-              </li>
-            </ol>
-          </nav>
+          <Contents
+            label="Defences"
+            items={[
+              ...defenceLessons.map((l) => ({ slug: slugOf(l.layer), label: l.layer })),
+              { slug: "checklist", label: "Launch checklist" },
+            ]}
+          />
 
           <div className="min-w-0">
             {/* The whole argument in one screen, before the detail. */}

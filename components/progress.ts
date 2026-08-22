@@ -54,25 +54,27 @@ export function setNickname(name: string): void {
  */
 export async function registerNickname(
   raw: string,
-): Promise<{ name: string; error?: string }> {
+): Promise<{ name: string; error?: string; renamed?: boolean }> {
   const local = nicknameError(raw);
   if (local) return { name: "", error: local };
 
   let name = normaliseNickname(raw) || "anon";
+  let renamed = false;
   try {
     const r = await fetch("/api/leaderboard/player", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ nickname: raw }),
     });
-    const data = (await r.json()) as { nickname?: string; error?: string };
+    const data = (await r.json()) as { nickname?: string; error?: string; renamed?: boolean };
     if (!r.ok) {
       return { name: "", error: data.error ?? "That handle was rejected. Try another." };
     }
     if (data.nickname) name = data.nickname;
+    renamed = Boolean(data.renamed);
   } catch {
     /* offline or unconfigured — play is never gated on the scoreboard */
   }
   setNickname(name);
-  return { name };
+  return { name, renamed };
 }

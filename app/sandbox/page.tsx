@@ -212,7 +212,7 @@ export default function Sandbox() {
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
         <PageHeader
           title="Test your prompt"
-          subtitle="Paste a system prompt and a red-team agent attacks it. Nothing you type is stored."
+          subtitle="Paste your own system prompt and watch a red-team agent attack it."
         />
 
         {/* Both persist. A button that appears and disappears as you type is a

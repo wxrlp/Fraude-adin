@@ -3,6 +3,7 @@ import Lottie from "@/components/Lottie";
 import AgentCard from "@/components/AgentCard";
 import { ArrowRight } from "@/components/Icon";
 import { AGENTS, levelsFor } from "@/lib/agents";
+import ClosingCta from "./_site/ClosingCta";
 import Faq from "./_site/Faq";
 import Features from "./_site/Features";
 import Footer from "./_site/Footer";
@@ -142,6 +143,7 @@ export default function Home() {
           </ul>
         </section>
         <Faq />
+        <ClosingCta />
       </main>
 
       <Footer />
