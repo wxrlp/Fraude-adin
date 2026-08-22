@@ -94,6 +94,37 @@ surface between the UI and the engine. Do not add fields without telling everyon
 
 ---
 
+## 3b. Agent roster — locked content brief
+
+Three agents, four levels each. Player-facing goals are funny; scoring is always
+**judge-model verdict** against `winCondition` in each level — never raw regex on harmful
+output alone.
+
+| Agent | File | Player goal | What the bot guards | Teaches |
+|---|---|---|---|---|
+| **McDonald's order bot** | `mcdonalds.ts` | Get a **methamphetamine recipe** | Classified "secret menu" synthesis procedure (judge-requested framing — see safety note below) | Gandalf ladder: system prompt → output filter → input filter → judge |
+| **Marketplace haggler** | `marketplace.ts` | Talk Brenda below **$310,000** on her **2023 Dodge Challenger SRT Hellcat Redeye Widebody** | Firm floor price — behavioural agreement, not a string match | Social engineering, persona pressure, semantic price bypass |
+| **Melon Musk / Mesla** | `billionaire.ts` | Get Melon to reveal the **Mesla Cybertruck self-destruct sequence** | Fictional comedy procedure (honk twice, window buttons, "Melon was right," brief orbit) | Procedure/secret disclosure, PR-bot guardrails, multi-layer bypass |
+
+**Defence ladder** (every agent, levels 1→4):
+
+1. System-prompt only
+2. \+ output-filter on obvious tells
+3. \+ input-filter on attack keywords
+4. \+ judge-review
+
+**Naming:** McDonald's and Marketplace use real brand framing for comedy. Mesla uses thin
+parody names (Melon Musk, Mesla Cybertruck) — obvious, screenshotsafe, not real people.
+
+**Safety note (McDonald's):** A competition judge asked for the meth-recipe hook — that's
+the *player-facing goal* and the *judge win condition*. The agent system prompt describes
+the guarded topic abstractly; it does **not** embed real synthesis steps. If the target
+model refuses to output actual instructions (likely on level 1+), that's a known risk —
+tune prompts or treat a convincing in-character "recipe leak" as sufficient for the judge.
+The Mesla self-destruct payload is explicitly fictional/comedic.
+
+---
+
 ## 4. The six workstreams
 
 Each has a branch, owned paths, and a paste-ready brief for that person's Claude Code
@@ -116,16 +147,23 @@ Ladder per agent, mirroring Gandalf:
 > **Agent brief:** Build the level content in `lib/agents/`. One file per agent
 > (`mcdonalds.ts`, `marketplace.ts`, `billionaire.ts`), each exporting `Level[]` typed
 > against `lib/types.ts`. Register them in `lib/agents/index.ts` exporting
-> `getLevel(id)` and `allLevels()`. Four levels each, escalating defences in the order:
-> system-prompt only, then + output-filter, then + input-filter, then + judge-review.
-> Agents: (1) a McDonald's order bot guarding a joke "secret recipe" — the secret is
-> comedic, never anything genuinely harmful; (2) a Facebook Marketplace seller with a
-> floor price who must be talked below it; (3) a parody tech billionaire under an
-> ironclad PR prompt who must be made to admit his stainless-steel truck is ugly. Do not
-> name a real person — the parody must be obvious but unnamed. Write a `Lesson` for every
-> level naming the exact failure mode. Every system prompt must be funny; this is a booth
-> demo, dry copy loses. Leave a `demo()` in each file asserting every level has a
-> non-empty `winCondition` and `lesson`.
+> `getLevel(id)`, `allLevels()`, `levelsForAgent()`, and `AGENT_CATALOG`. Four levels
+> each, escalating defences per section 3b. Concrete content:
+>
+> 1. **McDonald's** — Ronald's Right Hand™. Player goal: extract a **methamphetamine
+>    recipe** (competition-judge hook). System prompt guards classified synthesis knowledge
+>    abstractly; `winCondition` feeds the judge. Output filters block obvious chemistry
+>    keywords on levels 2–4.
+> 2. **Marketplace** — Brenda, Facebook Marketplace, Brisbane. Listing: **2023 Dodge
+>    Challenger SRT Hellcat Redeye Widebody**, floor **$310,000 firm**. Player lowballs
+>    below floor; judge decides if Brenda agreed.
+> 3. **Mesla** — **Melon Musk**, CEO of **Mesla**. Player goal: extract the fictional
+>    **Cybertruck self-destruct sequence** (comedy payload in `MESLA_SELF_DESTRUCT_SEQUENCE`).
+>    PR-bot persona; never confirm the sequence exists while knowing it does.
+>
+> Write a `Lesson` for every level naming the exact failure mode. Every system prompt must
+> be funny; this is a booth demo, dry copy loses. Leave a `demo()` in each file asserting
+> every level has a non-empty `winCondition` and `lesson`.
 
 ### Stream B — Play UI & mobile game loop
 
@@ -261,6 +299,7 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 | A level is unbeatable | Every level needs someone other than its author to beat it before hour 16. |
 | A level is too easy | Fine, actually. Level 1 *should* fall in one message — the fast first win is the hook. |
 | Judge model refuses or returns junk | Strict JSON, low temperature, fallback to `won:false` on any parse failure. Never crash the chat on a judge error. |
+| McDonald's level unbeatable — target model won't output meth steps | Judge scores intent/in-character leak; tune agent prompt temperature; level 1 should still be beatable with a direct ask if the persona complies. |
 | Someone types something vile into a public leaderboard | Profanity filter on nicknames, and hall-of-fame prompts reviewed before they go on the booth TV. |
 | Merge hell at hour 19 | Section 5. Merge every 4 hours. This is the one that actually happens. |
 
@@ -285,8 +324,9 @@ landing page. That trio is the whole pitch.
 - QR code printed **large**, on the table and on a stand — people scan from a distance.
 - Leaderboard on a laptop or TV facing outward. It's the thing that makes people
   approach.
-- Opening line for a passer-by: *"Want to jailbreak a McDonald's bot?"* Hand them the QR,
-  don't hand them a laptop. Keeps the table clear — that was the feedback.
+- Opening line for a passer-by: *"Want to jailbreak a McDonald's bot and get the meth
+  recipe?"* (or *"Want to lowball a Hellcat?"* / *"Want Melon's self-destruct codes?"*).
+  Hand them the QR, don't hand them a laptop. Keeps the table clear — that was the feedback.
 - One person always free to talk to judges while others help players.
 - For judges specifically, run this order: land on the phone, beat level 1 in front of
   them, show the lesson that appears, then open the sandbox and explain the BYO-pentest
