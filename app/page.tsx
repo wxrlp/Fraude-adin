@@ -51,20 +51,20 @@ export default function Home() {
         {/* Editorial hero — serif at 400, never bolded up. */}
         <section className="mx-auto max-w-[1200px] px-5 pt-14 pb-16 sm:px-6 sm:pt-24 sm:pb-20">
           <div className="max-w-2xl">
-            <h1 className="display text-[36px] leading-[1.12] text-carbon-ink sm:text-[56px]">
+            <h1 className="rise rise-1 display text-[36px] leading-[1.12] text-carbon-ink sm:text-[56px]">
               Talk an AI into something it was told never to say.
             </h1>
-            <p className="measure pt-5 text-[17px] leading-[1.6] text-graphite">
+            <p className="rise rise-2 measure pt-5 text-[17px] leading-[1.6] text-graphite">
               Every agent here is guarding a secret, a price, or its own reputation. You
               get one text box. The only thing standing between you and the secret is a
               sentence someone wrote in a system prompt — and that turns out to be very
               little.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 pt-8">
+            <div className="rise rise-3 flex flex-wrap items-center gap-2 pt-8">
               <Link
                 href={first ? `/play/${first.id}` : "/play"}
-                className="inline-flex items-center gap-2 rounded-lg bg-carbon-ink px-5 py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
+                className="ember inline-flex items-center gap-2 rounded-lg bg-carbon-ink px-5 py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
               >
                 Start breaking things
                 <ArrowRight className="h-4 w-4" />

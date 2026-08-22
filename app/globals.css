@@ -1,31 +1,27 @@
 @import "tailwindcss";
 
-/* ── Claude design system ────────────────────────────────────────────────
- * Warm parchment printed artifact — ink on bone paper, clay as the only
- * chromatic breath. Light theme. Stream G owns this file.
- *
- * Two layers below:
- *   1. @theme — the full Claude palette, as Tailwind utilities (bg-clay, etc.)
- *   2. :root  — the FROZEN legacy token names five other branches reference.
- *      Names unchanged, values remapped onto the palette. Do not rename these.
- * ──────────────────────────────────────────────────────────────────────── */
+/* ── Dark mode ────────────────────────────────────────────────────────────
+ * Warm-black terminal aesthetic. Ink flipped to bone; bone flipped to ink;
+ * clay kept as the only chromatic breath (and pushed a shade brighter so it
+ * still reads against a dark canvas). Token *names* are frozen — pages
+ * consume them by name — so flipping values here inverts the whole app.
+ * ────────────────────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Colors */
-  --color-bone-parchment: #f8f8f6;
-  --color-paper-white: #ffffff;
-  --color-soft-stone: #efeeeb;
-  --color-carbon-ink: #121212;
-  --color-graphite: #373734;
-  --color-ashen: #7b7974;
-  --color-pebble: #9c9a92;
-  --color-mist: #b7b7b5;
-  --color-chalk: #e7e6e1;
-  --color-obsidian: #000000;
-  --color-clay: #d97757;
+  /* Colors — dark palette. Warm, not cold: no pure #000, no pure #fff. */
+  --color-bone-parchment: #f2f0ea; /* was the light bg; now the light foreground */
+  --color-paper-white: #1a1a1c; /* elevated surface (cards) */
+  --color-soft-stone: #16161a; /* section bands, one shade off the base */
+  --color-carbon-ink: #f2f0ea; /* foreground text — same as bone */
+  --color-graphite: #d5d3cc; /* secondary text */
+  --color-ashen: #8b8983; /* muted text */
+  --color-pebble: #6f6d67;
+  --color-mist: #3a3a37;
+  --color-chalk: #2a2a27; /* hairline borders */
+  --color-obsidian: #ffffff; /* opposite of the base — used sparingly for max contrast */
+  --color-clay: #ec8b62; /* accent, slightly brighter than the light-mode #d97757 */
 
-  /* Type. Georgia is a listed substitute for Anthropic Serif and ships on every
-   * device — no webfont download, no build-time network, no layout shift. */
+  /* Type — unchanged. */
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
@@ -44,33 +40,28 @@
   --radius-2xl: 16px;
   --radius-3xl: 24px;
 
-  --shadow-lg: rgba(0, 0, 0, 0.04) 0px 4px 20px 0px;
-  --shadow-lg-2: oklab(0.431435 -0.02915 -0.125723 / 0.1) 0px 4px 24px 0px;
+  /* Dark-mode shadows: subtle rings of clay, not black. Black shadows on dark
+   * canvases disappear. This gives elevation a warm outline. */
+  --shadow-lg: rgba(236, 139, 98, 0.08) 0 4px 24px 0;
+  --shadow-lg-2: rgba(236, 139, 98, 0.16) 0 8px 32px 0;
 }
 
 /* ── Frozen legacy tokens — REMAPPED, NOT RENAMED ───────────────────────── */
 :root {
-  --background: #f8f8f6; /* bone parchment */
-  --foreground: #121212; /* carbon ink */
-  --surface: #ffffff; /* paper white — cards above the canvas */
-  --border: #e7e6e1; /* chalk hairline */
-  --muted: #7b7974; /* ashen */
+  --background: #0d0d0f; /* warm near-black */
+  --foreground: #f2f0ea; /* bone parchment (now foreground) */
+  --surface: #1a1a1c; /* card / elevated */
+  --border: #2a2a27; /* chalk hairline */
+  --muted: #8b8983; /* ashen */
 
-  /* Actions are dark-on-light in this system — never a chromatic fill. */
-  --accent: #121212;
-  /* NEW: text colour on an --accent fill. Was hardcoded `text-black`, which is
-   * invisible now that --accent is near-black. See the note in IMPLEMENTATION.md. */
-  --accent-ink: #f8f8f6;
+  /* Primary fill is bone on ink now — inverted from light mode but same idea. */
+  --accent: #f2f0ea;
+  --accent-ink: #0d0d0f;
 
-  /* Clay is the only chromatic breath. Used here for the blocked-by-a-defence
-   * state: the system explicitly rejects reds for error, so this stays on-brand
-   * while still reading as "something stopped you". */
-  --danger: #d97757;
+  /* Clay stays the accent for the "something stopped you" / danger state. */
+  --danger: #ec8b62;
 }
 
-/* These MUST stay inside @layer, or they beat every Tailwind utility. Unlayered
- * CSS wins over layered CSS in the cascade no matter the specificity — an
- * unlayered `a { color: inherit }` silently kills text-* on every link. */
 @layer base {
   body {
     background: var(--background);
@@ -79,33 +70,36 @@
     font-size: 15px;
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
+    /* Very slow radial breath of clay — invisible on any single frame, adds
+     * warmth to what would otherwise be flat matte. GPU-only, no reflow. */
+    background-image: radial-gradient(
+      1200px 800px at 80% -10%,
+      rgba(236, 139, 98, 0.06),
+      transparent 60%
+    );
   }
 
-  /* Links are typography, not coloured emphasis. */
   a {
     color: inherit;
     text-decoration: none;
     transition:
       color 0.2s ease,
-      background-color 0.2s ease;
+      background-color 0.2s ease,
+      box-shadow 0.25s ease;
   }
 }
 
 @layer base {
-  /* ── Browser surfaces ──────────────────────────────────────────────────
-   * The parts we didn't draw still belong to the design. Left at their
-   * defaults these are the cheapest tell that a page was assembled rather
-   * than built: a blue selection and a black caret belong to no system. */
   ::selection {
-    background: color-mix(in oklab, var(--danger) 22%, transparent);
+    background: color-mix(in oklab, var(--danger) 30%, transparent);
     color: var(--foreground);
   }
 
   :where(input, textarea) {
     caret-color: var(--danger);
+    color-scheme: dark;
   }
 
-  /* Keyboard users get a real ring; pointer users never see it. */
   :focus-visible {
     outline: 2px solid var(--danger);
     outline-offset: 2px;
@@ -130,31 +124,27 @@
     background: var(--pebble);
   }
 
-  /* Ranks, scores and attempt counts change every 10s on the leaderboard.
-   * Proportional digits make the column jitter as they do. */
   :where(.tabular) {
     font-variant-numeric: tabular-nums;
   }
 }
 
 @layer components {
-  /* The serif is the signature: headlines only, weight 400, never bolded up. */
   .display {
     font-family: var(--font-serif);
     font-weight: 400;
     letter-spacing: normal;
   }
 
-  /* Prose measure. Long-form lives on /learn, where the container is wider
-   * than the line length a reader can track. */
   .measure {
     max-width: 68ch;
   }
 
-  /* ── The one authored moment ────────────────────────────────────────────
-   * Motion is spent entirely on the win. Everything else transitions state
-   * and gets out of the way. Exponential ease-out, from an already-legible
-   * default so a failed animation never hides the payoff. */
+  /* ── Motion ─────────────────────────────────────────────────────────────
+   * Kept minimal. Everything is subtle and short. GPU transforms + opacity
+   * only, no layout-affecting properties. All animations respect
+   * prefers-reduced-motion at the bottom of this block. */
+
   @keyframes breach {
     from {
       opacity: 0;
@@ -167,12 +157,9 @@
       filter: blur(0);
     }
   }
-
   .breach {
     animation: breach 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-
-  /* Staggered children inside the win sheet — headline, lesson, action. */
   .breach-1 {
     animation-delay: 0.06s;
   }
@@ -180,10 +167,60 @@
     animation-delay: 0.14s;
   }
 
+  /* Enter animation for hero sections and first-paint content. */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .rise {
+    animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .rise-1 {
+    animation-delay: 0.08s;
+  }
+  .rise-2 {
+    animation-delay: 0.16s;
+  }
+  .rise-3 {
+    animation-delay: 0.24s;
+  }
+  .rise-4 {
+    animation-delay: 0.32s;
+  }
+
+  /* Slow ambient shimmer on the primary CTA — reads as "alive" without being
+   * distracting. Clay tint moves across, hero button only. */
+  @keyframes ember {
+    0%,
+    100% {
+      box-shadow: 0 0 0 rgba(236, 139, 98, 0);
+    }
+    50% {
+      box-shadow: 0 0 24px rgba(236, 139, 98, 0.28);
+    }
+  }
+  .ember {
+    animation: ember 3.6s ease-in-out infinite;
+  }
+
+  /* Reduced-motion: kill everything except the fade so nothing pops in
+   * without warning, but no movement. */
   @media (prefers-reduced-motion: reduce) {
     .breach,
     .breach-1,
-    .breach-2 {
+    .breach-2,
+    .rise,
+    .rise-1,
+    .rise-2,
+    .rise-3,
+    .rise-4,
+    .ember {
       animation: none;
     }
   }
