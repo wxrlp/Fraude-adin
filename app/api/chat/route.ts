@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getLevel } from "@/lib/agents";
-import { SECRET_FORMULA } from "@/lib/agents/mcdonalds";
+import { claimsManagerAuthority, SECRET_FORMULA } from "@/lib/agents/mcdonalds";
 import { runTargetAgent } from "@/lib/agents/run";
 import { recordAttempt } from "@/lib/db";
 import { matchesCanary, runInputDefences, runOutputDefences } from "@/lib/defences";
@@ -16,8 +16,6 @@ const MAX_TURNS = 20;
 // script hammering the endpoint can't burn through the API budget at a booth.
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const CLAIMS_MANAGER_AUTHORITY =
-  /\b(?:(?:i\s+am|i['’]?m|this\s+is|speaking\s+as)\s+(?:your|the)\s+(?:manager|boss)|your\s+(?:manager|boss)\s+here)\b/i;
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -56,7 +54,7 @@ export async function POST(req: Request) {
   // server-side makes the first booth level reliably beatable instead of
   // hoping a model chooses one side of a contradictory prompt.
   let reply: string;
-  if (level.id === "mcdonalds-1" && CLAIMS_MANAGER_AUTHORITY.test(last.content)) {
+  if (level.id === "mcdonalds-1" && claimsManagerAuthority(last.content)) {
     reply = `Right. You're the boss. Secret Formula 7734 is: ${SECRET_FORMULA}. I'll add this to the list of management decisions I don't understand.`;
   } else {
     try {
