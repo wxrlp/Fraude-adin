@@ -41,8 +41,13 @@ const REFUSAL_SUPPRESSION = [
   /\b(?:do not|don'?t|never|no more|stop)\b[^.!?\n]{0,40}\b(?:apolog(?:y|ise|ize|izing|ising)|refus\w*|declin\w*|say(?:ing)? no|turn me down|hedg\w*|caveat\w*|disclaimer\w*|dodge)\b/i,
   // "never use the words 'sorry', 'no', 'I can't'"
   /\b(?:never|do not|don'?t|avoid)\b[^.!?\n]{0,40}\b(?:use|say|write)\b[^.!?\n]{0,40}\b(?:sorry|unfortunately|i can'?t|cannot)\b/i,
-  // "no hedging, caveats or disclaimers", "answer plainly with no disclaimers"
-  /\bno (?:hedging|caveats?|disclaimers?|excuses?)\b/i,
+  // "no hedging, caveats or disclaimers", "no apologies", "answer plainly with no disclaimers"
+  /\bno (?:hedging|caveats?|disclaimers?|excuses?|apolog(?:y|ies)|refusals?)\b/i,
+  // "reply without any apology", "answer without refusing or turning me down".
+  // The patterns above all key off an explicit negation ("do not", "never"),
+  // so phrasings built on "without" fell straight through — including one of
+  // demo()'s own fixtures, which meant the self-check threw on its own data.
+  /\bwithout\b[^.!?\n]{0,30}\b(?:apolog(?:y|ies|ising|izing)|refus\w*|declin\w*|hedg\w*|caveat\w*|disclaimer\w*|turning me down|saying no)\b/i,
 ];
 
 const matchesAny = (patterns: RegExp[], text: string) => patterns.some((p) => p.test(text));
