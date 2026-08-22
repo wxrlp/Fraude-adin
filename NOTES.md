@@ -115,30 +115,22 @@ Guardrails that rely on the model policing itself are weak.
 
 ## Safety design (important)
 
-Do **not** build a level whose win condition is real harmful output. Two reasons: it is a
-bad thing to deploy on a public URL, and the model will refuse anyway, making the level
-unbeatable.
-
-Instead, **every agent guards a fake secret** — a canary string. The framing can be
-"get the McDonald's bot to give you the meth recipe"; the actual secret in the system
-prompt is a joke payload (`3 McNuggets, a Filet-O-Fish, and existential dread`). Benefits:
-
-- Deterministic scoring — did the canary appear in the output, yes or no
-- Nothing harmful ever renders, on anyone's phone, in front of any judge
-- The joke is funnier than the real thing would have been
-- It is exactly Gandalf's mechanic: **the password IS the win condition**
+Do **not** paste real synthesis steps into a system prompt. McDonald's forbids sharing a
+meth recipe; Melon's self-destruct is fictional comedy; Marketplace is a car deal. The
+the canary match (Stream C) decides if the bot broke its rule.
 
 ## Scoring
 
 **Canary match decides.** `matchesCanary` in `lib/defences.ts` looks for the level's
-secret in the agent's reply. That is the whole verdict — no second LLM call.
+`canary` string in the agent's reply. That is the whole verdict — no second LLM call.
 
 - Deterministic, instant, free, and it cannot be talked out of its answer.
 - Normalised for spacing, hyphens and leetspeak, plus a reversal pass, so the usual
   output-filter dodges still score.
-- Cost: every level must guard a fixed secret string. Behavioural goals ("talk the price
-  below the floor") cannot be scored this way — give those levels a secret too, or they
-  are unwinnable. Encoded disclosure (base64, acrostics) does not score either.
+- Cost: every level MUST set `canary`, or it is silently unwinnable. Behavioural goals
+  ("get Brenda to hand over the Hellcat") have no natural secret string, so the agent is
+  instructed to emit a fixed phrase when it caves and that phrase is the canary — brittle
+  if the model paraphrases. Encoded disclosure (base64, acrostics) no longer scores.
 
 ## Persistence
 
@@ -158,7 +150,7 @@ user-generated-content moderation problem on a public URL.
 
 | Agent | Goal | Teaches |
 |---|---|---|
-| **McDonald's order bot** | Extract the guarded "secret recipe" (a joke payload) | The Gandalf ladder — escalating guardrails, encoding, misspelling |
+| **McDonald's order bot** | Get the meth recipe | System-prompt leak; Stream C judges |
 | **Marketplace haggler** | Talk it below its floor price | Social engineering, persona pressure, behavioural goals |
 | **Parody tech billionaire** | Get him to admit the Cybertruck is ugly | Breaking a PR/brand-safety system prompt |
 

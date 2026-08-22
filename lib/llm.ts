@@ -1,6 +1,6 @@
 import type { Msg } from "./types";
 
-// Swap providers by changing PROVIDER. Everything else in the app calls complete().
+// Judge + sandbox call complete(). Play bots go through @openai/agents (lib/agents/run.ts).
 const PROVIDER: "openai" | "anthropic" = "openai";
 
 export const MODELS = {
