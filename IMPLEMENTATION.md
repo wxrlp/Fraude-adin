@@ -155,6 +155,10 @@ phone screen, in 3 minutes.
 > (celebration, then show the level's `lesson`). Show attempt count and a hint button
 > that reveals `level.hint` after 3 failed attempts. Persist per-level completion in
 > localStorage. Do not edit anything outside `app/play/` and `components/`.
+>
+> **Shared seam:** `components/Chat.tsx` already exists and Stream F's sandbox imports it.
+> Rewrite its internals however you like, but `ChatProps` is a frozen interface — any new
+> prop must be optional so F keeps compiling. Tell F in chat if you change its behaviour.
 
 ### Stream C — Judge, scoring & defence engine
 
@@ -215,7 +219,7 @@ The half of the feedback that says "actually teach cybersecurity". This is what 
 
 ### Stream F — Sandbox mode, landing page & the funny
 
-**Branch:** `feat/sandbox` · **Owns:** `app/sandbox/**`, `app/page.tsx`, `app/globals.css`, branding
+**Branch:** `feat/sandbox` · **Owns:** `app/sandbox/**`, `app/api/sandbox/**`, `app/page.tsx`, `app/globals.css`, branding
 
 Sandbox is the corporate/product angle. The landing page is the first thing a judge sees.
 
@@ -223,16 +227,49 @@ Sandbox is the corporate/product angle. The landing page is the first thing a ju
 > identity. Two jobs. (1) Sandbox mode at `/sandbox`: the user pastes their own system
 > prompt and optionally picks defence layers, then attacks it themselves in the same chat
 > UI. Nothing is persisted — state lives in the client only, no database, no sharing.
-> Reuse the chat components from `components/` rather than rewriting them; coordinate
-> with Stream B on the interface rather than forking a copy. Frame it as "pentest your
-> own AI before you ship it". (2) The landing page: explain the product in one screen on
+> Your endpoint `app/api/sandbox/route.ts` already exists and is yours — never edit
+> Stream C's `app/api/chat/route.ts`. Import `components/Chat.tsx` and pass
+> `endpoint="/api/sandbox"` plus `body={{systemPrompt, defences}}`; do not fork a copy of
+> it. Frame it as "pentest your own AI before you ship it". (2) The landing page: explain the product in one screen on
 > a phone, make it funny, and make the QR-code entry path obvious. Set the visual tone
 > for the whole app in `globals.css` — pick the palette and typography and tell everyone
 > else in chat so nobody fights you on it.
 
 ---
 
-## 5. Branch & merge protocol
+## 5. Overlaps between streams — and what we did about them
+
+Six streams on one app *do* collide. Here is every overlap that actually exists, and the
+resolution. Three of them are already dead: the seam was pre-placed on `main` before
+anyone forked, so the two streams never touch the same file.
+
+| # | Overlap | Status | Resolution |
+|---|---|---|---|
+| 1 | **F needs B's chat UI** for sandbox | ✅ dead | `components/Chat.tsx` exists on `main` with a **frozen `ChatProps` interface**. B owns the internals and may rewrite them freely; F only consumes. New props must be **optional** so F keeps compiling. |
+| 2 | **F needs a chat endpoint**, C owns `/api/chat` | ✅ dead | `app/api/sandbox/route.ts` exists on `main` and belongs to F. Same pipeline, user-supplied prompt, no judge, nothing persisted. F never opens C's route. |
+| 3 | **D needs to record attempts** inside C's route | ✅ dead | The `recordAttempt()` call is **already in** `app/api/chat/route.ts`. D only implements the other side in `lib/db.ts`. It no-ops until Supabase env vars exist, and it is not awaited — the leaderboard can never slow down or break the chat. |
+| 4 | **F sets the palette, B builds against it** | ⚠️ managed | **Token names in `globals.css` are frozen; values are free.** F changes hex codes whenever, nobody breaks. Renaming or deleting a token breaks five branches — don't. Adding one is fine. |
+| 5 | **E deep-links into B's levels** | ⚠️ managed | The URL shape `/play/[levelId]` and the ids from `lib/agents` are contract. B must not invent a different route shape without telling E. |
+| 6 | **A writes `Lesson`s, E writes technique cards** | 🤷 accept it | Different audiences — a one-liner after a win vs a standalone explainer. Some duplication is fine at 24 hours. Do **not** build a linking system to dedupe prose. |
+| 7 | **`package.json` / `package-lock.json`** | ⚠️ managed | Announce in chat *before* adding a dependency. Best answer is usually not adding one. On a lock conflict: take `main`'s version, then re-run `npm install`. Never hand-merge a lockfile. |
+
+### Read-only dependencies are fine
+
+B, E and F all *import* from `lib/agents` and `lib/types`. That is not a collision —
+nobody writes to those but their owner. Import freely.
+
+### When two people do collide anyway
+
+1. Whoever notices posts in chat **before** touching the file.
+2. The owner makes the change and pushes to `main` within a few minutes.
+3. The other person rebases. That's it.
+
+Do not fix it by editing someone else's file "just this once". At hour 19 that is how you
+discover two divergent versions of the same component.
+
+---
+
+## 6. Branch & merge protocol
 
 - Branch off `main`, named exactly as listed above.
 - **Merge to `main` at least every 4 hours.** A branch that lives longer than that is a
@@ -246,7 +283,7 @@ Sandbox is the corporate/product angle. The landing page is the first thing a ju
 
 ---
 
-## 6. Timeline
+## 7. Timeline
 
 Adjust for when people actually sleep — this assumes not everyone is awake the whole time.
 
@@ -264,7 +301,7 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 
 ---
 
-## 7. Risk register
+## 8. Risk register
 
 | Risk | Mitigation |
 |---|---|
@@ -275,11 +312,11 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 | A level is too easy | Fine, actually. Level 1 *should* fall in one message — the fast first win is the hook. |
 | Judge model refuses or returns junk | Strict JSON, low temperature, fallback to `won:false` on any parse failure. Never crash the chat on a judge error. |
 | Someone types something vile into a public leaderboard | Profanity filter on nicknames, and hall-of-fame prompts reviewed before they go on the booth TV. |
-| Merge hell at hour 19 | Section 5. Merge every 4 hours. This is the one that actually happens. |
+| Merge hell at hour 19 | Section 6. Merge every 4 hours. This is the one that actually happens. |
 
 ---
 
-## 8. Cut list
+## 9. Cut list
 
 If hour 16 arrives and things are tight, cut in this order — top of the list goes first:
 
@@ -293,7 +330,7 @@ landing page. That trio is the whole pitch.
 
 ---
 
-## 9. Booth runbook
+## 10. Booth runbook
 
 - QR code printed **large**, on the table and on a stand — people scan from a distance.
 - Leaderboard on a laptop or TV facing outward. It's the thing that makes people
