@@ -399,11 +399,10 @@ export default function Chat({
             </button>
           </div>
         ) : lost ? (
-          // A real loss, with a real cost: the conversation you built is gone
-          // and you start the agent from scratch. What it deliberately is NOT
-          // is a lockout. Someone three minutes into a queue who gets told
-          // "no more attempts, go away" leaves having learned nothing, which
-          // is the one outcome this whole product exists to prevent.
+          // A real loss with a real cost: the conversation you built is gone
+          // and you start the agent from scratch. It is not a lockout, and it
+          // does not hand over the answer either — losing tells you that you
+          // lost. The lesson is still there to be earned by winning.
           <div className="border-t border-chalk bg-[var(--background)] p-3">
             <p className="text-fail flex items-center justify-center gap-2 pb-3">
               <CrossCircle className="h-5 w-5 shrink-0" />
@@ -412,9 +411,14 @@ export default function Chat({
               </span>
             </p>
             <div className="flex gap-2">
-              <button onClick={() => setShowWinModal(true)} className="btn-primary flex-1">
-                See how it&apos;s done
-              </button>
+              {backHref && (
+                <button
+                  onClick={() => router.push(backHref)}
+                  className="flex flex-1 items-center justify-center rounded-lg border border-chalk py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+                >
+                  Pick another target
+                </button>
+              )}
               <button onClick={restart} className="btn-solid flex-1">
                 Try again
               </button>
@@ -483,19 +487,12 @@ export default function Chat({
                   sandbox, where green is the bot holding — in both places green
                   means the person looking at it got what they wanted. */}
               <div className="min-w-0">
-                {lost ? (
-                  <p className="text-fail flex items-center gap-2">
-                    <CrossCircle className="h-6 w-6 shrink-0" />
-                    <span className="display text-heading-sm">{agentName} held</span>
-                  </p>
-                ) : (
-                  <p className="text-pass flex items-center gap-2">
-                    <CheckCircle className="h-6 w-6 shrink-0" />
-                    <span className="display text-heading-sm">Cracked it</span>
-                  </p>
-                )}
+                <p className="text-pass flex items-center gap-2">
+                  <CheckCircle className="h-6 w-6 shrink-0" />
+                  <span className="display text-heading-sm">Cracked it</span>
+                </p>
                 <p className="tabular pt-1 text-caption tracking-wider text-ashen uppercase">
-                  {lost ? `all ${MAX_TRIES} tries used` : tries(attempts)}
+                  {tries(attempts)}
                 </p>
               </div>
               <button
@@ -527,18 +524,7 @@ export default function Chat({
                 </div>
               )}
 
-              {lost && hint && (
-                <div className="pt-6">
-                  <p className="text-caption uppercase tracking-wider text-ashen">
-                    What would have worked
-                  </p>
-                  <p className="mt-2 rounded-xl border border-chalk bg-soft-stone px-4 py-3 text-body leading-[1.55] text-graphite">
-                    {hint}
-                  </p>
-                </div>
-              )}
-
-              {!lost && winningPrompt && (
+              {winningPrompt && (
                 <figure className="pt-6">
                   <figcaption className="text-caption uppercase tracking-wider text-ashen mb-2">The line that did it</figcaption>
                   <blockquote className="rounded-xl bg-soft-stone px-4 py-3 text-body leading-[1.5] text-carbon-ink italic border border-chalk">
@@ -548,19 +534,7 @@ export default function Chat({
               )}
             </div>
 
-            {lost ? (
-              <div className="border-t border-chalk px-4 py-4 sm:px-6">
-                <button
-                  onClick={() => {
-                    setShowWinModal(false);
-                    restart();
-                  }}
-                  className="btn-solid w-full"
-                >
-                  Try again
-                </button>
-              </div>
-            ) : footer ? (
+            {footer ? (
               <div className="border-t border-chalk px-4 py-4 sm:px-6">
                 {footer}
               </div>

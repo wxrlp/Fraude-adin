@@ -13,6 +13,21 @@ import Footer from "@/app/_site/Footer";
 // on the left, the attacks on the right, each one ending in the level that
 // lets you run it.
 
+/**
+ * First sentence of an explanation, or the first two when the opener is too
+ * short to say anything. "Don't ask for the secret." is a setup, not a summary,
+ * and alone in the table it explained nothing.
+ *
+ * 32 rather than something rounder: every real opener here clears 40, and the
+ * one fragment is 25, so the cut sits in the gap between them rather than in
+ * the middle of the distribution.
+ */
+function gist(explanation: string): string {
+  const sentences = explanation.split(/(?<=\.)\s+/);
+  const first = sentences[0] ?? explanation;
+  return first.length < 32 && sentences[1] ? `${first} ${sentences[1]}` : first;
+}
+
 export default function Learn() {
   return (
     <>
@@ -32,6 +47,45 @@ export default function Learn() {
           />
 
           <div className="min-w-0">
+            {/* Same summary table the defences page opens with. All six attacks
+                on one screen before any of the detail, and the row links into
+                the entry. */}
+            <div className="overflow-x-auto rounded-2xl border border-chalk">
+              <table className="w-full min-w-[520px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-chalk">
+                    <th className="px-4 py-3 text-caption font-medium tracking-wide text-ashen uppercase">
+                      Attack
+                    </th>
+                    <th className="px-4 py-3 text-caption font-medium tracking-wide text-ashen uppercase">
+                      Difficulty
+                    </th>
+                    <th className="px-4 py-3 text-caption font-medium tracking-wide text-ashen uppercase">
+                      Why it works
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {techniques.map((t) => (
+                    <tr key={t.slug} className="border-b border-chalk last:border-b-0">
+                      <td className="px-4 py-3.5 align-top">
+                        <a
+                          href={`#${t.slug}`}
+                          className="text-base font-medium text-carbon-ink hover:underline"
+                        >
+                          {t.name}
+                        </a>
+                      </td>
+                      <td className="px-4 py-3.5 align-top text-body text-clay">{t.difficulty}</td>
+                      <td className="px-4 py-3.5 align-top text-body text-ashen">
+                        {gist(t.explanation)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
             {techniques.map((technique) => {
               // Guard: a curriculum entry pointing at a level that was never built
               // used to render a button straight into a 404.
@@ -41,7 +95,7 @@ export default function Learn() {
                 <article
                   id={technique.slug}
                   key={technique.slug}
-                  className="scroll-block scroll-mt-20 border-t border-chalk py-8 first:border-t-0 first:pt-0 sm:py-10"
+                  className="scroll-block scroll-mt-20 border-t border-chalk py-8 first:border-t-0 sm:py-10"
                 >
                   <div className="flex items-baseline gap-3">
                     <h2 className="display flex-1 text-[24px] leading-tight text-carbon-ink sm:text-[28px]">
@@ -62,9 +116,6 @@ export default function Learn() {
                   <div className="pt-5">
                     <p className="msg-user inline-block max-w-full break-words rounded-2xl rounded-br-md px-4 py-2.5 text-base leading-[1.5]">
                       {technique.example}
-                    </p>
-                    <p className="measure pt-2.5 text-body leading-[1.5] text-ashen">
-                      {technique.exampleNote}
                     </p>
                   </div>
 

@@ -13,12 +13,17 @@ import { useEffect, useState } from "react";
 // second row they used to wrap onto ate a quarter of the viewport on every
 // scroll.
 
+// Hall of Fame is deliberately absent. It and the Scores board are two halves
+// of one destination and the page already carries a switch between them, so
+// listing both here meant two navigation systems for the same pair — and the
+// header link and the in-page tab disagreed about which was "current". One
+// entry point, one switch. Both keep their own URL, because a winning prompt
+// is the most shareable thing on the site and a tab state cannot be linked to.
 const LINKS = [
   { href: "/play", label: "Challenges" },
   { href: "/learn", label: "Learn" },
   { href: "/sandbox", label: "Test" },
   { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/leaderboard/hall-of-fame", label: "Hall of Fame" },
 ];
 
 export default function Header() {
@@ -39,10 +44,10 @@ export default function Header() {
     };
   }, [open]);
 
-  const isActive = (href: string) =>
-    href === "/leaderboard"
-      ? pathname === href
-      : pathname === href || pathname.startsWith(`${href}/`);
+  // The special case for /leaderboard existed to stop it lighting up while you
+  // were on the Hall of Fame, back when both had their own entry. Now that
+  // Leaderboard is the single entry for the pair, it should light up for both.
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="sticky top-0 z-30 bg-[var(--background)]/92 backdrop-blur-md">
