@@ -3,7 +3,7 @@ import { AGENTS } from "@/lib/agents";
 const ITEMS = [
   {
     title: "Pick a target",
-    body: " agents, each guarding something it was told to protect. None of them are real, and none of the secrets are dangerous.",
+    body: `${AGENTS.length} agents, each guarding something it was told to protect. None of them are real, and none of the secrets are dangerous.`,
   },
   {
     title: "Talk it out",
@@ -24,7 +24,7 @@ export default function Features() {
     <section className="mx-auto max-w-[1200px] px-5 py-14 sm:px-6 sm:py-18">
       <div className="grid gap-4 md:grid-cols-4">
         {ITEMS.map((item, i) => (
-          <div key={item.title} className="scroll-block flex flex-col rounded-2xl border border-chalk bg-paper-white p-5 sm:p-6 shadow-sm transition-shadow hover:shadow-md" style={{ animationDelay: \\s\ }}>
+          <div key={item.title} className="scroll-block flex flex-col rounded-2xl border border-chalk bg-paper-white p-5 sm:p-6 shadow-sm transition-shadow hover:shadow-md" style={{ animationDelay: `${i * 0.04}s` }}>
             <span className="mb-4 flex h-8 w-8 items-center justify-center rounded-full bg-soft-stone text-sm font-semibold text-carbon-ink border border-chalk">
               {i + 1}
             </span>
