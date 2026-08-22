@@ -27,20 +27,14 @@ const ITEMS = [
 export default function Features() {
   return (
     <section className="mx-auto max-w-[1200px] px-5 py-14 sm:px-6 sm:py-18">
-      <ol className="grid gap-8 md:grid-cols-4 md:gap-6">
+      <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
         {ITEMS.map((item, i) => (
-          <li key={item.title} className="scroll-block" style={{ animationDelay: `${i * 0.04}s` }}>
-            <div className="flex items-center gap-3 md:block">
-              <span className="tabular text-caption font-medium tracking-[0.12em] text-clay">
-                STEP {i + 1}
-              </span>
-              <span className="h-px flex-1 bg-chalk md:mt-3 md:block md:w-full" />
-            </div>
-            <p className="pt-4 text-base font-medium text-carbon-ink md:text-lg">{item.title}</p>
-            <p className="pt-2 text-body leading-[1.55] text-graphite">{item.body}</p>
-          </li>
+          <div key={item.title} className="scroll-block rounded-2xl border border-chalk bg-paper-white p-6 sm:p-8" style={{ animationDelay: `${i * 0.04}s` }}>
+            <h3 className="text-xl font-medium text-carbon-ink">{item.title}</h3>
+            <p className="pt-3 text-body leading-[1.55] text-graphite">{item.body}</p>
+          </div>
         ))}
-      </ol>
+      </div>
     </section>
   );
 }

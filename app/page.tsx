@@ -58,7 +58,7 @@ export default function Home() {
               {/* Hero action is the outlined primary (accent = line + glow),
                   bumped to btn-lg. The header keeps the only .btn-solid so
                   the two don't compete on the same screen. */}
-              <Link href="/play" className="btn-primary btn-lg ember">
+              <Link href="/play" className="btn-solid btn-lg">
                 Start challenges
               </Link>
               <Link href="/learn" className="btn-primary btn-lg">
@@ -92,7 +92,7 @@ export default function Home() {
               {AGENTS.map((agent, i) => (
                 <li
                   key={agent.id}
-                  className="scroll-block w-full min-w-0 md:w-[calc((100%-2rem)/3)]"
+                  className="scroll-block flex flex-col w-full min-w-0 md:w-[calc((100%-2rem)/3)]"
                   style={{ animationDelay: `${0.05 * i}s` }}
                 >
                   <AgentCard agent={agent} level={levelsFor(agent.id)[0]} href="/play" />

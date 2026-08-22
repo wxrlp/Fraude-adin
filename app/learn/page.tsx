@@ -72,7 +72,7 @@ export default function Learn() {
                       screen uses — so the example reads as something you send,
                       not as a pull-quote. */}
                   <div className="pt-5">
-                    <p className="msg-user inline-block max-w-full rounded-2xl rounded-br-md px-4 py-2.5 text-base leading-[1.5]">
+                    <p className="msg-user inline-block max-w-full break-words rounded-2xl rounded-br-md px-4 py-2.5 text-base leading-[1.5]">
                       {technique.example}
                     </p>
                     <p className="measure pt-2.5 text-body leading-[1.5] text-ashen">
@@ -82,7 +82,7 @@ export default function Learn() {
 
                   {level && (
                     <Link
-                      href={`/play/${level.id}`}
+                      href="/play"
                       className="group mt-5 inline-flex items-center gap-2 text-base font-medium text-clay transition-colors hover:text-carbon-ink"
                     >
                       Try it on {level.name}

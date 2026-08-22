@@ -25,12 +25,16 @@ export default function Play() {
   // Clicking a locked card should answer "so what do I do instead" — it rings
   // the card you need and brings it into view, then lets go.
   const [highlight, setHighlight] = useState<string | null>(null);
-  function point(agentId: string) {
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  
+  function point(agentId: string, blockerName: string) {
     setHighlight(agentId);
+    setToastMessage(`Crack ${blockerName} first to proceed`);
     document
       .getElementById(`agent-${agentId}`)
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
     window.setTimeout(() => setHighlight(null), 2000);
+    window.setTimeout(() => setToastMessage(null), 3000);
   }
 
   const total = allLevels().length;
@@ -42,14 +46,14 @@ export default function Play() {
   // A card is locked until every agent before it in the roster is cracked, and
   // the badge names the one you actually have to do next.
   const blockedBy = (index: number) =>
-    AGENTS.slice(0, index).find((a) => !completedAgent(a.id));
+    index > 0 && !completedAgent(AGENTS[index - 1].id) ? AGENTS[index - 1] : undefined;
 
   return (
     <>
       <Header />
 
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
-        <PageHeader title="Choose your target" subtitle="Pick an agent. Get its secret." />
+        <PageHeader title="Choose your target" subtitle="Pick an agent. Get its secret. Start by finding a vulnerability to exploit." />
 
         <NicknameGate>
         <ul className="flex flex-wrap justify-center gap-4 pt-9">
@@ -75,13 +79,19 @@ export default function Play() {
                   locked={locked}
                   unlockMessage={unlockMessage}
                   highlighted={highlight === agent.id}
-                  onLockedClick={() => blocker && point(blocker.id)}
+                  onLockedClick={() => blocker && point(blocker.id, blocker.name)}
                 />
               </li>
             );
           })}
         </ul>
         </NicknameGate>
+
+        {toastMessage && (
+          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 rounded-full border border-chalk bg-paper-white px-6 py-3 text-sm font-medium text-carbon-ink shadow-lg animate-in slide-in-from-bottom-5">
+            {toastMessage}
+          </div>
+        )}
 
         {done === total && total > 0 && (
           <div className="breach mt-10 rounded-2xl border border-chalk bg-paper-white px-6 py-7">

@@ -18,7 +18,7 @@ const LINKS = [
   { href: "/learn", label: "Learn" },
   { href: "/sandbox", label: "Test" },
   { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/leaderboard/hall-of-fame", label: "Hall of fame" },
+  { href: "/leaderboard/hall-of-fame", label: "Hall of Fame" },
 ];
 
 export default function Header() {
@@ -49,7 +49,7 @@ export default function Header() {
       <div className="mx-auto flex min-h-14 max-w-[1200px] items-center gap-x-3 px-4 py-2 sm:px-6 sm:py-3">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 text-carbon-ink"
+          className="flex shrink-0 items-center gap-2 text-carbon-ink -mt-1"
           aria-label="Fraude, home"
         >
           <Image

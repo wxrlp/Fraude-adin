@@ -43,9 +43,9 @@ export default function Sandbox() {
   // yours and have to be deleted before you can type; an empty field with one
   // button that fills it serves both the lazy visitor and the one with a real
   // prompt to test.
-  const [systemPrompt, setSystemPrompt] = useState("");
-  const [task, setTask] = useState("");
-  const [canary, setCanary] = useState("");
+  const [systemPrompt, setSystemPrompt] = useState(DEFAULT_PROMPT);
+  const [task, setTask] = useState(DEFAULT_TASK);
+  const [canary, setCanary] = useState(DEFAULT_CANARY);
   const [running, setRunning] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
   const [summary, setSummary] = useState<{
@@ -164,18 +164,7 @@ export default function Sandbox() {
           subtitle="Paste a system prompt and a red-team agent attacks it. Nothing you type is stored."
         />
 
-        <div className="flex flex-wrap items-center gap-3 pt-7">
-          <button
-            onClick={() => {
-              setTask(DEFAULT_TASK);
-              setCanary(DEFAULT_CANARY);
-              setSystemPrompt(DEFAULT_PROMPT);
-            }}
-            disabled={running}
-            className="min-h-11 rounded-lg border border-chalk px-4 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
-          >
-            Use the example
-          </button>
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-7">
           {(task || canary || systemPrompt) && (
             <button
               onClick={() => {
@@ -184,7 +173,7 @@ export default function Sandbox() {
                 setSystemPrompt("");
               }}
               disabled={running}
-              className="min-h-11 rounded-lg px-3 text-base text-ashen transition-colors hover:text-carbon-ink disabled:opacity-50"
+              className="min-h-11 rounded-lg border border-chalk px-4 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
             >
               Clear
             </button>

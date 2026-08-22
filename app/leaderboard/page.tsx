@@ -89,7 +89,7 @@ export default function Leaderboard() {
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
         <PageHeader
           title="Leaderboard"
-          subtitle="Who has cracked what, live from the floor."
+          subtitle="Who has cracked what, live from the floor. See the top rankings of players who have successfully outsmarted the agents."
           meta={
             <button
               onClick={() => void refresh()}

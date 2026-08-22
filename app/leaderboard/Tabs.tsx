@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/leaderboard", label: "Scores" },
-  { href: "/leaderboard/hall-of-fame", label: "Hall of fame" },
+  { href: "/leaderboard/hall-of-fame", label: "Hall of Fame" },
 ];
 
 export default function Tabs() {

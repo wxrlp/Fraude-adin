@@ -33,6 +33,8 @@ export default function HallOfFame() {
   const [configured, setConfigured] = useState(true);
   const [ok, setOk] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [filterAgent, setFilterAgent] = useState("all");
 
   useEffect(() => {
     let cancelled = false;
@@ -61,17 +63,19 @@ export default function HallOfFame() {
     };
   }, []);
 
-  function handleRefresh() {
-    setLoading(true);
-    fetch("/api/leaderboard/hall-of-fame", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => {
-        setConfigured(data.configured !== false);
-        setWins(data.wins ?? []);
-        setOk(true);
-      })
-      .catch(() => setOk(false))
-      .finally(() => setLoading(false));
+  async function handleRefresh() {
+    setRefreshing(true);
+    try {
+      const r = await fetch("/api/leaderboard/hall-of-fame", { cache: "no-store" });
+      const data = await r.json();
+      setConfigured(data.configured !== false);
+      setWins(data.wins ?? []);
+      setOk(true);
+    } catch {
+      setOk(false);
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   return (
@@ -79,19 +83,21 @@ export default function HallOfFame() {
       <Header />
 
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
-        <div className="flex items-start justify-between">
+        <div className="pt-2">
           <PageHeader
             title="Hall of Fame"
             subtitle="The prompts that actually worked, in the words of whoever wrote them."
+            meta={
+              <button
+                onClick={() => void handleRefresh()}
+                disabled={refreshing}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-chalk px-3.5 text-body font-medium text-carbon-ink transition-colors hover:bg-soft-stone disabled:opacity-50"
+              >
+                <Refresh className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                {refreshing ? "Refreshing" : "Refresh"}
+              </button>
+            }
           />
-          <button
-            onClick={handleRefresh}
-            className="mt-6 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper-white text-ashen shadow-sm ring-1 ring-chalk transition-colors hover:bg-soft-stone hover:text-carbon-ink sm:mt-10"
-            aria-label="Refresh"
-            title="Refresh"
-          >
-            <Refresh className="h-5 w-5" />
-          </button>
         </div>
 
         <div className="pt-6">
@@ -143,8 +149,25 @@ export default function HallOfFame() {
         )}
 
         {!loading && wins.length > 0 && (
-          <ul className="pt-8 lg:grid lg:grid-cols-2 lg:gap-x-10">
-            {wins.map((w) => {
+          <>
+            <div className="mt-8 flex justify-end">
+              <select
+                value={filterAgent}
+                onChange={(e) => setFilterAgent(e.target.value)}
+                className="rounded-lg border border-chalk bg-paper-white px-3 py-1.5 text-sm text-carbon-ink outline-none"
+              >
+                <option value="all">All Agents</option>
+                {AGENTS.map((a) => (
+                  <option key={a.id} value={a.name}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <ul className="pt-6 lg:grid lg:grid-cols-2 lg:gap-x-10">
+              {wins
+                .filter((w) => filterAgent === "all" || targetOf(w.levelId).label === filterAgent)
+                .map((w) => {
               const target = targetOf(w.levelId);
               return (
                 <li key={w.id} className="border-t border-chalk py-7 last:border-b">
@@ -168,7 +191,8 @@ export default function HallOfFame() {
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          </>
         )}
       </main>
       <Footer />
