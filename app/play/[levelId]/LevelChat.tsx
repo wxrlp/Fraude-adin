@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import AgentMark from "@/components/AgentMark";
 import Chat, { ChatBack } from "@/components/Chat";
 import { ArrowRight } from "@/components/Icon";
 import { isSolved, markSolved } from "@/components/progress";
@@ -44,7 +45,7 @@ export default function LevelChat({
     <Chat
       title={level.name}
       goal={level.goal}
-      avatar={agent.emoji}
+      avatar={<AgentMark mark={agent.mark} className="h-[18px] w-[18px]" />}
       profileImage={agent.id === "billionaire" ? melonPhoto : undefined}
       subject={agent.name}
       body={{ levelId: level.id }}

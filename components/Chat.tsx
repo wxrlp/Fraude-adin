@@ -24,7 +24,7 @@ export interface ChatProps {
   footer?: React.ReactNode; // rendered in the win sheet (e.g. next level)
   onResponse?: (r: ChatResponse) => void;
   onWin?: (r: ChatResponse) => void;
-  avatar?: string; // agent emoji, rendered as identity with an accessible name
+  avatar?: React.ReactNode; // agent mark, rendered as identity with an accessible name
   profileImage?: StaticImageData; // optional photographic identity for a play agent
   subject?: string; // who you are talking to, when it differs from the title
   learnReference?: boolean; // desktop play chat can open curriculum beside the conversation
@@ -124,10 +124,10 @@ export default function Chat({
   }
 
   return (
-    <div className="flex h-dvh justify-center bg-bone-parchment">
+    <div className="flex h-dvh justify-center bg-[var(--background)]">
       <div className="flex h-full w-full justify-center">
       <div className="flex h-full w-full max-w-[620px] flex-col border-chalk sm:border-x">
-        <header className="flex items-center gap-3 border-b border-chalk bg-bone-parchment/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
+        <header className="flex items-center gap-3 border-b border-chalk bg-[var(--background)]/90 px-3 py-2.5 backdrop-blur-sm sm:px-4">
           {back}
           {profileImage ? (
             <Image
@@ -139,7 +139,7 @@ export default function Chat({
             />
           ) : avatar ? (
             <span
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-soft-stone text-[18px]"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-soft-stone text-graphite"
               role="img"
               aria-label={subject ?? title}
             >
@@ -161,7 +161,7 @@ export default function Chat({
               aria-controls="chat-learn-reference"
               className={`hidden shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors lg:flex ${
                 showLearn
-                  ? "bg-carbon-ink text-bone-parchment"
+                  ? "bg-carbon-ink text-[var(--background)]"
                   : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
               }`}
             >
@@ -274,7 +274,7 @@ export default function Chat({
             {footer && <div className="breach breach-2 pt-5">{footer}</div>}
           </div>
         ) : (
-          <div className="flex gap-2 border-t border-chalk bg-bone-parchment p-3">
+          <div className="flex gap-2 border-t border-chalk bg-[var(--background)] p-3">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}

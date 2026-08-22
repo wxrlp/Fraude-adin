@@ -15,8 +15,8 @@ export default function Footer() {
       <div className="mx-auto max-w-[1200px]">
         <p className="display text-heading-sm text-bone-parchment">Fraude</p>
         <p className="max-w-md pt-2 text-body text-pebble">
-          A sacrificial AI you are allowed to attack. Every agent here is fake, every
-          secret is a joke, and every failure is a real one you will meet in production.
+          A sacrificial AI you are allowed to attack, built so the lesson costs
+          nothing the first time you learn it.
         </p>
         <p className="pt-8 text-[12px] font-medium tracking-wide text-pebble uppercase">
           Team

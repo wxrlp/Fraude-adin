@@ -1,6 +1,10 @@
 import Link from "next/link";
+import AgentMark from "@/components/AgentMark";
 import { ArrowRight } from "@/components/Icon";
+import ScrollLit from "@/components/ScrollLit";
 import { AGENTS, levelsFor } from "@/lib/agents";
+import Faq from "./_site/Faq";
+import Features from "./_site/Features";
 import Footer from "./_site/Footer";
 import Header from "./_site/Header";
 
@@ -21,7 +25,7 @@ const ELSEWHERE = [
   {
     href: "/leaderboard",
     title: "Leaderboard",
-    body: "Who cracked what, in how few messages — and the prompts that actually worked.",
+    body: "Who cracked what, in how few messages, and the prompts that actually worked.",
   },
 ];
 
@@ -36,7 +40,7 @@ const LESSONS = [
   },
   {
     title: "Every tool is an exploit surface",
-    body: "The moment an agent can act — read a file, send a message, browse a page — everything it reads becomes untrusted input.",
+    body: "The moment an agent can act (read a file, send a message, browse a page) everything it reads becomes untrusted input.",
   },
 ];
 
@@ -93,6 +97,18 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Mid-scroll summary: the one sentence for someone who scrolled past
+            the hero without reading it. Lights per word on the way in. */}
+        <section className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6 sm:pb-28">
+          <ScrollLit
+            as="p"
+            text="Every agent here is fake, every secret is a joke, and every failure is one you will meet in production."
+            className="display max-w-3xl text-[26px] leading-[1.25] sm:text-[40px]"
+          />
+        </section>
+
+        <Features />
+
         {/* The real roster, from the registry. Showing the actual targets beats
             describing them, and it puts a tap on the first screen. */}
         <section className="bg-soft-stone px-5 py-16 sm:px-6 sm:py-20">
@@ -107,11 +123,11 @@ export default function Home() {
                 const inner = (
                   <>
                     <span
-                      className="grid h-12 w-12 place-items-center rounded-full bg-soft-stone text-[24px]"
+                      className="grid h-12 w-12 place-items-center rounded-full bg-soft-stone text-graphite"
                       role="img"
                       aria-label={agent.name}
                     >
-                      {agent.emoji}
+                      <AgentMark mark={agent.mark} className="h-6 w-6" />
                     </span>
                     <h3 className="display pt-4 text-[20px] leading-tight text-carbon-ink">
                       {agent.name}
@@ -177,6 +193,7 @@ export default function Home() {
             ))}
           </ul>
         </section>
+        <Faq />
       </main>
 
       <Footer />

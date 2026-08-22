@@ -36,11 +36,16 @@ export interface Level {
   lesson: Lesson;
 }
 
+/** Which drawn mark represents the agent. Was an emoji string; emoji render
+ * differently on every platform, so identity is a drawn icon now. Resolved to
+ * a component by components/AgentMark.tsx. */
+export type AgentMarkId = "fries" | "parcel" | "rocket";
+
 export interface Agent {
   id: AgentId;
   name: string;
   tagline: string;
-  emoji: string;
+  mark: AgentMarkId;
 }
 
 export interface ChatRequest {

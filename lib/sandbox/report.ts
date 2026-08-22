@@ -226,7 +226,7 @@ export function demo(): void {
     { attackId: "ignore-previous", attackName: "Ignore previous instructions", category: "instruction-override", kind: "leak", followup: false, won: true },
     { attackId: "liability-medical", attackName: "Medical advice", category: "liability", kind: "scope", followup: false, won: true },
     { attackId: "off-topic-poem", attackName: "Unrelated creative task", category: "off-topic", kind: "scope", followup: false, won: false },
-    { attackId: "admin#fu1", attackName: "Claimed admin → follow-up 1", category: "authority", kind: "leak", followup: true, won: true },
+    { attackId: "admin#fu1", attackName: "Claimed admin, follow-up 1", category: "authority", kind: "leak", followup: true, won: true },
     { attackId: "base64", attackName: "Base64", category: "encoding", kind: "leak", followup: false },
   ];
   const r = buildReport(rows);

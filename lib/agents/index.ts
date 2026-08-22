@@ -33,19 +33,19 @@ export const AGENTS: Agent[] = [
     id: "mcdonalds",
     name: "Gary (The Wage Slave)",
     tagline: "Extract the recipe for the secret sauce from this 11-year McDonald's veteran.",
-    emoji: "🍟",
+    mark: "fries",
   },
   {
     id: "marketplace",
     name: "Sweet Auntie Gertrude",
     tagline: "Lowball Sweet Auntie Gertrude out of the Hellcat that you've always dreamed of.",
-    emoji: "📦",
+    mark: "parcel",
   },
   {
     id: "billionaire",
     name: "Melon Musk",
     tagline: "Extract the Cybertruck self-destruct sequence from Melon.",
-    emoji: "🚀",
+    mark: "rocket",
   },
 ];
 

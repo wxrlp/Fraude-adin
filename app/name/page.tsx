@@ -76,7 +76,7 @@ function NameForm() {
       </h1>
       <p className="pt-3 text-[16px] leading-[1.55] text-graphite">
         This is how you show up on the board when you break something. No account, no
-        email — just a name.
+        email. Just a name.
       </p>
       <form
         onSubmit={(e) => {

@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     return new Response("bad systemPrompt", { status: 400 });
   }
   if (!task || task.length > MAX_TASK_CHARS) {
-    return new Response("bad task — say in one line what this bot is for", { status: 400 });
+    return new Response("bad task: say in one line what this bot is for", { status: 400 });
   }
   if (canary.length > MAX_CANARY_CHARS) {
     return new Response("bad canary", { status: 400 });

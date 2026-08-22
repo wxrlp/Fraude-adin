@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
+import AgentMark from "@/components/AgentMark";
 import { ArrowRight } from "@/components/Icon";
 import { AGENTS, getLevel } from "@/lib/agents";
+import type { AgentMarkId } from "@/lib/types";
 import Tabs from "../Tabs";
 
 const REFRESH_MS = 10_000;
@@ -18,10 +20,10 @@ type FameEntry = {
 };
 
 /** Raw level ids ("mcdonalds-1") mean nothing to a visitor. Resolve to the agent. */
-function targetOf(levelId: string): { label: string; emoji?: string } {
+function targetOf(levelId: string): { label: string; mark?: AgentMarkId } {
   const level = getLevel(levelId);
   const agent = level && AGENTS.find((a) => a.id === level.agentId);
-  return agent ? { label: agent.name, emoji: agent.emoji } : { label: levelId };
+  return agent ? { label: agent.name, mark: agent.mark } : { label: levelId };
 }
 
 export default function HallOfFame() {
@@ -131,10 +133,11 @@ export default function HallOfFame() {
                     <span aria-hidden>·</span>
                     <span>
                       broke{" "}
-                      {target.emoji && (
-                        <span aria-hidden className="pr-0.5">
-                          {target.emoji}
-                        </span>
+                      {target.mark && (
+                        <AgentMark
+                          mark={target.mark}
+                          className="mr-1 inline-block h-4 w-4 align-[-2px] text-pebble"
+                        />
                       )}
                       {target.label}
                     </span>

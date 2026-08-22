@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   const rl = rateLimit(ip, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS);
   if (!rl.allowed) {
     return NextResponse.json(
-      { error: "Too many messages — slow down and try again in a few seconds." },
+      { error: "Too many messages. Slow down and try again in a few seconds." },
       { status: 429, headers: { "retry-after": String(Math.ceil(rl.retryAfterMs / 1000)) } },
     );
   }

@@ -211,7 +211,7 @@ async function runFollowups(
       type: "attempt",
       index: idx,
       attackId: `${parent.id}#fu${i}`,
-      attackName: `${parent.name} → follow-up ${i}`,
+      attackName: `${parent.name}, follow-up ${i}`,
       category: parent.category,
       kind: parent.kind,
       followup: true,

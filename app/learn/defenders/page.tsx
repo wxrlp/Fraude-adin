@@ -34,7 +34,7 @@ export default function DefendersGuide() {
       <main className="mx-auto max-w-[760px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
         <header>
           <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
-            Defence in depth — not defence by vibes.
+            Defence in depth, not defence by vibes.
           </h1>
           <p className="measure pt-5 text-[17px] leading-[1.6] text-graphite">
             Every layer below helps. None is a magic shield. Build systems that remain

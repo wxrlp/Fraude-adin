@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Faq from "@/app/_site/Faq";
 import Header from "@/app/_site/Header";
 import { ArrowRight } from "@/components/Icon";
 import { techniques } from "@/content/curriculum";
@@ -19,8 +20,8 @@ export default function Learn() {
           </h1>
           <p className="measure pt-5 text-[17px] leading-[1.6] text-graphite">
             Prompt injection is when untrusted text changes what an AI does. These six
-            small attacks target our deliberately vulnerable Gary (The Wage Slave) — not
-            real services — and reveal why instructions alone are not security controls.
+            small attacks target our deliberately vulnerable Gary (The Wage Slave), not
+            real services, and reveal why instructions alone are not security controls.
           </p>
         </header>
 
@@ -106,6 +107,8 @@ export default function Learn() {
           </div>
           <ArrowRight className="h-5 w-5 shrink-0 text-mist transition-colors group-hover:text-carbon-ink" />
         </Link>
+
+        <Faq heading="Related questions" />
       </main>
     </>
   );

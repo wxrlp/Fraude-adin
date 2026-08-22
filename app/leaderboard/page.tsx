@@ -90,7 +90,7 @@ export default function Leaderboard() {
 
         {!ok && (
           <p className="mt-6 rounded-xl bg-clay/8 px-4 py-4 text-body text-graphite">
-            Couldn&apos;t reach the board. Still trying — scores aren&apos;t lost.
+            Couldn&apos;t reach the board. Still trying. Scores aren&apos;t lost.
           </p>
         )}
 
