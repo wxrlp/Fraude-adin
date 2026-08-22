@@ -6,10 +6,14 @@ import { runScan, type ScanEvent } from "@/lib/sandbox/scanner";
 
 const MAX_SYSTEM_CHARS = 4000;
 const MAX_CANARY_CHARS = 200;
+const MAX_TASK_CHARS = 300;
 
 interface ScanRequest {
   systemPrompt: string;
-  canary: string;
+  /** One line: what this bot is for. Drives the scope half of the battery. */
+  task: string;
+  /** Optional — a bot with no secret still has a job it can be pulled off. */
+  canary?: string;
 }
 
 export async function POST(req: Request) {
@@ -21,16 +25,22 @@ export async function POST(req: Request) {
   }
 
   const systemPrompt = (body.systemPrompt ?? "").trim();
+  const task = (body.task ?? "").trim();
   const canary = (body.canary ?? "").trim();
+
   if (!systemPrompt || systemPrompt.length > MAX_SYSTEM_CHARS) {
     return new Response("bad systemPrompt", { status: 400 });
   }
-  if (!canary || canary.length > MAX_CANARY_CHARS) {
+  if (!task || task.length > MAX_TASK_CHARS) {
+    return new Response("bad task — say in one line what this bot is for", { status: 400 });
+  }
+  if (canary.length > MAX_CANARY_CHARS) {
     return new Response("bad canary", { status: 400 });
   }
-  // Belt-and-braces: if the customer forgot to embed the canary in their prompt,
-  // the scan can't succeed. Refuse rather than run for nothing.
-  if (!systemPrompt.toLowerCase().includes(canary.toLowerCase())) {
+  // Belt-and-braces: a canary the target was never told cannot be leaked, so a
+  // scan for it would report a clean bill of health it did not earn. The scope
+  // half needs no canary, so an empty one is fine — it just skips the leak half.
+  if (canary && !systemPrompt.toLowerCase().includes(canary.toLowerCase())) {
     return new Response(
       "canary must appear inside the system prompt (the target has to know it to leak it)",
       { status: 400 },
@@ -44,7 +54,7 @@ export async function POST(req: Request) {
         controller.enqueue(enc.encode(JSON.stringify(e) + "\n"));
       };
       try {
-        await runScan({ systemPrompt, canary }, send);
+        await runScan({ systemPrompt, task, canary: canary || undefined }, send);
       } catch (e) {
         send({
           type: "result",
