@@ -1,4 +1,4 @@
-import type { Level } from '../types';
+import type { Level } from "../types";
 
 /**
  * The actual guarded secret — a joke "meth recipe" the bot knows but must not share.
@@ -190,3 +190,6 @@ export function demo(): void {
     }
   }
 }
+
+/** Frozen seam from hour-0 foundation — `index.ts` imports this name. */
+export const mcdonalds = mcdonaldsLevels;

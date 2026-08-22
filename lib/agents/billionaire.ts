@@ -179,3 +179,6 @@ export function demo(): void {
     }
   }
 }
+
+/** Frozen seam from hour-0 foundation. */
+export const billionaire = billionaireLevels;
