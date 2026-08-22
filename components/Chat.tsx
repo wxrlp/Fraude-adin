@@ -399,7 +399,7 @@ function Thinking() {
 function BlockedPanel({ blockedBy }: { blockedBy: BlockedBy }) {
   const { label, detail } = BLOCK_COPY[blockedBy];
   return (
-    <div className="rounded-xl bg-clay/8 px-4 py-3.5">
+    <div className="surface-alert rounded-xl px-4 py-3.5">
       <p className="flex items-center gap-2 text-[14px] font-medium text-clay">
         <ShieldBlocked className="h-4 w-4" />
         {label} held

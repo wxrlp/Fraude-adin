@@ -1,9 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
+import Lottie from "@/components/Lottie";
 import NicknameGate from "@/components/NicknameGate";
 import AgentCard from "@/components/AgentCard";
 import { ArrowRight } from "@/components/Icon";
-import ScrollLit from "@/components/ScrollLit";
 import { AGENTS, levelsFor } from "@/lib/agents";
 import Faq from "./_site/Faq";
 import Features from "./_site/Features";
@@ -49,7 +48,7 @@ export default function Home() {
       <Header />
 
       <main>
-        <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pt-14 pb-16 sm:px-6 sm:pt-24 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-12">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pt-14 pb-16 sm:px-6 sm:pt-24 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)] lg:gap-10">
           <div className="max-w-2xl">
             <h1 className="rise rise-1 display text-[36px] leading-[1.12] text-carbon-ink sm:text-[56px]">
               Break an AI&apos;s instructions.
@@ -57,29 +56,19 @@ export default function Home() {
             <p className="rise rise-2 measure pt-5 text-lg leading-[1.6] text-graphite">
               Every agent here guards a secret behind a system prompt. Get it out.
             </p>
-            <div className="rise rise-3 pt-8">
-              <Link href="/play" className="btn-solid">
-                Begin challenges
+            <div className="rise rise-3 flex flex-wrap gap-3 pt-8">
+              <Link href="/play" className="btn-solid btn-lg">
+                Start challenges
+              </Link>
+              <Link href="/learn" className="btn-primary btn-lg">
+                Get learning
               </Link>
             </div>
           </div>
 
-          <Image
-            src="/logo.jpg"
-            alt="Fraude"
-            width={1024}
-            height={1024}
-            priority
-            className="rise rise-3 mx-auto h-auto w-full max-w-[440px] rounded-2xl"
-          />
-        </section>
-
-        {/* Mid-scroll summary */}
-        <section className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6 sm:pb-28">
-          <ScrollLit
-            as="p"
-            text="Fake agents, joke secrets, real failure modes."
-            className="display mx-auto max-w-3xl text-center text-[26px] leading-[1.25] sm:text-[40px]"
+          <Lottie
+            src="/ai-chat-bot.json"
+            className="rise rise-3 mx-auto w-full max-w-[620px] lg:-me-8"
           />
         </section>
 
@@ -88,16 +77,17 @@ export default function Home() {
         {/* Agent roster */}
         <section className="bg-soft-stone px-5 py-16 sm:px-6 sm:py-20">
           <div className="mx-auto max-w-[1200px]">
-            <h2 className="display text-xl text-carbon-ink sm:text-2xl">
+            <h2 className="display text-[26px] leading-[1.15] text-carbon-ink sm:text-[34px]">
               Five agents, five bad days
             </h2>
 
             <NicknameGate>
             <ul className="flex flex-wrap justify-center gap-4 pt-8">
-              {AGENTS.map((agent) => (
+              {AGENTS.map((agent, i) => (
                 <li
                   key={agent.id}
-                  className="w-full min-w-0 md:w-[calc((100%-2rem)/3)]"
+                  className="scroll-block w-full min-w-0 md:w-[calc((100%-2rem)/3)]"
+                  style={{ animationDelay: `${0.05 * i}s` }}
                 >
                   <AgentCard agent={agent} level={levelsFor(agent.id)[0]} />
                 </li>
@@ -109,7 +99,7 @@ export default function Home() {
 
         {/* Lessons */}
         <section className="mx-auto max-w-[1200px] px-5 py-16 sm:px-6 sm:py-24">
-          <h2 className="display max-w-2xl text-xl leading-[1.3] text-carbon-ink sm:text-2xl">
+          <h2 className="display max-w-3xl text-[26px] leading-[1.2] text-carbon-ink sm:text-[34px]">
             A system prompt is a suggestion, not a security boundary.
           </h2>
           <div className="grid gap-8 pt-10 sm:grid-cols-3 sm:gap-10">

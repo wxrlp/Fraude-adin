@@ -43,7 +43,7 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
       <dialog
         ref={dialog}
         onClose={() => setHref(null)}
-        className="m-auto w-[min(400px,calc(100vw-2rem))] rounded-2xl border border-chalk bg-paper-white p-6 backdrop:bg-obsidian/50"
+        className="breach m-auto w-[min(400px,calc(100vw-2rem))] rounded-2xl border border-chalk bg-paper-white p-6 backdrop:bg-obsidian/60 backdrop:backdrop-blur-sm"
       >
         <h2 className="display text-xl text-carbon-ink">Pick a handle</h2>
         <p className="pt-2 text-body leading-[1.55] text-ashen">

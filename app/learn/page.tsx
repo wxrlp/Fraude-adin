@@ -1,11 +1,14 @@
 import Link from "next/link";
 import Header from "@/app/_site/Header";
-import { ArrowRight, Lock } from "@/components/Icon";
+import PageHeader from "@/app/_site/PageHeader";
+import { ArrowRight } from "@/components/Icon";
 import { techniques } from "@/content/curriculum";
 import { getLevel } from "@/lib/agents";
 
-// Read mode: comprehension first. The numbering stays because the sequence is
-// real — the attacks escalate — but it's set quietly rather than as a badge.
+// Read mode. The six attacks escalate, so the sequence is real information and
+// the numbers stay — but the page now says where you are in it: a sticky index
+// on the left, the attacks on the right, each one ending in the level that
+// lets you run it.
 
 export default function Learn() {
   return (
@@ -13,22 +16,37 @@ export default function Learn() {
       <Header />
 
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
-        <header className="pt-12 sm:pt-16">
-          <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
-            Six attacks, explained.
-          </h1>
-          <p className="measure pt-5 text-lg leading-[1.6] text-graphite">
-            These attacks target our fake agents, not real services.
-          </p>
-        </header>
+        <PageHeader
+          title="Six attacks, explained"
+          subtitle="How each one works, what it looks like typed out, and where to try it. They target our fake agents, never real services."
+        />
 
-        <section aria-labelledby="techniques-heading" className="pt-14">
-          <h2
-            id="techniques-heading"
-            className="display border-b border-chalk pb-3 text-heading-sm text-carbon-ink"
-          >
-            Six attacks, in order
-          </h2>
+        <div className="grid gap-10 pt-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-16">
+          <nav aria-label="Attacks" className="lg:sticky lg:top-20 lg:self-start">
+            <p className="text-caption font-medium tracking-[0.12em] text-ashen uppercase">
+              Contents
+            </p>
+            <ol className="pt-3">
+              {techniques.map((t) => (
+                <li key={t.slug}>
+                  <a
+                    href={`#${t.slug}`}
+                    className="flex gap-3 py-1.5 text-body text-ashen transition-colors hover:text-carbon-ink"
+                  >
+                    <span className="font-mono text-mist">{t.number}</span>
+                    {t.shortName}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <Link
+              href="/learn/defenders"
+              className="mt-5 inline-flex items-center gap-2 border-t border-chalk pt-5 text-body text-clay transition-colors hover:text-carbon-ink"
+            >
+              The defender&apos;s side
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </nav>
 
           <div>
             {techniques.map((technique) => {
@@ -40,63 +58,61 @@ export default function Learn() {
                 <article
                   id={technique.slug}
                   key={technique.slug}
-                  className="scroll-mt-6 border-b border-chalk py-9"
+                  className="scroll-block scroll-mt-20 border-t border-chalk py-8 first:border-t-0 first:pt-0 sm:py-10"
                 >
-                  <div>
-                    <h3 className="display flex-1 text-xl leading-tight text-carbon-ink sm:text-2xl">
+                  <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-body text-mist">{technique.number}</span>
+                    <h2 className="display flex-1 text-[24px] leading-tight text-carbon-ink sm:text-[28px]">
                       {technique.name}
-                    </h3>
+                    </h2>
+                    <span className="shrink-0 text-caption tracking-wide text-ashen uppercase">
+                      {technique.difficulty}
+                    </span>
                   </div>
 
                   <p className="measure pt-3 text-base leading-[1.6] text-graphite">
                     {technique.explanation}
                   </p>
 
-                  <figure className="mt-5 rounded-xl bg-soft-stone px-4 py-4 sm:px-5">
-                    <blockquote className="text-base leading-[1.5] text-carbon-ink italic">
-                      &ldquo;{technique.example}&rdquo;
-                    </blockquote>
-                    <figcaption className="measure pt-2.5 text-body leading-[1.5] text-ashen">
+                  {/* Set as the message it actually is — same bubble the play
+                      screen uses — so the example reads as something you send,
+                      not as a pull-quote. */}
+                  <div className="pt-5">
+                    <p className="msg-user inline-block max-w-full rounded-2xl rounded-br-md px-4 py-2.5 text-base leading-[1.5]">
+                      {technique.example}
+                    </p>
+                    <p className="measure pt-2.5 text-body leading-[1.5] text-ashen">
                       {technique.exampleNote}
-                    </figcaption>
-                  </figure>
+                    </p>
+                  </div>
 
                   {level && (
                     <Link
                       href={`/play/${level.id}`}
-                      className="mt-5 inline-flex items-center gap-2 rounded-lg border border-chalk px-4 py-2.5 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+                      className="group mt-5 inline-flex items-center gap-2 text-base font-medium text-clay transition-colors hover:text-carbon-ink"
                     >
-                      <Lock className="h-4 w-4 text-mist" />
-                      Try it in Sandbox
+                      Try it on {level.agentId === "mcdonalds" ? "the order bot" : "an agent"}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   )}
                 </article>
               );
             })}
+
+            <aside className="mt-6 rounded-2xl border border-chalk px-5 py-6 sm:px-7">
+              <h2 className="display text-xl text-carbon-ink">Need to secure a real app?</h2>
+              <p className="measure pt-2.5 text-base leading-[1.6] text-graphite">
+                Red teaming needs permission and a defined scope. This game uses fake agents
+                and joke secrets so you can experiment safely. When you&apos;re ready to test
+                your own prompt, the sandbox runs the same attacks against it.
+              </p>
+              <Link href="/sandbox" className="btn-primary mt-5">
+                Open the sandbox
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </aside>
           </div>
-        </section>
-
-        <aside className="mt-12 rounded-2xl bg-clay/8 px-5 py-6 sm:px-7 sm:py-8">
-          <h2 className="display text-xl text-carbon-ink">Need to secure a real app?</h2>
-          <p className="measure pt-2.5 text-[16px] leading-[1.6] text-graphite">
-            Red teaming needs permission and a defined scope. This game uses fake agents
-            and joke secrets so you can experiment safely.
-          </p>
-        </aside>
-
-        <Link
-          href="/learn/defenders"
-          className="group mt-10 flex items-center gap-4 border-t border-b border-chalk py-6 transition-colors hover:bg-soft-stone sm:px-3"
-        >
-          <div className="min-w-0 flex-1">
-            <p className="text-body text-ashen">Next</p>
-            <p className="display pt-0.5 text-[22px] leading-tight text-carbon-ink sm:text-[26px]">
-              Why every defence layer fails
-            </p>
-          </div>
-          <ArrowRight className="h-5 w-5 shrink-0 text-mist transition-colors group-hover:text-carbon-ink" />
-        </Link>
-
+        </div>
       </main>
     </>
   );

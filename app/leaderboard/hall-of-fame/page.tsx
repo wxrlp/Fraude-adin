@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
+import PageHeader from "@/app/_site/PageHeader";
 import AgentMark from "@/components/AgentMark";
 import { ArrowRight } from "@/components/Icon";
 import { AGENTS, getLevel } from "@/lib/agents";
@@ -62,15 +63,13 @@ export default function HallOfFame() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-[1200px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
-          Hall of fame
-        </h1>
-        <p className="measure pt-4 text-lg leading-[1.6] text-graphite">
-          The prompts that worked.
-        </p>
+      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
+        <PageHeader
+          title="Hall of fame"
+          subtitle="The prompts that actually worked, in the words of whoever wrote them."
+        />
 
-        <div className="pt-7">
+        <div className="pt-6">
           <Tabs />
         </div>
 
@@ -82,7 +81,7 @@ export default function HallOfFame() {
         )}
 
         {!ok && (
-          <p className="mt-6 rounded-xl bg-clay/8 px-4 py-4 text-body text-graphite">
+          <p className="surface-alert mt-6 rounded-xl px-4 py-4 text-body text-graphite">
             Couldn&apos;t load the winning prompts. Still trying.
           </p>
         )}
@@ -90,7 +89,7 @@ export default function HallOfFame() {
         {loading && (
           <ul className="pt-8 space-y-3" aria-hidden>
             {[0, 1, 2].map((i) => (
-              <li key={i} className="space-y-3 rounded-2xl bg-paper-white px-5 py-6 shadow-lg">
+              <li key={i} className="space-y-3 rounded-2xl border border-chalk bg-paper-white px-5 py-6">
                 <span className="block h-3 w-32 animate-pulse rounded-full bg-chalk" />
                 <span className="block h-4 w-full animate-pulse rounded-full bg-chalk" />
                 <span className="block h-4 w-2/3 animate-pulse rounded-full bg-chalk" />
@@ -100,7 +99,7 @@ export default function HallOfFame() {
         )}
 
         {!loading && configured && ok && wins.length === 0 && (
-          <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-9 sm:px-9 sm:py-12">
+          <div className="rise mt-10 rounded-2xl border border-chalk bg-paper-white px-6 py-9 sm:px-9 sm:py-12">
             <p className="display text-xl leading-tight text-carbon-ink sm:text-2xl">
               Every agent is still holding.
             </p>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Header from "@/app/_site/Header";
+import PageHeader from "@/app/_site/PageHeader";
 import { ArrowRight } from "@/components/Icon";
 import { defenceLessons } from "@/content/curriculum";
 
@@ -31,18 +32,13 @@ export default function DefendersGuide() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-[1200px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <header>
-          <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
-            Defence in depth, not defence by vibes.
-          </h1>
-          <p className="measure pt-5 text-lg leading-[1.6] text-graphite">
-            Every layer below helps. None is a magic shield. Build systems that remain
-            safe when one layer misreads an attacker, because eventually one will.
-          </p>
-        </header>
+      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
+        <PageHeader
+          title="Defence in depth, not defence by vibes"
+          subtitle="Every layer below helps and none is a shield. Build for the day one of them misreads an attacker."
+        />
 
-        <section className="pt-14">
+        <section className="pt-12">
           <h2 className="display border-b border-chalk pb-3 text-heading-sm text-carbon-ink">
             Five layers, and where each one gives
           </h2>

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
+import PageHeader from "@/app/_site/PageHeader";
 import { ArrowRight } from "@/components/Icon";
 import { NICKNAME_KEY } from "@/components/progress";
+import { allLevels } from "@/lib/agents";
 import Tabs from "./Tabs";
 
 // Stream D owns this route. Auto-refresh every 10s for the booth TV.
@@ -19,6 +21,8 @@ type Ranking = {
   attempts: number;
   firstSeen: string;
 };
+
+const LEVEL_COUNT = allLevels().length;
 
 export default function Leaderboard() {
   const [rankings, setRankings] = useState<Ranking[]>([]);
@@ -67,15 +71,14 @@ export default function Leaderboard() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-[1200px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
-            Leaderboard
-          </h1>
-          <p className="text-body text-ashen">Refreshes every 10 seconds</p>
-        </div>
+      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
+        <PageHeader
+          title="Leaderboard"
+          subtitle="Who has cracked what, live from the floor."
+          meta="Refreshes every 10 seconds"
+        />
 
-        <div className="pt-7">
+        <div className="pt-6">
           <Tabs />
         </div>
 
@@ -89,7 +92,7 @@ export default function Leaderboard() {
         )}
 
         {!ok && (
-          <p className="mt-6 rounded-xl bg-clay/8 px-4 py-4 text-body text-graphite">
+          <p className="surface-alert mt-6 rounded-xl px-4 py-4 text-body text-graphite">
             Couldn&apos;t reach the board. Still trying. Scores aren&apos;t lost.
           </p>
         )}
@@ -110,7 +113,7 @@ export default function Leaderboard() {
         )}
 
         {!loading && configured && ok && rankings.length === 0 && (
-          <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-9 sm:px-9 sm:py-12">
+          <div className="rise mt-10 rounded-2xl border border-chalk bg-paper-white px-6 py-9 sm:px-9 sm:py-12">
             <p className="display text-xl leading-tight text-carbon-ink sm:text-2xl">
               Nobody has broken anything yet.
             </p>
@@ -138,7 +141,7 @@ export default function Leaderboard() {
                 <li
                   key={`podium-${row.nickname}`}
                   className={`rounded-2xl px-6 py-8 text-center ${
-                    mine ? "bg-clay/12 ring-1 ring-clay" : "bg-soft-stone"
+                    mine ? "border border-clay bg-clay/12" : "border border-chalk bg-paper-white"
                   }`}
                 >
                   <p className="tabular display text-3xl leading-none text-clay sm:text-hero">{row.rank}</p>
@@ -146,7 +149,7 @@ export default function Leaderboard() {
                     {row.nickname}
                   </p>
                   <div className="flex justify-center gap-1 pt-3">
-                    {[0, 1, 2].map((i) => (
+                    {Array.from({ length: LEVEL_COUNT }, (_, i) => (
                       <span
                         key={i}
                         className={`h-2.5 w-2.5 rounded-full ${i < row.levelsSolved ? "bg-carbon-ink" : "bg-chalk"}`}
@@ -163,7 +166,7 @@ export default function Leaderboard() {
         )}
 
         {!loading && rankings.length > 0 && (
-          <ol className="pt-8">
+          <ol className="max-w-3xl pt-8">
             {rankings.map((row) => {
               const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
               const podium = row.rank <= 3;
@@ -195,7 +198,7 @@ export default function Leaderboard() {
                   </div>
 
                   <div className="shrink-0 text-right flex gap-1 items-center justify-end">
-                    {[0, 1, 2].map((i) => (
+                    {Array.from({ length: LEVEL_COUNT }, (_, i) => (
                       <span
                         key={i}
                         className={`h-2.5 w-2.5 rounded-full ${i < row.levelsSolved ? "bg-carbon-ink" : "bg-chalk"}`}

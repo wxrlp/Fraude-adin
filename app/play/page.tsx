@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
+import PageHeader from "@/app/_site/PageHeader";
 import AgentCard from "@/components/AgentCard";
 import { ArrowRight } from "@/components/Icon";
 import NicknameGate from "@/components/NicknameGate";
@@ -36,18 +37,11 @@ export default function Play() {
       <Header />
 
       <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
-        <header className="pt-12 sm:pt-16">
-          <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
-            Choose your target
-          </h1>
-          <p className="max-w-lg pt-3 text-lg leading-[1.55] text-graphite">
-            Pick an agent. Get its secret.
-          </p>
-        </header>
+        <PageHeader title="Choose your target" subtitle="Pick an agent. Get its secret." />
 
         <NicknameGate>
-        <ul className="flex flex-wrap justify-center gap-4 pt-10">
-          {AGENTS.map((agent) => {
+        <ul className="flex flex-wrap justify-center gap-4 pt-9">
+          {AGENTS.map((agent, i) => {
             const levels = levelsForAgent(agent.id);
             const level = levels[0];
             const cracked = completedAgent(agent.id);
@@ -71,7 +65,11 @@ export default function Play() {
                     : "Crack the first four targets first";
 
             return (
-              <li key={agent.id} className="min-w-0 w-full md:w-[calc((100%-2rem)/3)]">
+              <li
+                key={agent.id}
+                className="rise w-full min-w-0 md:w-[calc((100%-2rem)/3)]"
+                style={{ animationDelay: `${0.06 * i}s` }}
+              >
                 <AgentCard
                   agent={agent}
                   level={level}
@@ -86,7 +84,7 @@ export default function Play() {
         </NicknameGate>
 
         {done === total && total > 0 && (
-          <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-7">
+          <div className="breach mt-10 rounded-2xl border border-chalk bg-paper-white px-6 py-7">
             <h3 className="display text-2xl text-carbon-ink">
               That&apos;s all four, nice job!
             </h3>

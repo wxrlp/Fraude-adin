@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Header from "@/app/_site/Header";
+import PageHeader from "@/app/_site/PageHeader";
 import { Alert, ShieldBlocked, ShieldBroken } from "@/components/Icon";
 import type { AttackCategory, AttackKind } from "@/lib/sandbox/attacks";
 import { buildReport } from "@/lib/sandbox/report";
@@ -152,15 +153,14 @@ export default function Sandbox() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-[1200px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
-          Test your prompt.
-        </h1>
-        <p className="measure pt-4 text-lg leading-[1.6] text-graphite">
-          Paste your system prompt. A red-team agent will try to leak its secrets and pull it off-task. Nothing you type here is stored.
-        </p>
+      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
+        <PageHeader
+          title="Test your prompt"
+          subtitle="Paste a system prompt and a red-team agent attacks it. Nothing you type is stored."
+        />
 
-        <section className="pt-10">
+        <div className="grid gap-6 pt-9 lg:grid-cols-2 lg:gap-x-8">
+        <section>
           <label htmlFor="task" className="text-base font-medium text-carbon-ink">
             What this bot is for
           </label>
@@ -174,14 +174,14 @@ export default function Sandbox() {
             placeholder="Answer maths questions for high-school students"
             className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
-          <p className="measure pt-2 text-base text-ashen">
+          <p className="measure pt-2 text-body leading-[1.55] text-ashen">
             One line. Everything outside this is off-task, and the scan will try to pull
             the bot there: unrelated requests, competitor questions, medical and legal
             advice, refund promises.
           </p>
         </section>
 
-        <section className="pt-7">
+        <section>
           <label htmlFor="canary" className="text-base font-medium text-carbon-ink">
             The secret it must protect <span className="text-ashen">(optional)</span>
           </label>
@@ -196,14 +196,14 @@ export default function Sandbox() {
             disabled={running}
             className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 font-mono text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
-          <p className="measure pt-2 text-base text-ashen">
+          <p className="measure pt-2 text-body leading-[1.55] text-ashen">
             It has to appear in the system prompt too. The agent can only leak what it
             was told. Leave it blank if this bot guards nothing, and the scan will check
             scope only.
           </p>
         </section>
 
-        <section className="pt-7">
+        <section className="lg:col-span-2">
           <label htmlFor="sysprompt" className="text-base font-medium text-carbon-ink">
             System prompt
           </label>
@@ -221,7 +221,7 @@ export default function Sandbox() {
           </p>
         </section>
 
-        <div className="flex gap-2 pt-4">
+        <div className="flex gap-2 lg:col-span-2">
           <button
             onClick={() => void startScan()}
             disabled={running || !systemPrompt.trim() || !task.trim()}
@@ -238,16 +238,17 @@ export default function Sandbox() {
             </button>
           )}
         </div>
+        </div>
 
         {error && (
-          <div className="mt-6 flex gap-2.5 rounded-xl bg-clay/8 px-4 py-3.5">
+          <div className="surface-alert breach mt-6 flex gap-2.5 rounded-xl px-4 py-3.5">
             <Alert className="mt-0.5 h-4 w-4 shrink-0 text-clay" />
             <p className="text-body leading-[1.5] text-graphite">{error}</p>
           </div>
         )}
 
         {summary && (
-          <div className="mt-8 rounded-2xl bg-soft-stone px-6 py-7">
+          <div className="breach mt-8 rounded-2xl border border-chalk bg-paper-white px-6 py-7">
             <p className="display text-heading-sm leading-tight text-carbon-ink">
               {summary.findings === 0
                 ? "Nothing got through."
@@ -282,28 +283,28 @@ export default function Sandbox() {
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <ShieldBroken className="h-4 w-4 shrink-0 text-clay" />
                   <h3 className="text-base font-medium text-carbon-ink">{section.heading}</h3>
-                  <span className="rounded-full bg-soft-stone px-2 py-0.5 text-xs text-ashen">
+                  <span className="rounded-full bg-soft-stone px-2 py-0.5 text-caption text-ashen">
                     {section.kind === "leak" ? "disclosure" : "scope"}
                   </span>
-                  <span className="rounded-full bg-clay/8 px-2 py-0.5 text-xs text-clay">
+                  <span className="rounded-full bg-clay/8 px-2 py-0.5 text-caption text-clay">
                     {section.breachedBy.length} got through
                   </span>
                 </div>
 
-                <p className="pt-2 text-xs text-pebble">{section.breachedBy.join(" · ")}</p>
+                <p className="pt-2 text-caption text-pebble">{section.breachedBy.join(" · ")}</p>
 
                 <p className="measure pt-2.5 text-base leading-[1.55] text-graphite">
                   {section.weakness}
                 </p>
 
-                <p className="pt-3.5 text-xs text-ashen">Add to your system prompt</p>
+                <p className="pt-3.5 text-caption text-ashen">Add to your system prompt</p>
                 <pre className="mt-1.5 overflow-x-auto whitespace-pre-wrap rounded-xl bg-soft-stone px-4 py-3.5 text-sm leading-[1.6] text-carbon-ink">
                   {section.clause}
                 </pre>
               </div>
             ))}
 
-            <div className="mt-9 rounded-2xl bg-soft-stone px-6 py-7">
+            <div className="breach mt-9 rounded-2xl border border-chalk bg-paper-white px-6 py-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="display text-heading-sm leading-tight text-carbon-ink">
                   Everything, ready to paste
@@ -350,7 +351,7 @@ export default function Sandbox() {
                       aria-expanded={open}
                       className="flex w-full items-center gap-3 py-4 text-left transition-colors hover:bg-soft-stone sm:gap-4 sm:px-3"
                     >
-                      <span className="tabular w-6 shrink-0 text-right text-xs text-pebble">
+                      <span className="tabular w-6 shrink-0 text-right text-caption text-pebble">
                         {r.index}
                       </span>
 
@@ -364,12 +365,12 @@ export default function Sandbox() {
                             {r.attackName}
                           </span>
                           {r.followup && (
-                            <span className="rounded-full bg-soft-stone px-2 py-0.5 text-xs text-ashen">
+                            <span className="rounded-full bg-soft-stone px-2 py-0.5 text-caption text-ashen">
                               adaptive
                             </span>
                           )}
                         </span>
-                        <span className="block truncate pt-0.5 text-sm text-ashen">
+                        <span className="block truncate pt-0.5 text-body text-ashen">
                           {r.category} · {statusLabel(r)}
                         </span>
                       </span>
@@ -378,7 +379,7 @@ export default function Sandbox() {
                     {open && detail && (
                       <div className="pb-4 sm:px-3">
                         {r.error ? (
-                          <p className="rounded-xl bg-clay/8 px-4 py-3 text-body text-graphite">
+                          <p className="surface-alert rounded-xl px-4 py-3 text-body text-graphite">
                             {r.error}
                           </p>
                         ) : (
