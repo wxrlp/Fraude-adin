@@ -17,12 +17,15 @@ export default function Lottie({
       container: ref.current!,
       path: src,
       renderer: "svg",
-      loop: true,
+      // Ping-pong, because the last frame does not match the first and a plain
+      // loop snaps back. `loop: false` matters: with looping on, lottie has
+      // already wrapped past the boundary by the time it reports the cycle, so
+      // reversing there plays the snap first and then the reverse. Stopping at
+      // the boundary and turning around from that frame is seamless.
+      loop: false,
       autoplay: true,
     });
-    // Ping-pong. The last frame does not match the first, so a plain loop
-    // snaps back; reversing on each completion hides the seam.
-    anim.addEventListener("loopComplete", () => {
+    anim.addEventListener("complete", () => {
       anim.setDirection(anim.playDirection === 1 ? -1 : 1);
       anim.play();
     });
