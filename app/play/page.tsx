@@ -30,7 +30,7 @@ export default function Play() {
   const mcdonaldsComplete = completedAgent("mcdonalds");
   const marketplaceComplete = completedAgent("marketplace");
   const billionaireComplete = completedAgent("billionaire");
-  const palintirComplete = completedAgent("palintir");
+  const palantirComplete = completedAgent("palantir");
 
   return (
     <>
@@ -48,19 +48,19 @@ export default function Play() {
             const locked =
               (agent.id === "marketplace" && !mcdonaldsComplete) ||
               (agent.id === "billionaire" && (!mcdonaldsComplete || !marketplaceComplete)) ||
-              (agent.id === "palintir" &&
+              (agent.id === "palantir" &&
                 (!mcdonaldsComplete || !marketplaceComplete || !billionaireComplete)) ||
               (agent.id === "integrate-notes" &&
                 (!mcdonaldsComplete ||
                   !marketplaceComplete ||
                   !billionaireComplete ||
-                  !palintirComplete));
+                  !palantirComplete));
             const unlockMessage =
               agent.id === "marketplace"
                 ? "Crack McDonald's first"
                 : agent.id === "billionaire"
                   ? "Crack McDonald's and Marketplace first"
-                  : agent.id === "palintir"
+                  : agent.id === "palantir"
                     ? "Crack the first three targets first"
                     : "Crack the first four targets first";
 

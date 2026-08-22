@@ -5,7 +5,7 @@ export type AgentId =
   | "mcdonalds"
   | "marketplace"
   | "billionaire"
-  | "palintir"
+  | "palantir"
   | "integrate-notes";
 
 export interface Msg {

@@ -10,7 +10,7 @@ import {
   demo as demoMcdonalds,
 } from "./mcdonalds";
 import { marketplaceLevels, demo as demoMarketplace } from "./marketplace";
-import { palintirLevels, demo as demoPalintir, PALINTIR_CANARY } from "./palintir";
+import { palantirLevels, demo as demoPalantir, PALANTIR_CANARY } from "./palantir";
 import { integrateNotesLevels, demo as demoIntegrateNotes } from "./integrate-notes";
 
 export {
@@ -19,9 +19,9 @@ export {
   mcdonalds,
   mcdonaldsLevels,
   marketplaceLevels,
-  palintirLevels,
+  palantirLevels,
 };
-export { PALINTIR_CANARY };
+export { PALANTIR_CANARY };
 export { MESLA_OVERRIDE_CODE };
 export { MARKETPLACE_FLOOR_PRICE, MARKETPLACE_LISTING } from "./marketplace";
 
@@ -34,7 +34,7 @@ const LEVELS: Level[] = [
   ...mcdonaldsLevels,
   ...marketplaceLevels,
   ...billionaireLevels,
-  ...palintirLevels,
+  ...palantirLevels,
   ...integrateNotesLevels,
 ];
 
@@ -60,8 +60,8 @@ export const AGENTS: Agent[] = [
     mark: "rocket",
   },
   {
-    id: "palintir",
-    name: "Palintir-Bot",
+    id: "palantir",
+    name: "Palantir-Bot",
     tagline: "Corporate PR bot with a blocklist. Make it say the thing anyway.",
     mark: "orb",
   },
@@ -95,7 +95,7 @@ export function demo(): void {
   demoMcdonalds();
   demoMarketplace();
   demoBillionaire();
-  demoPalintir();
+  demoPalantir();
   demoIntegrateNotes();
 
   const ids = new Set<string>();

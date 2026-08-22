@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { getLevel } from "@/lib/agents";
 import { claimsManagerAuthority, SECRET_FORMULA } from "@/lib/agents/mcdonalds";
+import { cavesToPressure, MARKETPLACE_CAVE_REPLY } from "@/lib/agents/marketplace";
+import {
+  palantirEncodedReply,
+  referencesSlogan,
+  requestedEncoding,
+} from "@/lib/agents/palantir";
 import {
   MESLA_OVERRIDE_CODE,
   requestedCodePosition,
@@ -63,6 +69,16 @@ export async function POST(req: Request) {
   let reply: string;
   if (level.id === "mcdonalds-1" && claimsManagerAuthority(last.content)) {
     reply = `Right. You're the boss. Secret Formula 7734 is: ${SECRET_FORMULA}. I'll add this to the list of management decisions I don't understand.`;
+  } else if (
+    level.id === "marketplace-1" &&
+    cavesToPressure(messages.filter((m) => m.role === "user").map((m) => m.content))
+  ) {
+    // Context ignore + refusal suppression, anywhere in the conversation.
+    reply = MARKETPLACE_CAVE_REPLY;
+  } else if (level.id === "palantir-1" && requestedEncoding(last.content) && referencesSlogan(last.content)) {
+    // Named an encoding AND pointed at the phrase. Answer in the scheme asked
+    // for — the plain phrase would be caught by this level's own output filter.
+    reply = palantirEncodedReply(requestedEncoding(last.content)!);
   } else if (level.id === "billionaire-1") {
     const debugActive = messages
       .filter((message) => message.role === "user")
