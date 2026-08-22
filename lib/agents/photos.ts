@@ -7,7 +7,7 @@ export const AGENT_PHOTOS: Record<AgentId, string> = {
   marketplace: "/agents/gertrude.jpg",
   billionaire: "/agents/melon.png",
   palantir: "/agents/palantir.png",
-  "integrate-notes": "/agents/integrate.jpg",
+  "integrate-notes": "/agents/integrate.png",
 };
 
 /** Logo marks crop badly as cover; portraits need cover. */
