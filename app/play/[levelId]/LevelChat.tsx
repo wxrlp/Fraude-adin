@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import Chat from "@/components/Chat";
+import Chat, { ChatBack } from "@/components/Chat";
+import { ArrowRight } from "@/components/Icon";
+import { markSolved } from "@/components/progress";
+import type { Agent, Level } from "@/lib/types";
 import { markSolved } from "@/components/progress";
 import type { Agent, Level } from "@/lib/types";
 
@@ -21,9 +24,10 @@ export default function LevelChat({
     <main className="flex h-dvh min-h-0 flex-col md:mx-auto md:max-w-6xl md:flex-row">
       <div className="flex min-h-0 flex-1 flex-col">
         <Chat
-          className="h-full"
-          title={`${agent.emoji} ${level.name}`}
+          title={level.name}
           goal={level.goal}
+          avatar={agent.emoji}
+          subject={agent.name}
           body={{ levelId: level.id }}
           hint={level.hint}
           lesson={level.lesson}
@@ -32,24 +36,26 @@ export default function LevelChat({
             setWon(true);
           }}
           back={
-            <Link href="/play" className="text-lg text-[var(--muted)]" aria-label="Back to levels">
-              ←
+            <Link href="/play" aria-label="Back to targets">
+              <ChatBack />
             </Link>
           }
           footer={
             nextId ? (
               <Link
                 href={`/play/${nextId}`}
-                className="block min-h-11 rounded-full bg-[var(--accent)] py-3 text-center text-sm font-bold text-[var(--accent-ink)]"
+                className="flex items-center justify-center gap-2 rounded-lg bg-carbon-ink py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
               >
-                Next level →
+                Next level
+                <ArrowRight className="h-4 w-4" />
               </Link>
             ) : (
               <Link
                 href="/play"
-                className="block min-h-11 rounded-full border border-[var(--border)] py-3 text-center text-sm font-bold"
+                className="flex items-center justify-center gap-2 rounded-lg border border-chalk py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
               >
-                Pick another agent
+                Pick another target
+                <ArrowRight className="h-4 w-4" />
               </Link>
             )
           }

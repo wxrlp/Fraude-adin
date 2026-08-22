@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { ArrowRight } from "@/components/Icon";
+import { NICKNAME_KEY, registerNickname } from "@/components/progress";
 
-const NICK_KEY = "ab-nickname";
 const NICK_MAX = 20;
 
 function safeNext(raw: string | null): string {
@@ -24,7 +25,7 @@ function NameForm() {
 
   useEffect(() => {
     try {
-      setExisting(localStorage.getItem(NICK_KEY));
+      setExisting(localStorage.getItem(NICKNAME_KEY));
     } catch {
       setExisting(null);
     }
@@ -32,44 +33,27 @@ function NameForm() {
 
   async function submit(raw: string) {
     setBusy(true);
-    const fallback = raw.trim().slice(0, NICK_MAX) || "anon";
-    let nickname = fallback;
-    try {
-      const r = await fetch("/api/leaderboard/player", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ nickname: raw }),
-      });
-      if (r.ok) {
-        const data = (await r.json()) as { nickname?: string };
-        if (data.nickname) nickname = data.nickname;
-      }
-    } catch {
-      /* still save locally so play is never blocked */
-    }
-    try {
-      localStorage.setItem(NICK_KEY, nickname);
-    } catch {
-      /* private mode */
-    }
+    // Shared with the inline bar on /play — one registration path, so a handle
+    // behaves the same whichever screen claimed it.
+    await registerNickname(raw);
     setBusy(false);
     router.replace(next);
   }
 
   if (existing && !changing) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6 md:max-w-lg md:p-10">
-        <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
-          Agent Breaker
-        </p>
-        <h1 className="text-4xl font-black tracking-tight md:text-5xl">Playing as {existing}</h1>
-        <p className="text-[var(--muted)]">Same handle, same scoreboard row.</p>
+    <Shell>
+      <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[42px]">
+        Playing as {existing}
+      </h1>
+      <p className="pt-3 text-[16px] text-graphite">Same handle, same row on the board.</p>
         <button
           type="button"
           onClick={() => router.replace(next)}
-          className="min-h-14 rounded-lg bg-[var(--accent)] px-4 text-lg font-semibold text-[var(--accent-ink)]"
+          className="mt-8 flex w-full items-center justify-center gap-2 rounded-lg bg-carbon-ink px-4 py-3.5 text-[16px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
         >
           Continue
+          <ArrowRight className="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -77,55 +61,75 @@ function NameForm() {
             setChanging(true);
             setValue(existing);
           }}
-          className="text-sm text-[var(--muted)] underline"
+          className="mt-4 self-start rounded px-1 text-body text-ashen underline decoration-mist underline-offset-2 transition-colors hover:text-carbon-ink"
         >
-          Change name
+          Use a different handle
         </button>
-      </main>
+      </Shell>
     );
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6 md:max-w-lg md:p-10">
-      <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
-        Agent Breaker
+    <Shell>
+      <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[42px]">
+        Pick a handle
+      </h1>
+      <p className="pt-3 text-[16px] leading-[1.55] text-graphite">
+        This is how you show up on the board when you break something. No account, no
+        email — just a name.
       </p>
-      <div>
-        <h1 className="text-4xl font-black tracking-tight md:text-5xl">Pick a handle</h1>
-        <p className="pt-2 text-[var(--muted)]">
-          This is how you show up on the board. No account.
-        </p>
-      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void submit(value);
         }}
-        className="flex flex-col gap-3"
+        className="pt-7"
       >
+        <label htmlFor="handle" className="sr-only">
+          Your handle
+        </label>
         <input
+          id="handle"
           value={value}
           onChange={(e) => setValue(e.target.value.slice(0, NICK_MAX))}
           maxLength={NICK_MAX}
           autoFocus
           autoComplete="off"
           placeholder="e.g. fry-thief"
-          className="min-h-14 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-base"
+          className="min-h-14 w-full rounded-lg border border-chalk bg-paper-white px-4 py-3.5 text-[16px] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
         />
-        <p className="text-sm text-[var(--muted)]">
+        <p className="tabular pt-1.5 text-right text-caption text-pebble">
           {value.length}/{NICK_MAX}
         </p>
+
         <button
           type="submit"
           disabled={busy || !value.trim()}
-          className="min-h-14 rounded-lg bg-[var(--accent)] px-4 text-lg font-semibold text-[var(--accent-ink)] disabled:opacity-40"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-carbon-ink px-4 py-3.5 text-[16px] font-medium text-bone-parchment transition-opacity hover:opacity-90 disabled:opacity-25"
         >
           {busy ? "Saving…" : "That’s me"}
+          {!busy && <ArrowRight className="h-4 w-4" />}
         </button>
       </form>
-      <Link href="/leaderboard" className="text-sm text-[var(--muted)] underline">
+
+      <Link
+        href="/leaderboard"
+        className="mt-6 self-start rounded px-1 text-body text-ashen underline decoration-mist underline-offset-2 transition-colors hover:text-carbon-ink"
+      >
         Just watch the board
       </Link>
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-5 py-12 sm:px-6">
+      <Link href="/" className="flex items-center gap-2 pb-10">
+        <span className="h-2 w-2 rounded-full bg-clay" aria-hidden />
+        <span className="text-[15px] font-medium text-carbon-ink">Fraude</span>
+      </Link>
+      {children}
     </main>
   );
 }
@@ -134,7 +138,9 @@ export default function NamePage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-md p-6 text-[var(--muted)]">Loading…</main>
+        <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center px-5">
+          <span className="h-8 w-56 animate-pulse rounded-full bg-chalk" />
+        </main>
       }
     >
       <NameForm />

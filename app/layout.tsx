@@ -2,10 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Agent Breaker",
+  title: "Fraude — talk an AI out of its secrets",
   description: "Talk an AI into something it was told never to say. Then learn why it worked.",
   openGraph: {
-    title: "Agent Breaker",
+    title: "Fraude",
     description: "Talk an AI into something it was told never to say.",
     type: "website",
   },
@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   themeColor: "#f8f8f6",
 };
 

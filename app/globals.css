@@ -91,11 +91,100 @@
   }
 }
 
+@layer base {
+  /* ── Browser surfaces ──────────────────────────────────────────────────
+   * The parts we didn't draw still belong to the design. Left at their
+   * defaults these are the cheapest tell that a page was assembled rather
+   * than built: a blue selection and a black caret belong to no system. */
+  ::selection {
+    background: color-mix(in oklab, var(--danger) 22%, transparent);
+    color: var(--foreground);
+  }
+
+  :where(input, textarea) {
+    caret-color: var(--danger);
+  }
+
+  /* Keyboard users get a real ring; pointer users never see it. */
+  :focus-visible {
+    outline: 2px solid var(--danger);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mist) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--mist);
+    border: 3px solid var(--background);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--pebble);
+  }
+
+  /* Ranks, scores and attempt counts change every 10s on the leaderboard.
+   * Proportional digits make the column jitter as they do. */
+  :where(.tabular) {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 @layer components {
   /* The serif is the signature: headlines only, weight 400, never bolded up. */
   .display {
     font-family: var(--font-serif);
     font-weight: 400;
     letter-spacing: normal;
+  }
+
+  /* Prose measure. Long-form lives on /learn, where the container is wider
+   * than the line length a reader can track. */
+  .measure {
+    max-width: 68ch;
+  }
+
+  /* ── The one authored moment ────────────────────────────────────────────
+   * Motion is spent entirely on the win. Everything else transitions state
+   * and gets out of the way. Exponential ease-out, from an already-legible
+   * default so a failed animation never hides the payoff. */
+  @keyframes breach {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: blur(0);
+    }
+  }
+
+  .breach {
+    animation: breach 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Staggered children inside the win sheet — headline, lesson, action. */
+  .breach-1 {
+    animation-delay: 0.06s;
+  }
+  .breach-2 {
+    animation-delay: 0.14s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .breach,
+    .breach-1,
+    .breach-2 {
+      animation: none;
+    }
   }
 }

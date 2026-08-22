@@ -90,7 +90,7 @@ Sandbox / Board without going home.
 
 Phone:
 
-- Logo / “Agent Breaker” left, one overflow **Menu** or four compact text links.
+- Logo / “Fraude” left, one overflow **Menu** or four compact text links.
 - Sticky, `min-h-12`, thumb-reachable. Do not eat the chat composer.
 
 Laptop (`md:`):

@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Header from "@/app/_site/Header";
+import { ArrowRight } from "@/components/Icon";
+import { NICKNAME_KEY } from "@/components/progress";
+import Tabs from "./Tabs";
 
 // Stream D owns this route. Auto-refresh every 10s for the booth TV.
-// Play UI should store the handle in localStorage under `ab-nickname`.
+// Play UI stores the handle in localStorage under `ab-nickname`.
 
 const REFRESH_MS = 10_000;
 
@@ -20,12 +24,14 @@ export default function Leaderboard() {
   const [rankings, setRankings] = useState<Ranking[]>([]);
   const [configured, setConfigured] = useState(true);
   const [me, setMe] = useState("");
-  const [tick, setTick] = useState(0);
   const [ok, setOk] = useState(true);
+  // Without this, the first paint before any fetch resolves showed the empty
+  // state — "No breaks yet" flashed on a board that had plenty.
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     try {
-      setMe(localStorage.getItem("ab-nickname") ?? "");
+      setMe(localStorage.getItem(NICKNAME_KEY) ?? "");
     } catch {
       /* private mode */
     }
@@ -44,14 +50,13 @@ export default function Leaderboard() {
         setOk(true);
       } catch {
         if (!cancelled) setOk(false);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     }
 
     void load();
-    const id = setInterval(() => {
-      setTick((n) => n + 1);
-      void load();
-    }, REFRESH_MS);
+    const id = setInterval(() => void load(), REFRESH_MS);
     return () => {
       cancelled = true;
       clearInterval(id);
@@ -59,124 +64,135 @@ export default function Leaderboard() {
   }, []);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 p-5 sm:p-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
-            Agent Breaker
-          </p>
-          <h1 className="text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl">
+    <>
+      <Header />
+
+      <main className="mx-auto max-w-[860px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
             Leaderboard
           </h1>
+          <p className="text-body text-ashen">Refreshes every 10 seconds</p>
         </div>
-        <div className="text-right text-sm text-[var(--muted)]">
-          <div>live · refreshes every 10s</div>
-          <div className="text-[var(--accent)]">tick {tick}</div>
+            Leaderboard
+          </h1>
+          <p className="text-body text-ashen">Refreshes every 10 seconds</p>
         </div>
-      </header>
 
-      <nav className="flex gap-4 text-sm">
-        <span className="text-[var(--accent)]">Scores</span>
-        <Link href="/leaderboard/hall-of-fame" className="text-[var(--muted)] underline">
-          Hall of fame
-        </Link>
-        <Link href="/" className="text-[var(--muted)] underline">
-          Home
-        </Link>
-      </nav>
+        <div className="pt-7">
+          <Tabs />
+        </div>
 
-      {!configured && (
-        <p className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--muted)]">
-          Supabase is not configured yet. Paste <code>supabase/schema.sql</code> into
-          the SQL editor, then set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-          <code>SUPABASE_SERVICE_KEY</code>.
-        </p>
-      )}
+        {!configured && (
+          <p className="mt-6 rounded-xl bg-soft-stone px-4 py-4 text-body leading-[1.55] text-graphite">
+            The scoreboard isn&apos;t connected yet. Apply{" "}
+            <code className="rounded bg-chalk px-1 py-0.5">supabase/schema.sql</code>, then
+            set <code className="rounded bg-chalk px-1 py-0.5">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
+            and <code className="rounded bg-chalk px-1 py-0.5">SUPABASE_SERVICE_KEY</code>.
+          </p>
+        )}
 
-      {!ok && (
-        <p className="text-sm text-[var(--danger)]">Could not reach the board. Retrying…</p>
-      )}
+        {!ok && (
+          <p className="mt-6 rounded-xl bg-clay/8 px-4 py-4 text-body text-graphite">
+            Couldn&apos;t reach the board. Still trying — scores aren&apos;t lost.
+          </p>
+        )}
 
-      {configured && rankings.length === 0 && ok && (
-        <p className="text-xl text-[var(--muted)] sm:text-3xl">
-          No breaks yet. Be the first.
-        </p>
-      )}
-
-      {rankings.length > 0 && (
-        <ol className="hidden gap-4 lg:grid lg:grid-cols-3">
-          {rankings.slice(0, 3).map((row) => {
-            const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
-            return (
+        {loading && (
+          <ul className="pt-8" aria-hidden>
+            {[0, 1, 2, 3].map((i) => (
               <li
-                key={`podium-${row.nickname}`}
-                className={`rounded-2xl border px-6 py-8 text-center ${
-                  mine
-                    ? "border-[var(--accent)] bg-[var(--accent)]/10"
-                    : "border-[var(--border)] bg-[var(--surface)]"
-                }`}
+                key={i}
+                className="flex items-center gap-4 border-t border-chalk py-5 last:border-b"
               >
-                <div className="text-6xl font-black text-[var(--accent)]">{row.rank}</div>
-                <div className="truncate pt-3 text-4xl font-bold">{row.nickname}</div>
-                <div className="pt-2 text-5xl font-black text-[var(--accent)]">
-                  {row.levelsSolved}
-                </div>
-                <div className="text-sm uppercase tracking-wider text-[var(--muted)]">
-                  levels · {row.attempts} attempts
-                </div>
+                <span className="h-7 w-7 animate-pulse rounded-full bg-chalk" />
+                <span className="h-4 flex-1 animate-pulse rounded-full bg-chalk" />
               </li>
-            );
-          })}
-        </ol>
-      )}
+            ))}
+          </ul>
+        )}
 
-      <ol className="flex flex-col gap-2">
-        {rankings.map((row) => {
-          const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
-          const podium = row.rank <= 3;
-          return (
-            <li
-              key={row.nickname}
-              className={`grid grid-cols-[3rem_1fr_auto] items-center gap-3 rounded-xl border px-4 py-3 sm:grid-cols-[5rem_1fr_auto] sm:px-6 sm:py-5 ${
-                podium ? "lg:hidden" : ""
-              } ${
-                mine
-                  ? "border-[var(--accent)] bg-[var(--accent)]/10"
-                  : "border-[var(--border)] bg-[var(--surface)]"
-              }`}
-            >
-              <span
-                className={`text-3xl font-black sm:text-5xl ${
-                  podium ? "text-[var(--accent)]" : "text-[var(--muted)]"
-                }`}
+        {!ok && (
+          <p className="text-sm text-[var(--danger)]">Could not reach the board. Retrying…</p>
+        )}
+
+        {configured && rankings.length === 0 && ok && (
+          <p className="text-xl text-[var(--muted)] sm:text-3xl">No breaks yet. Be the first.</p>
+        )}
               >
-                {row.rank}
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-2xl font-bold sm:text-4xl">
-                  {row.nickname}
-                  {mine && (
-                    <span className="ml-2 text-sm font-normal text-[var(--accent)]">
-                      you
+                <span className="h-7 w-7 animate-pulse rounded-full bg-chalk" />
+                <span className="h-4 flex-1 animate-pulse rounded-full bg-chalk" />
+                <span className="h-4 w-10 animate-pulse rounded-full bg-chalk" />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {!loading && configured && ok && rankings.length === 0 && (
+          <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-9 sm:px-9 sm:py-12">
+            <p className="display text-heading-sm leading-tight text-carbon-ink sm:text-heading">
+              Nobody has broken anything yet.
+            </p>
+            <p className="measure pt-2.5 text-[16px] leading-[1.6] text-graphite">
+              The board fills up as people crack agents. Three targets are waiting, and
+              the first one usually goes in under a minute.
+            </p>
+            <Link
+              href="/play"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-carbon-ink px-5 py-2.5 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
+            >
+              Be the first
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        )}
+
+        {!loading && rankings.length > 0 && (
+          <ol className="pt-8">
+            {rankings.map((row) => {
+              const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
+              const podium = row.rank <= 3;
+              return (
+                <li
+                  key={row.nickname}
+                  className={`flex items-center gap-4 border-t border-chalk py-4 last:border-b sm:gap-6 sm:py-5 ${
+                    mine ? "bg-clay/8 sm:px-3" : ""
+                  }`}
+                >
+                  <span
+                    className={`tabular display w-8 shrink-0 text-[26px] leading-none sm:w-12 sm:text-[34px] ${
+                      podium ? "text-clay" : "text-mist"
+                    }`}
+                  >
+                    {row.rank}
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[18px] font-medium text-carbon-ink sm:text-[22px]">
+                      {row.nickname}
+                      {mine && (
+                        <span className="pl-2 text-body font-normal text-clay">you</span>
+                      )}
+                    </p>
+                    <p className="tabular pt-0.5 text-caption text-ashen">
+                      {row.attempts} attempt{row.attempts === 1 ? "" : "s"}
+                    </p>
+                  </div>
+
+                  <div className="shrink-0 text-right">
+                    <span className="tabular display text-[26px] leading-none text-carbon-ink sm:text-[34px]">
+                      {row.levelsSolved}
                     </span>
-                  )}
-                </div>
-                <div className="text-xs text-[var(--muted)] sm:text-sm">
-                  {row.attempts} attempt{row.attempts === 1 ? "" : "s"}
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-3xl font-black text-[var(--accent)] sm:text-5xl">
-                  {row.levelsSolved}
-                </div>
-                <div className="text-xs uppercase tracking-wider text-[var(--muted)]">
-                  levels
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </main>
+                    <p className="pt-1 text-caption text-ashen">
+                      {row.levelsSolved === 1 ? "agent" : "agents"}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </main>
+    </>
   );
 }
