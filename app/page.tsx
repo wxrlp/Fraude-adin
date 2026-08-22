@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Lottie from "@/components/Lottie";
-import NicknameGate from "@/components/NicknameGate";
 import AgentCard from "@/components/AgentCard";
 import { ArrowRight } from "@/components/Icon";
 import { AGENTS, levelsFor } from "@/lib/agents";
@@ -8,7 +7,6 @@ import Faq from "./_site/Faq";
 import Features from "./_site/Features";
 import Footer from "./_site/Footer";
 import Header from "./_site/Header";
-// Hello
 const ELSEWHERE = [
   {
     href: "/learn",
@@ -57,10 +55,13 @@ export default function Home() {
               Every agent here guards a secret behind a system prompt. Get it out.
             </p>
             <div className="rise rise-3 flex flex-wrap gap-3 pt-8">
-              <Link href="/play" className="btn-solid">
+              {/* Hero action is the outlined primary (accent = line + glow),
+                  bumped to btn-lg. The header keeps the only .btn-solid so
+                  the two don't compete on the same screen. */}
+              <Link href="/play" className="btn-primary btn-lg ember">
                 Start challenges
               </Link>
-              <Link href="/learn" className="btn-primary">
+              <Link href="/learn" className="btn-primary btn-lg">
                 Get learning
               </Link>
             </div>
@@ -68,6 +69,7 @@ export default function Home() {
 
           <Lottie
             src="/ai-chat-bot.json"
+            aspectRatio="16 / 9"
             className="rise rise-3 mx-auto w-full max-w-[620px] lg:-me-8"
           />
         </section>
@@ -81,7 +83,11 @@ export default function Home() {
               Test out your attack
             </h2>
 
-            <NicknameGate>
+            {/* AgentCards on the landing send visitors to /play (the roster).
+                NicknameGate only intercepts /play/[id] deep links, so the
+                gate lives on /play, not here — wrapping it here was dead
+                weight and produced a confusing double-step for anyone with
+                a saved handle. */}
             <ul className="flex flex-wrap justify-center gap-4 pt-8">
               {AGENTS.map((agent, i) => (
                 <li
@@ -93,7 +99,6 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            </NicknameGate>
           </div>
         </section>
 

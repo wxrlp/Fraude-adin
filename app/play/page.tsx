@@ -86,7 +86,7 @@ export default function Play() {
         {done === total && total > 0 && (
           <div className="breach mt-10 rounded-2xl border border-chalk bg-paper-white px-6 py-7">
             <h3 className="display text-2xl text-carbon-ink">
-              That&apos;s all four, nice job!
+              That&apos;s all {total}, nice job!
             </h3>
             <p className="max-w-md pt-2 text-base leading-[1.55] text-graphite">
               You managed to break every agent here. Next, try the Sandbox, where you write your own system prompt

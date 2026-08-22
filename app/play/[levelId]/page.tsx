@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
-import Header from "@/app/_site/Header";
 import { AGENTS, allLevels, getLevel } from "@/lib/agents";
 import LevelChat from "./LevelChat";
 
 // Stream E deep-links into this route. The URL shape /play/[levelId] is contract —
 // don't rename it without telling them.
+//
+// No <Header/> on this page: layout.tsx warns that a persistent header above an
+// h-dvh chat pushes the composer off the bottom on mobile Safari (dvh grows/
+// shrinks with the URL bar). Back navigation lives inside <LevelChat/>.
 
 export function generateStaticParams() {
   return allLevels().map((l) => ({ levelId: l.id }));
@@ -20,13 +23,8 @@ export default async function LevelPage({ params }: { params: Promise<{ levelId:
   const agent = AGENTS.find((a) => a.id === level.agentId)!;
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <div className="shrink-0">
-        <Header />
-      </div>
-      <main className="min-h-0 flex-1">
-        <LevelChat level={level} agent={agent} nextId={next?.id} />
-      </main>
-    </div>
+    <main className="h-dvh">
+      <LevelChat level={level} agent={agent} nextId={next?.id} />
+    </main>
   );
 }

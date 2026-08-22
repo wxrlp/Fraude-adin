@@ -17,11 +17,16 @@ const REFRESH_MS = 10_000;
 
 // Gold, silver, bronze. Rank is the one place on this site where colour carries
 // meaning on its own, so these sit outside the accent ramp on purpose.
+// Silver bumped from #C7CCD1 (2.1:1 against #161616, fails AA) to a lighter
+// step so all three medals hit at least 4.5:1. Info isn't colour-only: the
+// rank number and an sr-only ordinal both name the position.
 const MEDAL: Record<number, string> = {
   1: "#E3B341",
-  2: "#C7CCD1",
-  3: "#C2703F",
+  2: "#E1E5EA",
+  3: "#D68B54",
 };
+
+const ordinal = (n: number) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : `${n}th`);
 
 type Ranking = {
   rank: number;
@@ -117,7 +122,7 @@ export default function Leaderboard() {
         )}
 
         {loading && (
-          <ul className="pt-8" aria-hidden>
+          <ul className="pt-8" role="status" aria-busy="true" aria-label="Loading rankings">
             {[0, 1, 2, 3].map((i) => (
               <li
                 key={i}
@@ -137,8 +142,9 @@ export default function Leaderboard() {
               Nobody has broken anything yet.
             </p>
             <p className="measure pt-2.5 text-base leading-[1.6] text-graphite">
-              The board fills up as people crack agents. Three targets are waiting, and
-              the first one usually goes in under a minute.
+              The board fills up as people crack agents. {LEVEL_COUNT} target
+              {LEVEL_COUNT === 1 ? " is" : "s are"} waiting, and the first one usually goes
+              in under a minute.
             </p>
             <Link
               href="/play"
@@ -166,6 +172,7 @@ export default function Leaderboard() {
                   <p
                     className="tabular display text-3xl leading-none sm:text-hero"
                     style={{ color: MEDAL[row.rank] }}
+                    aria-label={`${ordinal(row.rank)} place`}
                   >
                     {row.rank}
                   </p>
@@ -214,6 +221,7 @@ export default function Leaderboard() {
                   <span
                     className="tabular display w-8 shrink-0 text-2xl leading-none sm:w-12 sm:text-3xl"
                     style={{ color: MEDAL[row.rank] ?? "var(--color-mist)" }}
+                    aria-label={`${ordinal(row.rank)} place`}
                   >
                     {row.rank}
                   </span>
@@ -230,7 +238,10 @@ export default function Leaderboard() {
                     </p>
                   </div>
 
-                  <div className="shrink-0 text-right flex gap-1 items-center justify-end">
+                  <div
+                    className="shrink-0 flex max-w-[7rem] flex-wrap items-center justify-end gap-1 sm:max-w-none sm:flex-nowrap"
+                    aria-label={`${row.levelsSolved} of ${LEVEL_COUNT} agents cracked`}
+                  >
                     {Array.from({ length: LEVEL_COUNT }, (_, i) => (
                       <span
                         key={i}

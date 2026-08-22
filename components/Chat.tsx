@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { techniques } from "@/content/curriculum";
 import type { BlockedBy, ChatResponse, Lesson, Msg } from "@/lib/types";
-import { ArrowLeft, Lightbulb, ShieldBlocked, ShieldBroken } from "./Icon";
+import { ArrowLeft, Close, Lightbulb, ShieldBlocked, ShieldBroken } from "./Icon";
 import { nickname } from "./progress";
 
 // SHARED SEAM — used by BOTH Stream B (/play) and Stream F (/sandbox).
@@ -89,7 +89,10 @@ export default function Chat({
   const winningPrompt = [...turns].reverse().find((t) => t.role === "user")?.content;
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    // block: "nearest" so it scrolls the message container, not the whole
+    // document — otherwise on mobile the sticky header + h-dvh wrapper cause
+    // the page to jump on every reply.
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [turns, busy, won]);
 
   useEffect(() => {
@@ -315,9 +318,10 @@ export default function Chat({
               <button
                 type="button"
                 onClick={() => setShowWinModal(false)}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[24px] leading-none text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
+                aria-label="Close"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
               >
-                <span aria-hidden>×</span>
+                <Close className="h-4 w-4" />
               </button>
             </div>
             
@@ -388,9 +392,9 @@ function LearnReferenceModal({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={onClose}
             aria-label="Close technique reference"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[24px] leading-none text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
           >
-            <span aria-hidden>×</span>
+            <Close className="h-4 w-4" />
           </button>
         </div>
         <div className="min-h-0 overflow-y-auto px-4 pb-6 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:px-6">

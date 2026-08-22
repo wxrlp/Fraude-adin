@@ -27,7 +27,7 @@ export default function Footer() {
           <p className="text-xs font-medium tracking-wide text-pebble uppercase">
             Team
           </p>
-          <ul className="grid grid-flow-col grid-rows-3 gap-x-10 pt-2 sm:gap-y-1 sm:pt-3">
+          <ul className="grid grid-cols-1 pt-2 sm:grid-flow-col sm:grid-cols-none sm:grid-rows-3 sm:gap-x-10 sm:gap-y-1 sm:pt-3">
             {TEAM.map((person) => (
               <li key={person.href}>
                 <a

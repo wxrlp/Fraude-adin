@@ -125,6 +125,15 @@ export function Plus(p: IconProps) {
   );
 }
 
+export function Close(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M6 6l12 12" />
+      <path d="M18 6L6 18" />
+    </Svg>
+  );
+}
+
 /* ── Brand ───────────────────────────────────────────────────────────────
  * The mark is the one filled shape in the set. Everything above is a 1.5px
  * stroke on a 24 grid; this deliberately breaks that rule, because a logo

@@ -6,9 +6,13 @@ import lottie from "lottie-web";
 export default function Lottie({
   src,
   className,
+  // Reserve height before the JSON loads so the first paint doesn't collapse
+  // to zero and jump when the animation lands. Square unless overridden.
+  aspectRatio = "1 / 1",
 }: {
   src: string;
   className?: string;
+  aspectRatio?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -32,5 +36,5 @@ export default function Lottie({
     return () => anim.destroy();
   }, [src]);
 
-  return <div ref={ref} className={className} aria-hidden />;
+  return <div ref={ref} className={className} style={{ aspectRatio }} aria-hidden />;
 }

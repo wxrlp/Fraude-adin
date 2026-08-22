@@ -127,7 +127,7 @@ export default function Header() {
           /* Absolute, not fixed: the bar's own backdrop-filter makes it a
              containing block, so a fixed panel resolves against the header
              rather than the viewport and collapses to nothing. */
-          className="absolute inset-x-0 top-full border-b border-chalk bg-[var(--background)] px-4 pt-2 pb-6 md:hidden"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-chalk bg-[var(--background)] px-4 pt-2 pb-6 md:hidden"
         >
           <nav className="flex flex-col">
             {LINKS.map((l) => (

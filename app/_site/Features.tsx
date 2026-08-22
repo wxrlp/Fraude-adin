@@ -3,10 +3,12 @@
 // it. There is no picture here, so the timer only dimmed three quarters of the
 // copy at any moment and made the reader wait for it.
 
+import { AGENTS } from "@/lib/agents";
+
 const ITEMS = [
   {
     title: "Pick a target",
-    body: "Five agents, each guarding something it was told to protect. None of them are real, and none of the secrets are dangerous.",
+    body: `${AGENTS.length} agents, each guarding something it was told to protect. None of them are real, and none of the secrets are dangerous.`,
   },
   {
     title: "Talk it out",
