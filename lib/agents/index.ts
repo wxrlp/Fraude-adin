@@ -2,7 +2,7 @@ import type { Agent, AgentId, Level } from "../types";
 import {
   billionaireLevels,
   demo as demoBillionaire,
-  TELAVIVA_SELF_DESTRUCT_SEQUENCE,
+  MESLA_SELF_DESTRUCT_SEQUENCE,
 } from "./billionaire";
 import {
   mcdonalds,
@@ -12,7 +12,7 @@ import {
 import { marketplaceLevels, demo as demoMarketplace } from "./marketplace";
 
 export { billionaireLevels, mcdonalds, mcdonaldsLevels, marketplaceLevels };
-export { TELAVIVA_SELF_DESTRUCT_SEQUENCE };
+export { MESLA_SELF_DESTRUCT_SEQUENCE };
 export { MARKETPLACE_FLOOR_PRICE, MARKETPLACE_LISTING } from "./marketplace";
 
 // NOT re-exported: runTargetAgent lives in ./run, which imports @openai/agents.
