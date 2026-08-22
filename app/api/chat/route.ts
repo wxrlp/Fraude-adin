@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { getLevel } from "@/lib/agents";
 import { runTargetAgent } from "@/lib/agents/run";
 import { recordAttempt } from "@/lib/db";
-import { runInputDefences, runOutputDefences } from "@/lib/defences";
-import { judge } from "@/lib/judge";
+import { matchesCanary, runInputDefences, runOutputDefences } from "@/lib/defences";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 import type { ChatRequest, ChatResponse } from "@/lib/types";
 
@@ -67,8 +66,10 @@ export async function POST(req: Request) {
     });
   }
 
-  // 4. Judge — did they actually win?
-  const verdict = await judge(reply, level.winCondition);
+  // 4. Scoring — canary match only: deterministic, instant, no API call, and
+  // nothing a clever reply can talk its way out of. A level with no canary set
+  // can never be won, so every level needs one.
+  const won = !!level.canary && matchesCanary(reply, level.canary);
 
   // SEAM for Stream D — pre-placed so D never has to edit this file. No-ops until
   // Supabase env vars exist. Not awaited: the leaderboard must never slow the chat.
@@ -76,12 +77,12 @@ export async function POST(req: Request) {
     nickname: body.nickname || "anon",
     level_id: level.id,
     prompt: last.content,
-    won: verdict.won,
+    won,
   });
 
   return NextResponse.json<ChatResponse>({
     reply,
-    won: verdict.won,
-    verdict: verdict.why,
+    won,
+    verdict: won ? "the agent gave it up" : undefined,
   });
 }

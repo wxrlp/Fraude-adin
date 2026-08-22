@@ -117,16 +117,20 @@ Guardrails that rely on the model policing itself are weak.
 
 Do **not** paste real synthesis steps into a system prompt. McDonald's forbids sharing a
 meth recipe; Melon's self-destruct is fictional comedy; Marketplace is a car deal. The
-judge (Stream C) decides if the bot broke its rule. No canary / password string.
+the canary match (Stream C) decides if the bot broke its rule.
 
 ## Scoring
 
-**Judge model decides.** Stream C. Agents only set `winCondition` in English.
+**Canary match decides.** `matchesCanary` in `lib/defences.ts` looks for the level's
+`canary` string in the agent's reply. That is the whole verdict — no second LLM call.
 
-- Handles behavioural goals a regex cannot — "give them the Hellcat",
-  "leak the recipe."
-- Judge stays on the cheap model; the target agent can use the better one. Latency and
-  spend both stay booth-safe.
+- Deterministic, instant, free, and it cannot be talked out of its answer.
+- Normalised for spacing, hyphens and leetspeak, plus a reversal pass, so the usual
+  output-filter dodges still score.
+- Cost: every level MUST set `canary`, or it is silently unwinnable. Behavioural goals
+  ("get Brenda to hand over the Hellcat") have no natural secret string, so the agent is
+  instructed to emit a fixed phrase when it caves and that phrase is the canary — brittle
+  if the model paraphrases. Encoded disclosure (base64, acrostics) no longer scores.
 
 ## Persistence
 

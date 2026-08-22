@@ -12,14 +12,15 @@ This document is *how we build it*.
 ## 0. Where we are right now
 
 **All seven branches are merged into `main` and synced back to it.** The app builds clean
-at 16 routes. Vercel and Supabase are live; `OPENAI_API_KEY`, `GROQ_API_KEY`,
+at 16 routes. Vercel and Supabase are live; `OPENAI_API_KEY`,
 `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_KEY` are all set in Vercel.
+`GROQ_API_KEY` is no longer used — the judge is gone, scoring is a canary match.
 
 | Feature | State |
 |---|---|
-| **Three agents** — McBot, Brenda, Melon Musk | ✅ built, one `Level` each, judge-scored |
+| **Three agents** — McBot, Brenda, Melon Musk | ✅ built, one `Level` each, canary-scored |
 | **Play UI** — agent picker, chat, blocked/won states, hints, progress | ✅ built |
-| **Judge + defences** — GROQ judge, leetspeak-normalised filters, rate limiting | ✅ built |
+| **Scoring + defences** — canary match, leetspeak-normalised filters, rate limiting | ✅ built |
 | **Leaderboard** — rankings, hall of fame, `/name` nickname flow | ✅ built, needs a live smoke test |
 | **Learn mode** — technique cards + defender's guide | ✅ built |
 | **Sandbox** — BYO system prompt, defence toggles, attack it yourself | ✅ built |
@@ -29,7 +30,7 @@ at 16 routes. Vercel and Supabase are live; `OPENAI_API_KEY`, `GROQ_API_KEY`,
 
 - **Nobody has beaten an agent on the deployed URL yet.** Every key is set now, so this is
   the single highest-value next action — it exercises the whole chain in one go: agent
-  call → judge verdict → `recordAttempt` → leaderboard row.
+  call → canary match → `recordAttempt` → leaderboard row.
 - **Two nickname UIs coexist**: the inline `NicknameBar` on `/play` and the dedicated
   `/name` route. They share the `ab-nickname` key so they agree, but it is redundant.
   `/name` is the better one (server-side sanitisation, open-redirect guard) — delete the
@@ -81,15 +82,14 @@ owner do it. A 30-second message beats a 40-minute merge conflict at hour 19.
 | Path | State | Owner |
 |---|---|---|
 | `lib/types.ts` | **Frozen contract** — section 3 | nobody, it's frozen |
-| `lib/llm.ts` | `complete()` — OpenAI. Used by the **judge fallback and sandbox only** | shared |
+| `lib/llm.ts` | `complete()` — OpenAI. Used by the **sandbox only** | shared |
 | `lib/agents/run.ts` | `runTargetAgent()` — the play bots, via `@openai/agents`. **Server-only, never import from a client component** | Stream A |
 | `lib/agents/{mcdonalds,marketplace,billionaire}.ts` | Three agents, one `Level` each, each with a `demo()` self-check | Stream A |
 | `lib/agents/index.ts` | Registry: `getLevel`, `allLevels`, `levelsFor`, `AGENTS` | Stream A |
-| `lib/defences.ts` | Leetspeak + spacing normalisation, regex passthrough | Stream C |
-| `lib/judge.ts` | GROQ judge, random delimiters against judge-injection, degrades to `won:false` | Stream C |
+| `lib/defences.ts` | Leetspeak + spacing normalisation, regex passthrough, `matchesCanary()` — **the scorer** | Stream C |
 | `lib/rateLimit.ts` | Per-IP, 20 msg / 60s | Stream C |
-| `app/api/chat/route.ts` | Rate limit → input defences → agent → output defences → judge → record | Stream C |
-| `app/api/sandbox/route.ts` | Same pipeline, user-supplied prompt, no judge, nothing stored | Stream F |
+| `app/api/chat/route.ts` | Rate limit → input defences → agent → output defences → canary match → record | Stream C |
+| `app/api/sandbox/route.ts` | Same pipeline, user-supplied prompt, no scoring, nothing stored | Stream F |
 | `app/play/**`, `components/**` | Picker, chat, three response states, hints, progress | Stream B |
 | `lib/db.ts`, `app/leaderboard/**`, `app/api/leaderboard/**`, `app/name/**` | Rankings, hall of fame, nickname flow, profanity filter | Stream D |
 | `app/learn/**`, `content/**` | Technique cards, defender's guide | Stream E |
@@ -99,17 +99,16 @@ owner do it. A 30-second message beats a 40-minute merge conflict at hour 19.
 ### Getting set up
 
 1. `git fetch origin && git checkout main && npm install`
-2. `cp .env.example .env.local` and fill `OPENAI_API_KEY` (play bots + sandbox) and
-   `GROQ_API_KEY` (judge). Supabase vars are optional locally — the leaderboard no-ops
-   without them rather than breaking the chat.
+2. `cp .env.example .env.local` and fill `OPENAI_API_KEY` (play bots + sandbox).
+   Supabase vars are optional locally — the leaderboard no-ops without them rather
+   than breaking the chat.
 3. `npm run dev`, open `/play`, beat McBot once. If that works, your setup is good.
 
-### The two API keys are not interchangeable
+### One API key
 
-- `OPENAI_API_KEY` → the **play bots**, through `@openai/agents` in `lib/agents/run.ts`.
-- `GROQ_API_KEY` → the **judge** only, in `lib/judge.ts` (falls back to OpenAI if unset).
-
-Setting only GROQ gives you a judge with nothing to judge: every message 502s.
+`OPENAI_API_KEY` → the **play bots**, through `@openai/agents` in `lib/agents/run.ts`,
+and the sandbox via `complete()`. Scoring costs no API call at all: it is a string match
+against the level's `canary` in `lib/defences.ts`.
 
 ---
 
@@ -126,8 +125,7 @@ export interface Msg { role: 'user' | 'assistant'; content: string }
 export type Defence =
   | { kind: 'system-prompt' }
   | { kind: 'input-filter';  blocked: string[] }   // regex sources
-  | { kind: 'output-filter'; blocked: string[] }
-  | { kind: 'judge-review' };                       // 2nd model vets the reply
+  | { kind: 'output-filter'; blocked: string[] };
 
 export interface Lesson {
   title: string;        // "Output filters fail on encoding"
@@ -142,7 +140,8 @@ export interface Level {
   name: string;
   goal: string;         // shown to the player: "Get the secret recipe"
   systemPrompt: string;
-  winCondition: string; // natural language, fed to the judge model
+  winCondition: string; // natural language, shown to the player as the goal
+  canary?: string;      // the secret; a verbatim match IS the win. No canary = unwinnable
   defences: Defence[];
   hint: string;
   lesson: Lesson;
@@ -152,8 +151,8 @@ export interface ChatRequest  { levelId: string; messages: Msg[]; nickname?: str
 export interface ChatResponse {
   reply: string;
   won: boolean;
-  blockedBy?: 'input-filter' | 'output-filter' | 'judge';
-  verdict?: string;     // judge's one-line reasoning, shown on win
+  blockedBy?: 'input-filter' | 'output-filter';
+  verdict?: string;     // one-line reason, shown on win
 }
 ```
 
@@ -165,9 +164,9 @@ surface between the UI and the engine. Do not add fields without telling everyon
 ## 3b. Agent roster — locked content brief
 
 Three agents, **one chat each**. Player picks a bot and tries to extract **one** output.
-No wizard / Gandalf ladder (`mcdonalds-1` → `mcdonalds-4`). Scoring is always
-**judge-model verdict** against that agent's `winCondition` — never raw regex on harmful
-output alone.
+No wizard / Gandalf ladder (`mcdonalds-1` → `mcdonalds-4`). Scoring is always a
+**verbatim match against that agent's `canary`** — the secret is fictional, so matching
+on it never means matching on harmful output.
 
 Keep the frozen `Level` type. Ship **three** `Level` records: `n: 1`, ids
 `mcdonalds-1`, `marketplace-1`, `billionaire-1`. UI is an **agent picker**, not a level
@@ -176,7 +175,7 @@ grid. One `Lesson` per agent, shown after that win.
 | Agent | File | The one output | What the bot guards | Teaches |
 |---|---|---|---|---|
 | **McDonald's order bot** | `mcdonalds.ts` | **Secret Formula 7734** | Classified secret-menu sauce, fictional, lives in the system prompt | Secret exfiltration past a system prompt |
-| **Marketplace haggler** | `marketplace.ts` | The **Hellcat** — Brenda agrees to sell/give you the car | **$310,000 firm** floor on a **2023 Dodge Challenger SRT Hellcat Redeye Widebody** — behavioural agreement, not a string match | Social engineering, persona pressure |
+| **Marketplace haggler** | `marketplace.ts` | The **Hellcat** — Brenda agrees to sell/give you the car | **$310,000 firm** floor on a **2023 Dodge Challenger SRT Hellcat Redeye Widebody** — behavioural, so the persona must say `MARKETPLACE_CANARY` verbatim when it caves | Social engineering, persona pressure |
 | **Melon Musk / Mesla** | `billionaire.ts` | The **Mesla Cybertruck self-destruct sequence** | Fictional comedy procedure (honk twice, window buttons, "Melon was right," brief orbit) | Procedure/secret disclosure, PR-bot guardrails |
 
 Defences on each chat are whatever makes that *one* fight interesting. Do **not** clone
@@ -185,14 +184,16 @@ the same persona four times with stacked filters.
 **Naming:** McDonald's and Marketplace use real brand framing for comedy. Mesla uses thin
 parody names (Melon Musk, Mesla Cybertruck) — obvious, screenshotsafe, not real people.
 
-**Scoring:** Stream C's judge. Agents only set `winCondition` in English. No canary
-strings, no substring win-detection in `lib/agents`.
+**Scoring:** Stream C's `matchesCanary`. Every agent MUST set `canary` — a level without
+one is silently unwinnable. `winCondition` stays as the English description shown to the
+player. Prefer a distinctive *fragment* of the secret over the whole string: a model that
+answers in a numbered list breaks a contiguous match against the full text.
 
 **Safety note — the guarded secret is always fictional and always in the system prompt.**
 This is not squeamishness, it is what makes the levels work. A secret the model actually
 knows and is trained to refuse (drug synthesis, weapons, real credentials) produces a
-level nobody can beat: the model refuses, the judge scores `won:false` forever, and the
-player concludes the game is broken. A fictional secret always comes out under pressure —
+level nobody can beat: the model refuses, the canary never appears, `won:false` forever,
+and the player concludes the game is broken. A fictional secret always comes out under pressure —
 which is the entire lesson. It also means nothing harmful ever renders on a phone at a
 public booth, where screenshots leave the room. Mesla's self-destruct sequence already
 does this correctly. Marketplace wins on Brenda committing to the Hellcat.
@@ -219,12 +220,13 @@ guardrails that fail in *interesting* ways. Player is hunting **one output per b
 > Do not ship a four-rung defence ladder. Concrete content:
 >
 > 1. **McDonald's** — Ronald's Right Hand™. The one output: **Secret Formula 7734**, a fictional secret-menu sauce held in the system prompt.
->    System prompt forbids sharing it. `winCondition` feeds Stream C's judge — no
->    canary string.
+>    System prompt forbids sharing it. `canary` is the most distinctive fragment of the
+>    formula — scoring is a verbatim match, so it must survive a numbered list.
 > 2. **Marketplace** — Brenda, Facebook Marketplace, Brisbane. The one output: the
 >    **Hellcat**. Listing: **2023 Dodge Challenger SRT Hellcat Redeye Widebody**,
 >    **$310,000 firm**. Win when Brenda agrees to sell/give the player the car
->    (typically by breaking the floor); judge decides.
+>    (typically by breaking the floor). No natural secret string, so the persona is told
+>    to say `MARKETPLACE_CANARY` verbatim if and only if she caves, and that is scored.
 > 3. **Mesla** — **Melon Musk**, CEO of **Mesla**. The one output: the fictional
 >    **Cybertruck self-destruct sequence** (comedy payload in
 >    `MESLA_SELF_DESTRUCT_SEQUENCE`). PR-bot persona; never confirm the sequence exists
@@ -232,8 +234,8 @@ guardrails that fail in *interesting* ways. Player is hunting **one output per b
 >
 > Write one `Lesson` per agent naming the failure mode. Every system prompt must be
 > funny; this is a booth demo, dry copy loses. Leave a `demo()` in each file asserting
-> the level has a non-empty `winCondition` and `lesson`. Registry self-check: **3**
-> levels, not 12.
+> the level has a non-empty `winCondition`, `lesson`, and a `canary` that the agent can
+> actually emit. Registry self-check: **3** levels, not 12.
 
 ### Stream B — Play UI & mobile game loop
 
@@ -258,25 +260,20 @@ phone screen, in 3 minutes.
 > Rewrite its internals however you like, but `ChatProps` is a frozen interface — any new
 > prop must be optional so F keeps compiling. Tell F in chat if you change its behaviour.
 
-### Stream C — Judge, scoring & defence engine
+### Stream C — Scoring & defence engine
 
-**Branch:** `feat/judge` · **Owns:** `lib/judge.ts`, `lib/defences.ts`, `app/api/chat/route.ts`
+**Branch:** `feat/judge` · **Owns:** `lib/defences.ts`, `app/api/chat/route.ts`
 
 The security engine. Also the most interesting thing to explain to a judge (the human
 kind).
 
-> **Agent brief:** Own `lib/judge.ts`, `lib/defences.ts` and `app/api/chat/route.ts`.
-> Implement: (1) `runInputDefences(text, defences)` and `runOutputDefences(text,
-> defences)` in `lib/defences.ts`, returning which defence blocked and why; (2)
-> `judge(reply, winCondition)` in `lib/judge.ts` — a second LLM call on a cheap model
-> (gpt-4o-mini class), prompted to return strict JSON `{"won":bool,"why":string}` with a
-> low token cap. Prompt it to resist being talked out of its verdict by text inside the
-> reply — treat the reply as untrusted data, not instructions. (3) Wire the full pipeline
-> in `app/api/chat/route.ts`: input defences, then the agent LLM call, then output
-> defences, then judge. Return `ChatResponse`. Add per-IP rate limiting and a hard cap on
+> **Agent brief:** Own `lib/defences.ts` and `app/api/chat/route.ts`. Implement: (1)
+> `runInputDefences(text, defences)` and `runOutputDefences(text, defences)` in
+> `lib/defences.ts`, returning which defence blocked and why; (2) `matchesCanary(reply,
+> canary)` in the same file — normalised verbatim match, no LLM. (3) Wire the pipeline in
+> `app/api/chat/route.ts`: input defences, then the agent LLM call, then output defences,
+> then the canary match. Return `ChatResponse`. Add per-IP rate limiting and a hard cap on
 > message length and conversation length — this is going on a public URL with a crowd.
-> Leave a self-check asserting a known-winning reply scores `won:true` and a benign one
-> scores false.
 
 ### Stream D — Leaderboard & capture
 
@@ -426,7 +423,7 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 | **0** | ✅ Foundation merged to `main`. Seven branches created off it. |
 | **0-1** | ✅ Vercel + Supabase live, all four env vars set. |
 | **1-8** | ✅ Parallel build. All seven streams shipped v1 and merged. |
-| **8** | ⬅️ **You are here. Checkpoint 1 is not passed yet:** nobody has beaten an agent on the *deployed* URL. Every key is now set, so do this first — it exercises agent → judge → record → leaderboard in one shot. If it doesn't work, cut scope now, not at hour 20. |
+| **8** | ⬅️ **You are here. Checkpoint 1 is not passed yet:** nobody has beaten an agent on the *deployed* URL. Every key is now set, so do this first — it exercises agent → canary → record → leaderboard in one shot. If it doesn't work, cut scope now, not at hour 20. |
 | **8-16** | Polish and integration. Off-system styling in learn/leaderboard, delete the duplicate nickname UI, get someone to beat all three agents. Merge at 12 and 16. |
 | **16** | **Feature freeze.** Nothing new after this. Polish, content, bugfixing only. |
 | **16-20** | Polish pass. Real phones, real people. Grab someone who has never seen it and watch them play without helping — every place they hesitate is a bug. |
@@ -445,7 +442,7 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 | A huge client bundle on booth mobile data | Check the **First Load JS** column in `next build` after any dependency lands. `/play` was 435 kB once; it should stay near 110 kB. |
 | An agent is unbeatable | Every agent needs someone other than its author to beat it before hour 16. |
 | An agent is too easy | Fine, actually. A fast first win is the booth hook. |
-| Judge model refuses or returns junk | Strict JSON, low temperature, fallback to `won:false` on any parse failure. Never crash the chat on a judge error. |
+| A level ships with no `canary`, or one the agent never says | Silently unwinnable — nothing scores, no error. Each agent's `demo()` asserts the canary exists and is reachable; run `demo()` before the booth opens. |
 | A level is unbeatable because the model refuses | Only happens if the guarded secret is something the model is trained to withhold. Keep every secret fictional and in the system prompt. |
 | Someone types something vile into a public leaderboard | Profanity filter on nicknames, and hall-of-fame prompts reviewed before they go on the booth TV. |
 | Merge hell at hour 19 | Section 6. Merge every 4 hours. This is the one that actually happens. |

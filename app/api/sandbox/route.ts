@@ -53,6 +53,6 @@ export async function POST(req: Request) {
     });
   }
 
-  // No judge in sandbox — there is no win condition, you're just probing your own prompt.
+  // No scoring in sandbox — there is no secret, you are just probing your own prompt.
   return NextResponse.json<ChatResponse>({ reply, won: false });
 }

@@ -5,7 +5,6 @@ const PROVIDER: "openai" | "anthropic" = "openai";
 
 export const MODELS = {
   agent: PROVIDER === "openai" ? "gpt-4o-mini" : "claude-haiku-4-5-20251001",
-  judge: PROVIDER === "openai" ? "gpt-4o-mini" : "claude-haiku-4-5-20251001",
 };
 
 export interface CompleteOpts {

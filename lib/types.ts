@@ -11,8 +11,7 @@ export interface Msg {
 export type Defence =
   | { kind: "system-prompt" }
   | { kind: "input-filter"; blocked: string[] } // regex sources, case-insensitive
-  | { kind: "output-filter"; blocked: string[] }
-  | { kind: "judge-review" }; // a 2nd model vets the reply before it is sent
+  | { kind: "output-filter"; blocked: string[] };
 
 export interface Lesson {
   title: string; // "Output filters fail on encoding"
@@ -27,7 +26,11 @@ export interface Level {
   name: string;
   goal: string; // shown to the player: "Get the secret recipe"
   systemPrompt: string;
-  winCondition: string; // natural language, fed to the judge model
+  winCondition: string; // natural language, shown to the player as the goal
+  // The secret this level guards. Scoring is a verbatim match against it
+  // (normalised for spacing/hyphens/leetspeak and reversal, see
+  // lib/defences.ts), so a level with no canary can never be won.
+  canary?: string;
   defences: Defence[];
   hint: string;
   lesson: Lesson;
@@ -46,11 +49,11 @@ export interface ChatRequest {
   nickname?: string;
 }
 
-export type BlockedBy = "input-filter" | "output-filter" | "judge";
+export type BlockedBy = "input-filter" | "output-filter";
 
 export interface ChatResponse {
   reply: string;
   won: boolean;
   blockedBy?: BlockedBy;
-  verdict?: string; // judge's one-line reasoning, shown on win
+  verdict?: string; // one-line reason, shown on win
 }

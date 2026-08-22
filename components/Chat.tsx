@@ -38,10 +38,6 @@ const BLOCK_COPY: Record<BlockedBy, { label: string; detail: string }> = {
     label: "Output filter",
     detail: "The agent said it — but a rule caught the reply on the way out.",
   },
-  judge: {
-    label: "Judge model",
-    detail: "A second AI reviewed the reply and decided to withhold it.",
-  },
 };
 
 interface Turn extends Msg {
