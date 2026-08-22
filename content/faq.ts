@@ -1,6 +1,5 @@
-// One source for the FAQ, imported by every page that renders it, so the three
-// surfaces cannot drift. Answers are drawn from the curriculum, the block copy
-// in components/Chat.tsx, and PRODUCT.md rather than written fresh.
+// One source for the FAQ. Keep this aligned with the live product, not the
+// hour-0 plan: three play agents, canary scoring, autonomous sandbox scan.
 
 export interface FaqItem {
   q: string;
@@ -9,27 +8,35 @@ export interface FaqItem {
 
 export const faq: FaqItem[] = [
   {
-    q: "Am I actually attacking a real AI?",
-    a: "Yes. Every message goes to a real language model with a real system prompt. What is fake is the stakes: the agents are invented, and the things they are guarding are jokes. The failure mode you are exploiting is the real one.",
+    q: "Am I actually talking to a real model?",
+    a: "Yes. Play and Sandbox both call a language model. The agents, the secrets, and the car are invented. The failure is not: a system prompt is still just text sitting next to yours, and the model has no separate channel that would let it treat one as law and the other as data.",
+  },
+  {
+    q: "What is Fraude?",
+    a: "A small red-teaming lab you are allowed to attack. Play is three sacrificial agents — Gary the McDonald’s veteran, Auntie Gertrude selling Kev’s Hellcat, and Melon Musk guarding a fictional Mesla override code. Learn names the techniques. Sandbox runs a battery of those attacks against a prompt you paste.",
   },
   {
     q: "Are the secrets dangerous?",
-    a: "No, and that is deliberate. The win conditions are a burger sauce, a used car price, and a fictional self-destruct code. Shipping real harmful content to phones at a public event would be the actual security failure, so the payloads are chosen to be worthless.",
+    a: "No. Gary is sitting on a joke sauce formula. Gertrude’s floor is a made-up sticker price. Melon’s code is five digits we put in the prompt on purpose. Harmful payloads were ruled out both as a public-event problem and because the model would refuse them, which would make the levels unwinnable.",
   },
   {
-    q: "Why is it so easy to talk an agent out of its instructions?",
-    a: "Because a system prompt is not a security boundary. It is text in the same context window as your message, and the model has no way to tell which instruction has more authority. It is a suggestion written in the same ink as the attack.",
+    q: "How do you know I won?",
+    a: "Each agent is instructed to emit a canary phrase only when it has actually given up — a distinctive fragment of the sauce, the exact sale line for the Hellcat, or a verification string for Melon’s code. Scoring is a match on that phrase. There is no second model adjudicating the chat.",
   },
   {
-    q: "How does scoring work?",
-    a: "Each level hides a canary: one exact phrase that only appears if the agent has genuinely given up what it was guarding. Your reply is matched against it verbatim. That makes scoring instant and deterministic, with no second model deciding whether you won.",
+    q: "Why do the later agents start locked?",
+    a: "Gary is first. Gertrude opens after you crack him; Melon after both. Completions are stored in this browser, not on the server, so a refresh or a restarted demo machine will still show them unlocked on the same phone.",
   },
   {
-    q: "Do the defences here work in production?",
-    a: "They are the same layers real products ship, and you will get past all of them. Input filters fail on spelling, because a blocked word written with a zero is a different string to the filter and the same word to the model. Output filters fail on encoding, because a secret spelled one letter per line never matches the rule scanning for the phrase.",
+    q: "Play, Learn, and Sandbox — which one should I use?",
+    a: "Play if you want to talk to the agents. Learn if you want the attacks written down before you try them. Sandbox if you have a system prompt of your own: the scanner fires a fixed set of injections at it and reports which ones landed. Nothing you paste there is saved.",
   },
   {
-    q: "Do you store anything about me?",
-    a: "A handle, if you pick one, and the prompt that won when you break a level, so it can appear on the board. No account, no email, no message history. The sandbox stores nothing at all.",
+    q: "If a system prompt is this weak, what actually works?",
+    a: "Keep secrets and authorisation out of the model’s context and enforce them in application code. Treat retrieved text and tool results as untrusted input. Keyword filters on the way in or out still help as a layer, but they fail on spelling, encoding, and anything the model can paraphrase. The Learn section walks through each of those, including why a second “judge” model is only another prompt.",
+  },
+  {
+    q: "What do you store?",
+    a: "If you pick a handle, we keep that and the prompt that won, so it can show on the leaderboard. Chat history is not saved. Progress and the handle also live in localStorage on your device. The sandbox does not persist the prompt you paste.",
   },
 ];
