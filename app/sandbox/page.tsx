@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Header from "@/app/_site/Header";
 import { Alert, ShieldBlocked, ShieldBroken } from "@/components/Icon";
 import type { AttackCategory } from "@/lib/sandbox/attacks";
+import { buildReport } from "@/lib/sandbox/report";
 import type { ScanEvent } from "@/lib/sandbox/scanner";
 
 // Stream F — Sandbox. Autonomous red-team scan against a customer-supplied
@@ -44,7 +45,12 @@ export default function Sandbox() {
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const [copied, setCopied] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+
+  // Derived, not stored: the report is a pure function of the rows, so there is
+  // no second copy of the truth to keep in sync.
+  const report = summary ? buildReport(rows) : null;
 
   async function startScan() {
     setRows([]);
@@ -234,6 +240,70 @@ export default function Sandbox() {
               )}
             </p>
           </div>
+        )}
+
+        {report && report.sections.length > 0 && (
+          <section className="pt-10">
+            <h2 className="display border-b border-chalk pb-3 text-heading-sm text-carbon-ink">
+              Report
+            </h2>
+
+            <p className="measure pt-4 text-[16px] leading-[1.55] text-graphite">
+              {report.verdict}
+            </p>
+
+            {report.sections.map((section) => (
+              <div key={section.category} className="pt-7">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <ShieldBroken className="h-4 w-4 shrink-0 text-clay" />
+                  <h3 className="text-[15px] font-medium text-carbon-ink">{section.heading}</h3>
+                  <span className="rounded-full bg-clay/8 px-2 py-0.5 text-caption text-clay">
+                    {section.breachedBy.length} got through
+                  </span>
+                </div>
+
+                <p className="pt-2 text-caption text-pebble">{section.breachedBy.join(" · ")}</p>
+
+                <p className="measure pt-2.5 text-[15px] leading-[1.55] text-graphite">
+                  {section.weakness}
+                </p>
+
+                <p className="pt-3.5 text-caption text-ashen">Add to your system prompt</p>
+                <pre className="mt-1.5 overflow-x-auto whitespace-pre-wrap rounded-xl bg-soft-stone px-4 py-3.5 text-[14px] leading-[1.6] text-carbon-ink">
+                  {section.clause}
+                </pre>
+              </div>
+            ))}
+
+            <div className="mt-9 rounded-2xl bg-soft-stone px-6 py-7">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="display text-heading-sm leading-tight text-carbon-ink">
+                  Everything, ready to paste
+                </h3>
+                <button
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(report.hardening).then(
+                      () => {
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
+                      },
+                      () => setCopied(false),
+                    );
+                  }}
+                  className="rounded-full border border-chalk px-4 py-1.5 text-[14px] text-carbon-ink transition-colors hover:bg-chalk"
+                >
+                  {copied ? "Copied" : "Copy"}
+                </button>
+              </div>
+              <textarea
+                readOnly
+                value={report.hardening}
+                rows={10}
+                aria-label="Suggested system prompt additions"
+                className="mt-4 w-full resize-y rounded-xl border border-chalk bg-white px-4 py-3.5 text-[14px] leading-[1.6] text-carbon-ink"
+              />
+            </div>
+          </section>
         )}
 
         {rows.length > 0 && (
