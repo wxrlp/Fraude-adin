@@ -12,5 +12,5 @@ export const AGENT_PHOTOS: Record<AgentId, string> = {
 
 /** Logo marks crop badly as cover; portraits need cover. */
 export function photoFit(id: AgentId): "cover" | "contain" {
-  return id === "palintir" || id === "integrate-notes" ? "contain" : "cover";
+  return id === "integrate-notes" ? "contain" : "cover";
 }
