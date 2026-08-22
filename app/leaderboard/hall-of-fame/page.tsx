@@ -46,7 +46,7 @@ export default function HallOfFame() {
     <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 p-5 sm:p-8">
       <header>
         <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
-          Agent Breaker
+          Fraude
         </p>
         <h1 className="text-4xl font-black tracking-tight sm:text-6xl">Hall of fame</h1>
         <p className="pt-2 text-sm text-[var(--muted)] sm:text-lg">

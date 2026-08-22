@@ -60,7 +60,7 @@ function NameForm() {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
         <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
-          Agent Breaker
+          Fraude
         </p>
         <h1 className="text-4xl font-black tracking-tight">Playing as {existing}</h1>
         <p className="text-[var(--muted)]">Same handle, same scoreboard row.</p>
@@ -88,7 +88,7 @@ function NameForm() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
       <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
-        Agent Breaker
+        Fraude
       </p>
       <div>
         <h1 className="text-4xl font-black tracking-tight">Pick a handle</h1>

@@ -16,7 +16,7 @@ export default function Header() {
       <Link href="/" className="flex items-center gap-2">
         {/* Clay accent mark — decorative only, the single chromatic breath. */}
         <span className="h-2 w-2 rounded-full bg-clay" aria-hidden />
-        <span className="text-[15px] font-medium text-carbon-ink">Agent Breaker</span>
+        <span className="text-[15px] font-medium text-carbon-ink">Fraude</span>
       </Link>
       {/* Hidden on phones — 4 links don't fit at 375px, and mobile visitors
           navigate via the cards below the fold instead. */}

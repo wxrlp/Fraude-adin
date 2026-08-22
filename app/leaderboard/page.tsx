@@ -63,7 +63,7 @@ export default function Leaderboard() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
-            Agent Breaker
+            Fraude
           </p>
           <h1 className="text-4xl font-black tracking-tight sm:text-6xl">
             Leaderboard

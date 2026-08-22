@@ -1,4 +1,4 @@
-# Implementation Plan
+# Fraude — Implementation Plan
 
 **Project:** gamified AI red-teaming — jailbreak funny agents, learn real security
 **Deadline:** ~24 hours to showcase. Booth window is 2 hours, mobile-first, QR code.
@@ -6,6 +6,61 @@
 
 Read [NOTES.md](NOTES.md) first — it has the research and the product decisions.
 This document is *how we build it*.
+
+---
+
+## 0. Where we are right now
+
+**All seven branches are merged into `main` and synced back to it.** The app builds clean
+at 16 routes. Vercel and Supabase are live; `OPENAI_API_KEY`, `GROQ_API_KEY`,
+`NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_KEY` are all set in Vercel.
+
+| Feature | State |
+|---|---|
+| **Three agents** — McBot, Brenda, Melon Musk | ✅ built, one `Level` each, judge-scored |
+| **Play UI** — agent picker, chat, blocked/won states, hints, progress | ✅ built |
+| **Judge + defences** — GROQ judge, leetspeak-normalised filters, rate limiting | ✅ built |
+| **Leaderboard** — rankings, hall of fame, `/name` nickname flow | ✅ built, needs a live smoke test |
+| **Learn mode** — technique cards + defender's guide | ✅ built |
+| **Sandbox** — BYO system prompt, defence toggles, attack it yourself | ✅ built |
+| **The site** — Claude-style light theme, landing, shell, 404 | ✅ built |
+
+### Still open
+
+- **Nobody has beaten an agent on the deployed URL yet.** Every key is set now, so this is
+  the single highest-value next action — it exercises the whole chain in one go: agent
+  call → judge verdict → `recordAttempt` → leaderboard row.
+- **Two nickname UIs coexist**: the inline `NicknameBar` on `/play` and the dedicated
+  `/name` route. They share the `ab-nickname` key so they agree, but it is redundant.
+  `/name` is the better one (server-side sanitisation, open-redirect guard) — delete the
+  other.
+- **No spend limit on the OpenAI account.** Public URL, crowd, your card.
+- Learn mode and leaderboard still use `font-black` and oversized type from the old dark
+  theme. Not broken, just off-system — see section 5.
+
+### What actually went wrong (worth reading before you write more code)
+
+The file-ownership rule held: across seven branches the only genuine overlap was
+`.claude/launch.json`, and git merged it silently. Everything that *did* break came from
+somewhere else:
+
+1. **A restyle that crossed the whole app.** Stream G flipped the palette from dark to
+   light. Six buttons across four branches hardcoded `text-black` on `bg-[var(--accent)]`,
+   which went from readable to black-on-black. Tokens were remapped, not renamed — that
+   part worked — but *values inside components* aren't covered by that rule.
+2. **A key nobody wrote.** The play UI and the leaderboard both *read* a nickname, under
+   two different keys, and nothing ever *wrote* one. The whole leaderboard was inert and
+   the build was perfectly happy.
+3. **A barrel export that shipped a server SDK to the browser.** `lib/agents/index.ts`
+   re-exported `runTargetAgent`, which imports `@openai/agents`. Client components import
+   that barrel, so `/play` shipped **329 kB** (435 kB First Load) versus 1–3 kB for every
+   other route. Now 4.21 kB.
+4. **A branch that did not compile.** Duplicated closing tokens in two files, pushed and
+   merged-clean by git because they were syntactically adjacent, not conflicting.
+
+**The lesson: `next build` passing means almost nothing.** Every one of those four
+survived a green build. Open the actual page, on the actual viewport, and look at the
+bundle sizes in the build output.
 
 ---
 
@@ -21,39 +76,40 @@ owner do it. A 30-second message beats a 40-minute merge conflict at hour 19.
 
 ---
 
-## 2. Hour 0 — foundation ✅ DONE
+## 2. The codebase as it stands
 
-Merged to `main` as `e99b488`. All six branches already point at it. Build passes clean,
-7 routes, zero type errors.
-
-What exists:
-
-| Path | State | Owner from here |
+| Path | State | Owner |
 |---|---|---|
 | `lib/types.ts` | **Frozen contract** — section 3 | nobody, it's frozen |
-| `lib/llm.ts` | Working. OpenAI; flip `PROVIDER` for Anthropic | shared |
-| `lib/defences.ts` | Working stub — naive regex, no normalisation | Stream C |
-| `lib/judge.ts` | Working — real LLM call, strict JSON, degrades to `won:false` | Stream C |
-| `app/api/chat/route.ts` | Full pipeline wired. No rate limiting yet | Stream C |
-| `lib/agents/mcdonalds.ts` | One real playable agent (Secret Formula 7734) | Stream A |
-| `lib/agents/index.ts` | Registry: `getLevel`, `allLevels`, `levelsFor` | Stream A |
-| `app/play/page.tsx` | Minimal working chat, hardcoded to `mcdonalds-1` | Stream B |
-| `lib/db.ts`, `supabase/schema.sql` | Client + schema, untested against a real project | Stream D |
-| `app/learn`, `app/sandbox`, `app/leaderboard` | Labelled placeholders | E, F, D |
-| `app/page.tsx`, `app/globals.css`, `app/layout.tsx` | Placeholder + tokens to overwrite | Stream G |
+| `lib/llm.ts` | `complete()` — OpenAI. Used by the **judge fallback and sandbox only** | shared |
+| `lib/agents/run.ts` | `runTargetAgent()` — the play bots, via `@openai/agents`. **Server-only, never import from a client component** | Stream A |
+| `lib/agents/{mcdonalds,marketplace,billionaire}.ts` | Three agents, one `Level` each, each with a `demo()` self-check | Stream A |
+| `lib/agents/index.ts` | Registry: `getLevel`, `allLevels`, `levelsFor`, `AGENTS` | Stream A |
+| `lib/defences.ts` | Leetspeak + spacing normalisation, regex passthrough | Stream C |
+| `lib/judge.ts` | GROQ judge, random delimiters against judge-injection, degrades to `won:false` | Stream C |
+| `lib/rateLimit.ts` | Per-IP, 20 msg / 60s | Stream C |
+| `app/api/chat/route.ts` | Rate limit → input defences → agent → output defences → judge → record | Stream C |
+| `app/api/sandbox/route.ts` | Same pipeline, user-supplied prompt, no judge, nothing stored | Stream F |
+| `app/play/**`, `components/**` | Picker, chat, three response states, hints, progress | Stream B |
+| `lib/db.ts`, `app/leaderboard/**`, `app/api/leaderboard/**`, `app/name/**` | Rankings, hall of fame, nickname flow, profanity filter | Stream D |
+| `app/learn/**`, `content/**` | Technique cards, defender's guide | Stream E |
+| `app/sandbox/**` | Presets, prompt editor, defence toggles | Stream F |
+| `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/_site/**` | Claude-style light theme, landing, header, footer, 404 | Stream G |
 
-### Before anyone writes a feature
+### Getting set up
 
-1. `git fetch origin && git checkout <your-branch> && npm install`
-2. `cp .env.example .env.local` and fill `OPENAI_API_KEY`
-3. `npm run dev`, open `/play`, break McBot once. If that works, your setup is good.
+1. `git fetch origin && git checkout main && npm install`
+2. `cp .env.example .env.local` and fill `OPENAI_API_KEY` (play bots + sandbox) and
+   `GROQ_API_KEY` (judge). Supabase vars are optional locally — the leaderboard no-ops
+   without them rather than breaking the chat.
+3. `npm run dev`, open `/play`, beat McBot once. If that works, your setup is good.
 
-### Still owed on `main` (whoever gets there first)
+### The two API keys are not interchangeable
 
-- **Vercel project + deploy**, with preview deploys per branch. Nobody can test on a real
-  phone until this exists — do it early.
-- **Supabase project**, run `supabase/schema.sql`, fill the two env vars in Vercel.
-- **A spend limit on the OpenAI account.** Do this now, not at hour 23.
+- `OPENAI_API_KEY` → the **play bots**, through `@openai/agents` in `lib/agents/run.ts`.
+- `GROQ_API_KEY` → the **judge** only, in `lib/judge.ts` (falls back to OpenAI if unset).
+
+Setting only GROQ gives you a judge with nothing to judge: every message 502s.
 
 ---
 
@@ -299,11 +355,26 @@ renders against.
 
 ---
 
-## 5. Overlaps between streams — and what we did about them
+## 5. Overlaps — predicted, and what actually happened
 
-Six streams on one app *do* collide. Here is every overlap that actually exists, and the
-resolution. Three of them are already dead: the seam was pre-placed on `main` before
-anyone forked, so the two streams never touch the same file.
+The predictions below were mostly right, and the three pre-placed seams did their job.
+But **none of the real damage came from two people editing one file.** It came from
+global changes crossing branch boundaries invisibly. Keep both lists in mind.
+
+### What actually bit us
+
+| What broke | Why the ownership rule didn't catch it | Fix / rule now |
+|---|---|---|
+| Six invisible buttons | Stream G legally changed `--accent`'s *value*. Six components in four other branches hardcoded `text-black` next to it. Ownership was respected; the app still broke. | **Never hardcode a colour next to a token.** Use `--accent-ink` for text on an accent fill. |
+| Leaderboard was completely inert | Play UI and leaderboard both *read* a nickname, under `ab:nickname` and `ab-nickname`, and nothing wrote one. | A shared key is a contract. Put it in one exported const (`NICKNAME_KEY`), never a string literal in two branches. |
+| `/play` shipped 329 kB | `lib/agents/index.ts` re-exported `runTargetAgent`; that pulls `@openai/agents`; client components import the barrel. | **Never re-export server-only code from a barrel a client imports.** Check the First Load column after any dependency lands. |
+| A branch that didn't compile got merged clean | Duplicated closing tokens are syntactically adjacent, not conflicting, so git had no reason to complain. | Run `npm run build` **before** you push, not after someone merges you. |
+| Rate limiter silently deleted | Stream A rewrote a line in Stream C's route to swap in `runTargetAgent` and dropped the import above it. | If you must touch another stream's file, change one line and say so in chat. |
+
+### The overlaps we predicted
+
+Three are dead: the seam was pre-placed on `main` before anyone forked, so the two
+streams never touched the same file.
 
 | # | Overlap | Status | Resolution |
 |---|---|---|---|
@@ -352,12 +423,12 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 
 | Hour | Milestone |
 |---|---|
-| **0** | ✅ Foundation merged to `main`. All six branches created and pointing at it. |
-| **0-1** | Vercel + Supabase projects live, env vars set, spend limit on. Then everyone forks. |
-| **1-8** | Parallel build, v1 of every stream. Merge to `main` at hour 4 and hour 8. |
-| **8** | **Checkpoint 1:** one **agent** fully playable end-to-end on a phone, from the deployed URL. If this is not true, cut scope now, not at hour 20. |
-| **8-16** | v2: all **three agents**, leaderboard live, learn mode readable, sandbox working. Merge at 12 and 16. |
-| **16** | **Feature freeze.** Nothing new after this. Everything from here is polish, content and bugfixing. |
+| **0** | ✅ Foundation merged to `main`. Seven branches created off it. |
+| **0-1** | ✅ Vercel + Supabase live, all four env vars set. |
+| **1-8** | ✅ Parallel build. All seven streams shipped v1 and merged. |
+| **8** | ⬅️ **You are here. Checkpoint 1 is not passed yet:** nobody has beaten an agent on the *deployed* URL. Every key is now set, so do this first — it exercises agent → judge → record → leaderboard in one shot. If it doesn't work, cut scope now, not at hour 20. |
+| **8-16** | Polish and integration. Off-system styling in learn/leaderboard, delete the duplicate nickname UI, get someone to beat all three agents. Merge at 12 and 16. |
+| **16** | **Feature freeze.** Nothing new after this. Polish, content, bugfixing only. |
 | **16-20** | Polish pass. Real phones, real people. Grab someone who has never seen it and watch them play without helping — every place they hesitate is a bug. |
 | **20** | **Hard freeze + deploy.** Print the QR code. Test it on someone else's phone on mobile data, not your wifi. |
 | **20-24** | Rehearse the pitch. Sleep. Buffer for the thing that breaks. |
@@ -369,8 +440,9 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 | Risk | Mitigation |
 |---|---|
 | Venue wifi is hostile | Deployed public URL, works on mobile data. Never demo off a laptop. |
-| API bill runs away with a crowd | Hard token caps, per-IP rate limit, short conversation cap. Set a spend limit on the API account *now*, not at hour 23. |
-| API key leaks | Server-side only, in Vercel env vars. Never in a client component. Check before deploy. |
+| API bill runs away with a crowd | ✅ Per-IP rate limit (20/60s), token caps, 20-turn cap. ⚠️ **Still no spend limit on the OpenAI account.** |
+| API key leaks | Server-side only, in Vercel env vars. Never in a client component. A GROQ key was committed to `.env.example` on `feat/judge` early on and rotated — if the repo ever goes public for judging, that history is public too. |
+| A huge client bundle on booth mobile data | Check the **First Load JS** column in `next build` after any dependency lands. `/play` was 435 kB once; it should stay near 110 kB. |
 | An agent is unbeatable | Every agent needs someone other than its author to beat it before hour 16. |
 | An agent is too easy | Fine, actually. A fast first win is the booth hook. |
 | Judge model refuses or returns junk | Strict JSON, low temperature, fallback to `won:false` on any parse failure. Never crash the chat on a judge error. |
@@ -382,11 +454,12 @@ Adjust for when people actually sleep — this assumes not everyone is awake the
 
 ## 9. Cut list
 
-If hour 16 arrives and things are tight, cut in this order — top of the list goes first:
+Everything is built, so this is now a *disable* list rather than a don't-build list. If
+something is broken at hour 16 and can't be fixed, hide it in this order:
 
 1. Hall of fame screen (leaderboard alone is enough)
 2. Sandbox mode (it's the product angle, but the game is the demo)
-3. The third agent entirely (two funny agents beat three broken ones)
+3. The third agent (two funny agents beat three broken ones)
 
 **Never cut:** one agent playable end-to-end on a phone, the post-win lesson, and the
 landing page. That trio is the whole pitch.
