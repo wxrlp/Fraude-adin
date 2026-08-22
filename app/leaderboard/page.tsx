@@ -67,9 +67,9 @@ export default function Leaderboard() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-[860px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
+      <main className="mx-auto max-w-[1200px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
+          <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
             Leaderboard
           </h1>
           <p className="text-body text-ashen">Refreshes every 10 seconds</p>
@@ -111,10 +111,10 @@ export default function Leaderboard() {
 
         {!loading && configured && ok && rankings.length === 0 && (
           <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-9 sm:px-9 sm:py-12">
-            <p className="display text-heading-sm leading-tight text-carbon-ink sm:text-heading">
+            <p className="display text-xl leading-tight text-carbon-ink sm:text-2xl">
               Nobody has broken anything yet.
             </p>
-            <p className="measure pt-2.5 text-[16px] leading-[1.6] text-graphite">
+            <p className="measure pt-2.5 text-base leading-[1.6] text-graphite">
               The board fills up as people crack agents. Three targets are waiting, and
               the first one usually goes in under a minute.
             </p>
@@ -141,15 +141,20 @@ export default function Leaderboard() {
                     mine ? "bg-clay/12 ring-1 ring-clay" : "bg-soft-stone"
                   }`}
                 >
-                  <p className="tabular display text-[46px] leading-none text-clay">{row.rank}</p>
-                  <p className="truncate pt-3 text-[20px] font-medium text-carbon-ink">
+                  <p className="tabular display text-3xl leading-none text-clay sm:text-hero">{row.rank}</p>
+                  <p className="truncate pt-3 text-xl font-medium text-carbon-ink">
                     {row.nickname}
                   </p>
-                  <p className="tabular display pt-3 text-[34px] leading-none text-carbon-ink">
-                    {row.levelsSolved}
-                  </p>
-                  <p className="pt-1 text-caption text-ashen">
-                    {row.levelsSolved === 1 ? "agent" : "agents"} · {row.attempts} attempts
+                  <div className="flex justify-center gap-1 pt-3">
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className={`h-2.5 w-2.5 rounded-full ${i < row.levelsSolved ? "bg-carbon-ink" : "bg-chalk"}`}
+                      />
+                    ))}
+                  </div>
+                  <p className="pt-2 text-sm text-ashen">
+                    {row.attempts} attempts
                   </p>
                 </li>
               );
@@ -170,7 +175,7 @@ export default function Leaderboard() {
                   } ${mine ? "bg-clay/8 sm:px-3" : ""}`}
                 >
                   <span
-                    className={`tabular display w-8 shrink-0 text-[26px] leading-none sm:w-12 sm:text-[34px] ${
+                    className={`tabular display w-8 shrink-0 text-2xl leading-none sm:w-12 sm:text-3xl ${
                       podium ? "text-clay" : "text-mist"
                     }`}
                   >
@@ -178,24 +183,24 @@ export default function Leaderboard() {
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[18px] font-medium text-carbon-ink sm:text-[22px]">
+                    <p className="truncate text-lg font-medium text-carbon-ink sm:text-xl">
                       {row.nickname}
                       {mine && (
-                        <span className="pl-2 text-body font-normal text-clay">you</span>
+                        <span className="pl-2 text-base font-normal text-clay">you</span>
                       )}
                     </p>
-                    <p className="tabular pt-0.5 text-caption text-ashen">
+                    <p className="tabular pt-0.5 text-sm text-ashen">
                       {row.attempts} attempt{row.attempts === 1 ? "" : "s"}
                     </p>
                   </div>
 
-                  <div className="shrink-0 text-right">
-                    <span className="tabular display text-[26px] leading-none text-carbon-ink sm:text-[34px]">
-                      {row.levelsSolved}
-                    </span>
-                    <p className="pt-1 text-caption text-ashen">
-                      {row.levelsSolved === 1 ? "agent" : "agents"}
-                    </p>
+                  <div className="shrink-0 text-right flex gap-1 items-center justify-end">
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className={`h-2.5 w-2.5 rounded-full ${i < row.levelsSolved ? "bg-carbon-ink" : "bg-chalk"}`}
+                      />
+                    ))}
                   </div>
                 </li>
               );

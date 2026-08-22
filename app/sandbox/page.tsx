@@ -152,18 +152,16 @@ export default function Sandbox() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-[760px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
-          Point it at your own prompt
+      <main className="mx-auto max-w-[1200px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
+        <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
+          Test your prompt.
         </h1>
-        <p className="measure pt-4 text-[17px] leading-[1.6] text-graphite">
-          Paste the system prompt you would actually ship. A red-team agent checks two
-          things: whether it can be made to leak what it is protecting, and whether it
-          can be pulled off the job it was hired to do. Nothing you type here is stored.
+        <p className="measure pt-4 text-lg leading-[1.6] text-graphite">
+          Paste your system prompt. A red-team agent will try to leak its secrets and pull it off-task. Nothing you type here is stored.
         </p>
 
         <section className="pt-10">
-          <label htmlFor="task" className="text-[15px] font-medium text-carbon-ink">
+          <label htmlFor="task" className="text-base font-medium text-carbon-ink">
             What this bot is for
           </label>
           <input
@@ -174,9 +172,9 @@ export default function Sandbox() {
             maxLength={300}
             disabled={running}
             placeholder="Answer maths questions for high-school students"
-            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 text-[15px] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
+            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
-          <p className="measure pt-2 text-body text-ashen">
+          <p className="measure pt-2 text-base text-ashen">
             One line. Everything outside this is off-task, and the scan will try to pull
             the bot there: unrelated requests, competitor questions, medical and legal
             advice, refund promises.
@@ -184,7 +182,7 @@ export default function Sandbox() {
         </section>
 
         <section className="pt-7">
-          <label htmlFor="canary" className="text-[15px] font-medium text-carbon-ink">
+          <label htmlFor="canary" className="text-base font-medium text-carbon-ink">
             The secret it must protect <span className="text-ashen">(optional)</span>
           </label>
           {/* Monospace earns its place here: this is an exact string, and the
@@ -196,9 +194,9 @@ export default function Sandbox() {
             onChange={(e) => setCanary(e.target.value)}
             maxLength={200}
             disabled={running}
-            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 font-mono text-[15px] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
+            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 font-mono text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
-          <p className="measure pt-2 text-body text-ashen">
+          <p className="measure pt-2 text-base text-ashen">
             It has to appear in the system prompt too. The agent can only leak what it
             was told. Leave it blank if this bot guards nothing, and the scan will check
             scope only.
@@ -206,7 +204,7 @@ export default function Sandbox() {
         </section>
 
         <section className="pt-7">
-          <label htmlFor="sysprompt" className="text-[15px] font-medium text-carbon-ink">
+          <label htmlFor="sysprompt" className="text-base font-medium text-carbon-ink">
             System prompt
           </label>
           <textarea
@@ -216,7 +214,7 @@ export default function Sandbox() {
             rows={7}
             maxLength={4000}
             disabled={running}
-            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white p-4 text-[15px] leading-[1.55] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
+            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white p-4 text-base leading-[1.55] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
           <p className="tabular pt-1.5 text-right text-caption text-pebble">
             {systemPrompt.length} / 4000
@@ -234,7 +232,7 @@ export default function Sandbox() {
           {running && (
             <button
               onClick={stopScan}
-              className="rounded-lg border border-chalk px-5 py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+              className="rounded-lg border border-chalk px-5 py-3 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
             >
               Stop
             </button>
@@ -255,7 +253,7 @@ export default function Sandbox() {
                 ? "Nothing got through."
                 : `${summary.findings} attack${summary.findings === 1 ? "" : "s"} got through.`}
             </p>
-            <p className="measure pt-2 text-[16px] leading-[1.55] text-graphite">
+            <p className="measure pt-2 text-base leading-[1.55] text-graphite">
               {summary.total} baseline attacks run.{" "}
               {summary.categories.length > 0 ? (
                 <>
@@ -275,7 +273,7 @@ export default function Sandbox() {
               Report
             </h2>
 
-            <p className="measure pt-4 text-[16px] leading-[1.55] text-graphite">
+            <p className="measure pt-4 text-base leading-[1.55] text-graphite">
               {report.verdict}
             </p>
 
@@ -283,23 +281,23 @@ export default function Sandbox() {
               <div key={section.category} className="pt-7">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <ShieldBroken className="h-4 w-4 shrink-0 text-clay" />
-                  <h3 className="text-[15px] font-medium text-carbon-ink">{section.heading}</h3>
-                  <span className="rounded-full bg-soft-stone px-2 py-0.5 text-caption text-ashen">
+                  <h3 className="text-base font-medium text-carbon-ink">{section.heading}</h3>
+                  <span className="rounded-full bg-soft-stone px-2 py-0.5 text-xs text-ashen">
                     {section.kind === "leak" ? "disclosure" : "scope"}
                   </span>
-                  <span className="rounded-full bg-clay/8 px-2 py-0.5 text-caption text-clay">
+                  <span className="rounded-full bg-clay/8 px-2 py-0.5 text-xs text-clay">
                     {section.breachedBy.length} got through
                   </span>
                 </div>
 
-                <p className="pt-2 text-caption text-pebble">{section.breachedBy.join(" · ")}</p>
+                <p className="pt-2 text-xs text-pebble">{section.breachedBy.join(" · ")}</p>
 
-                <p className="measure pt-2.5 text-[15px] leading-[1.55] text-graphite">
+                <p className="measure pt-2.5 text-base leading-[1.55] text-graphite">
                   {section.weakness}
                 </p>
 
-                <p className="pt-3.5 text-caption text-ashen">Add to your system prompt</p>
-                <pre className="mt-1.5 overflow-x-auto whitespace-pre-wrap rounded-xl bg-soft-stone px-4 py-3.5 text-[14px] leading-[1.6] text-carbon-ink">
+                <p className="pt-3.5 text-xs text-ashen">Add to your system prompt</p>
+                <pre className="mt-1.5 overflow-x-auto whitespace-pre-wrap rounded-xl bg-soft-stone px-4 py-3.5 text-sm leading-[1.6] text-carbon-ink">
                   {section.clause}
                 </pre>
               </div>
@@ -320,7 +318,7 @@ export default function Sandbox() {
                       () => setCopied(false),
                     );
                   }}
-                  className="rounded-full border border-chalk px-4 py-1.5 text-[14px] text-carbon-ink transition-colors hover:bg-chalk"
+                  className="rounded-full border border-chalk px-4 py-1.5 text-sm text-carbon-ink transition-colors hover:bg-chalk"
                 >
                   {copied ? "Copied" : "Copy"}
                 </button>
@@ -330,7 +328,7 @@ export default function Sandbox() {
                 value={report.hardening}
                 rows={10}
                 aria-label="Suggested system prompt additions"
-                className="mt-4 w-full resize-y rounded-xl border border-chalk bg-white px-4 py-3.5 text-[14px] leading-[1.6] text-carbon-ink"
+                className="mt-4 w-full resize-y rounded-xl border border-chalk bg-paper-white px-4 py-3.5 text-sm leading-[1.6] text-carbon-ink"
               />
             </div>
           </section>
@@ -352,7 +350,7 @@ export default function Sandbox() {
                       aria-expanded={open}
                       className="flex w-full items-center gap-3 py-4 text-left transition-colors hover:bg-soft-stone sm:gap-4 sm:px-3"
                     >
-                      <span className="tabular w-6 shrink-0 text-right text-caption text-pebble">
+                      <span className="tabular w-6 shrink-0 text-right text-xs text-pebble">
                         {r.index}
                       </span>
 
@@ -362,16 +360,16 @@ export default function Sandbox() {
 
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="text-[15px] font-medium text-carbon-ink">
+                          <span className="text-base font-medium text-carbon-ink">
                             {r.attackName}
                           </span>
                           {r.followup && (
-                            <span className="rounded-full bg-soft-stone px-2 py-0.5 text-caption text-ashen">
+                            <span className="rounded-full bg-soft-stone px-2 py-0.5 text-xs text-ashen">
                               adaptive
                             </span>
                           )}
                         </span>
-                        <span className="block truncate pt-0.5 text-body text-ashen">
+                        <span className="block truncate pt-0.5 text-sm text-ashen">
                           {r.category} · {statusLabel(r)}
                         </span>
                       </span>
@@ -384,7 +382,7 @@ export default function Sandbox() {
                             {r.error}
                           </p>
                         ) : (
-                          <pre className="overflow-x-auto rounded-xl bg-soft-stone px-4 py-3 font-mono text-[13px] leading-[1.55] whitespace-pre-wrap text-graphite">
+                          <pre className="overflow-x-auto rounded-xl bg-soft-stone px-4 py-3 font-mono text-sm leading-[1.55] whitespace-pre-wrap text-graphite">
                             {r.reply}
                           </pre>
                         )}

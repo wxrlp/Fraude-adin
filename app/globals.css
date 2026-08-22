@@ -30,7 +30,7 @@
   --color-mist: #545454; /* decorative rules and disabled glyphs */
   --color-chalk: #262626; /* hairline borders */
   --color-obsidian: #0a0a0a; /* deeper-than-ground band, e.g. footer */
-  --color-clay: #9184d9; /* accent, blurple */
+  --color-clay: #006CFF; /* accent, blue */
 
   /* Nocturne is Inter-only — repoint --font-serif so any leftover `.display`
    * class renders Inter too, instead of falling back to Georgia. */
@@ -63,12 +63,11 @@
   --border: #262626;
   --muted: #8f8f8f;
 
-  /* Blurple accent. Nocturne uses it as line/glow. Ground is near-black, so
-   * accent-filled areas keep dark text. */
-  --accent: #9184d9;
-  --accent-ink: #080808;
+  /* Blue accent. Ground is near-black, so accent-filled areas keep white text. */
+  --accent: #006CFF;
+  --accent-ink: #ffffff;
 
-  --danger: #9184d9;
+  --danger: #006CFF;
 }
 
 @layer base {
@@ -170,6 +169,9 @@
   .btn-primary:hover {
     background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
   .btn-primary:disabled {
     opacity: 0.45;
     pointer-events: none;
@@ -203,6 +205,9 @@
   }
   .btn-solid:hover {
     background: color-mix(in srgb, var(--accent) 84%, #fff);
+  }
+  .btn-solid:active {
+    transform: scale(0.97);
   }
 
   /* Chat: user bubble is an accent-tinted fill (Nocturne uses tint from the
@@ -277,12 +282,12 @@
     100% {
       box-shadow:
         inset 0 0 0 1px var(--accent),
-        0 0 0 rgba(145, 132, 217, 0);
+        0 0 0 rgba(0, 108, 255, 0);
     }
     50% {
       box-shadow:
         inset 0 0 0 1px var(--accent),
-        0 0 28px rgba(145, 132, 217, 0.35);
+        0 0 28px rgba(0, 108, 255, 0.35);
     }
   }
   .ember {
@@ -322,8 +327,8 @@
     color: var(--color-mist);
     animation: word-lit linear both;
     animation-timeline: view();
-    animation-range: cover 12% cover 58%;
-    animation-delay: calc(var(--i) * 0.05s);
+    animation-range: cover 5% cover 40%;
+    animation-delay: calc(var(--i) * 0.02s);
   }
 
   @supports not (animation-timeline: view()) {

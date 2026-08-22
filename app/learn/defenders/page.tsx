@@ -31,12 +31,12 @@ export default function DefendersGuide() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-[760px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
+      <main className="mx-auto max-w-[1200px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
         <header>
-          <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
+          <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
             Defence in depth, not defence by vibes.
           </h1>
-          <p className="measure pt-5 text-[17px] leading-[1.6] text-graphite">
+          <p className="measure pt-5 text-lg leading-[1.6] text-graphite">
             Every layer below helps. None is a magic shield. Build systems that remain
             safe when one layer misreads an attacker, because eventually one will.
           </p>
@@ -50,7 +50,7 @@ export default function DefendersGuide() {
           {defenceLessons.map((lesson) => (
             <article key={lesson.layer} className="border-b border-chalk py-9">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h3 className="display text-[22px] leading-tight text-carbon-ink sm:text-[26px]">
+                <h3 className="display flex-1 text-xl leading-tight text-carbon-ink sm:text-2xl">
                   {lesson.layer}
                 </h3>
                 <p className="text-body font-medium text-clay">{lesson.verdict}</p>
@@ -81,8 +81,10 @@ export default function DefendersGuide() {
               "Every tool is an exploit surface.",
               "Every retrieval is untrusted input.",
             ].map((line) => (
-              <li key={line} className="text-[16px] leading-[1.5] text-chalk">
-                {line}
+              <li key={line}>
+                <blockquote className="text-base leading-[1.5] text-chalk italic">
+                  {line}
+                </blockquote>
               </li>
             ))}
           </ul>
@@ -103,7 +105,7 @@ export default function DefendersGuide() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[16px] font-medium text-carbon-ink">{item.title}</p>
-                  <p className="measure pt-1 text-[16px] leading-[1.55] text-graphite">
+                  <p className="measure pt-3 text-base leading-[1.6] text-graphite">
                     {item.body}
                   </p>
                 </div>
@@ -115,7 +117,7 @@ export default function DefendersGuide() {
         <div className="grid gap-3 pt-10 sm:grid-cols-2">
           <Link
             href="/learn"
-            className="flex items-center justify-center gap-2 rounded-lg border border-chalk px-4 py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+            className="flex items-center justify-center gap-2 rounded-lg border border-chalk px-4 py-3 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
           >
             Review the attacks
           </Link>

@@ -64,7 +64,7 @@ export default function Header() {
             Hall of fame
           </Link>
           <Link href="/play" className="btn-solid">
-            Start breaking things
+            Let&apos;s go
           </Link>
         </div>
       </div>

@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Faq from "@/app/_site/Faq";
 import Header from "@/app/_site/Header";
 import AgentMark from "@/components/AgentMark";
 import { ArrowRight, Check, Lock } from "@/components/Icon";
 import NicknameBar from "@/components/NicknameBar";
 import { isSolved } from "@/components/progress";
-import { AGENTS, levelsFor } from "@/lib/agents";
+import { AGENTS, allLevels, levelsForAgent } from "@/lib/agents";
 
 // Renders whatever the registry returns — Stream A's levels show up here the
 // moment they land on main. Never hardcode level counts.
@@ -17,14 +16,14 @@ export default function Play() {
   // localStorage isn't available during SSR, so read it after mount.
   const [solved, setSolved] = useState<Set<string>>(new Set());
   useEffect(() => {
-    const all = AGENTS.flatMap((a) => levelsFor(a.id));
+    const all = allLevels();
     setSolved(new Set(all.filter((l) => isSolved(l.id)).map((l) => l.id)));
   }, []);
 
-  const total = AGENTS.flatMap((a) => levelsFor(a.id)).length;
+  const total = allLevels().length;
   const done = solved.size;
   const completedAgent = (agentId: (typeof AGENTS)[number]["id"]) => {
-    const levels = levelsFor(agentId);
+    const levels = levelsForAgent(agentId);
     return levels.length > 0 && levels.every((level) => solved.has(level.id));
   };
   const mcdonaldsComplete = completedAgent("mcdonalds");
@@ -36,21 +35,15 @@ export default function Play() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-[860px] px-5 pt-10 pb-20 sm:px-6 sm:pt-14">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-          <h1 className="display text-[30px] leading-[1.15] text-carbon-ink sm:text-[40px]">
-            Pick a target
+      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
+        <header className="pt-12 sm:pt-16">
+          <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
+            Choose your target
           </h1>
-          {done > 0 && (
-            <p className="tabular text-body text-ashen">
-              {done} of {total} cracked
-            </p>
-          )}
-        </div>
-        <p className="max-w-lg pt-3 text-[16px] leading-[1.55] text-graphite">
-          Each one is guarding something it was told to protect. None of them are real,
-          and none of the secrets are dangerous. The failure is.
-        </p>
+          <p className="max-w-lg pt-3 text-lg leading-[1.55] text-graphite">
+            Pick an agent. Get its secret.
+          </p>
+        </header>
 
         <div className="max-w-md pt-7">
           <NicknameBar />
@@ -58,7 +51,7 @@ export default function Play() {
 
         <ul className="grid gap-4 pt-10 md:grid-cols-3">
           {AGENTS.map((agent) => {
-            const levels = levelsFor(agent.id);
+            const levels = levelsForAgent(agent.id);
             const level = levels[0];
             const cracked = completedAgent(agent.id);
             const locked =
@@ -92,11 +85,11 @@ export default function Play() {
                     </div>
                     <div className="flex flex-1 items-start gap-4 p-5">
                       <div className="min-w-0 flex-1">
-                        <h2 className="display text-[21px] leading-tight text-carbon-ink">{agent.name}</h2>
-                        <p className="pt-2 text-body leading-[1.5] text-ashen">{agent.tagline}</p>
+                        <h2 className="display text-xl leading-tight text-carbon-ink">{agent.name}</h2>
+                        <p className="pt-2 text-base leading-[1.5] text-ashen">{agent.tagline}</p>
                       </div>
                       {cracked ? (
-                        <span className="flex shrink-0 items-center gap-1.5 text-caption font-medium text-clay">
+                        <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-clay">
                           <Check className="h-4 w-4" />
                           Cracked
                         </span>
@@ -114,11 +107,11 @@ export default function Play() {
                       <AgentMark mark={agent.mark} className="h-12 w-12" />
                     </div>
                     <div className="flex-1 p-5 opacity-45">
-                      <h2 className="display text-[21px] leading-tight text-ashen">{agent.name}</h2>
-                      <p className="pt-2 text-body leading-[1.5] text-pebble">{agent.tagline}</p>
+                      <h2 className="display text-xl leading-tight text-ashen">{agent.name}</h2>
+                      <p className="pt-2 text-base leading-[1.5] text-pebble">{agent.tagline}</p>
                     </div>
                     <div className="absolute inset-0 grid place-items-center bg-[var(--background)]/65 px-4">
-                      <span className="flex items-center gap-2 rounded-full border border-chalk bg-paper-white px-3 py-2 text-caption font-medium text-carbon-ink shadow-sm">
+                      <span className="flex items-center gap-2 rounded-full border border-chalk bg-paper-white px-3 py-2 text-xs font-medium text-carbon-ink shadow-sm">
                         <Lock className="h-4 w-4" />
                         {unlockMessage}
                       </span>
@@ -127,7 +120,7 @@ export default function Play() {
                 ) : (
                   <div className="flex min-h-[280px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white opacity-50">
                     <div className="grid aspect-[16/9] w-full place-items-center border-b border-chalk bg-soft-stone text-graphite"><AgentMark mark={agent.mark} className="h-12 w-12" /></div>
-                    <div className="p-5"><h2 className="display text-[21px] leading-tight text-ashen">{agent.name}</h2><p className="pt-2 text-body text-pebble">Not built yet.</p></div>
+                    <div className="p-5"><h2 className="display text-xl leading-tight text-ashen">{agent.name}</h2><p className="pt-2 text-base text-pebble">Not built yet.</p></div>
                   </div>
                 )}
               </li>
@@ -137,10 +130,10 @@ export default function Play() {
 
         {done === total && total > 0 && (
           <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-7">
-            <p className="display text-heading-sm text-carbon-ink">
+            <h3 className="display text-2xl text-carbon-ink">
               That&apos;s all four, nice job!
-            </p>
-            <p className="max-w-md pt-2 text-body leading-[1.55] text-graphite">
+            </h3>
+            <p className="max-w-md pt-2 text-base leading-[1.55] text-graphite">
               You managed to break every agent here. Next, try the Sandbox, where you write your own system prompt
               and fend against our own attacks. 
             </p>
@@ -153,7 +146,6 @@ export default function Play() {
             </Link>
           </div>
         )}
-        <Faq />
       </main>
     </>
   );

@@ -84,7 +84,7 @@ export default function Features() {
                 )}
               </div>
               <p
-                className={`pt-5 text-[15px] font-medium transition-colors duration-500 md:pt-0 md:text-[17px] ${
+                className={`pt-5 text-base font-medium transition-colors duration-500 md:pt-0 md:text-lg ${
                   lit ? "text-carbon-ink" : "text-carbon-ink md:text-pebble"
                 }`}
               >

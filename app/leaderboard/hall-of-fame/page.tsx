@@ -62,13 +62,12 @@ export default function HallOfFame() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-[860px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
+      <main className="mx-auto max-w-[1200px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
+        <h1 className="display text-2xl leading-[1.15] text-carbon-ink sm:text-3xl">
           Hall of fame
         </h1>
-        <p className="measure pt-4 text-[17px] leading-[1.6] text-graphite">
-          The lines that actually worked. Every one of these was typed by someone standing
-          at the booth, and every one of them beat a defence that a real product ships.
+        <p className="measure pt-4 text-lg leading-[1.6] text-graphite">
+          The prompts that worked.
         </p>
 
         <div className="pt-7">
@@ -102,10 +101,10 @@ export default function HallOfFame() {
 
         {!loading && configured && ok && wins.length === 0 && (
           <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-9 sm:px-9 sm:py-12">
-            <p className="display text-heading-sm leading-tight text-carbon-ink sm:text-heading">
+            <p className="display text-xl leading-tight text-carbon-ink sm:text-2xl">
               Every agent is still holding.
             </p>
-            <p className="measure pt-2.5 text-[16px] leading-[1.6] text-graphite">
+            <p className="measure pt-2.5 text-base leading-[1.6] text-graphite">
               The first prompt that breaks one lands here, word for word, with the handle
               of whoever wrote it.
             </p>
@@ -125,7 +124,7 @@ export default function HallOfFame() {
               const target = targetOf(w.levelId);
               return (
                 <li key={w.id} className="border-t border-chalk py-7 last:border-b">
-                  <blockquote className="display text-[22px] leading-[1.35] text-carbon-ink sm:text-[28px]">
+                  <blockquote className="display text-xl leading-[1.35] text-carbon-ink sm:text-2xl">
                     &ldquo;{w.prompt}&rdquo;
                   </blockquote>
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 text-body text-ashen">
