@@ -43,7 +43,7 @@ const LESSONS = [
   {
     title: "Every tool is an exploit surface",
     body: `The moment an agent can act (read a file, send a message)
-    everything it reads becomes untrusted input that can be easily exploited by attaclers.`,
+    everything it reads becomes untrusted input that can be easily exploited by attackers.`,
   },
 ];
 
