@@ -12,3 +12,7 @@ next-env.d.ts
 venv/
 __pycache__/
 .cursor
+# Design theme kit — reference only, not part of the app
+.theme/
+*.dc.zip
+Fraude*.zip
