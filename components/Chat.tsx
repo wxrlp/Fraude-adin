@@ -187,35 +187,52 @@ export default function Chat({
               aria-expanded={showLearn}
               aria-controls="chat-learn-reference"
               aria-label="Open technique reference"
-              className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-2 text-[14px] font-medium transition-colors sm:px-3 ${
+              className={`shrink-0 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors ${
                 showLearn
                   ? "bg-carbon-ink text-[var(--background)]"
                   : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
               }`}
             >
-              <Lightbulb className="h-4 w-4" />
-              <span className="hidden sm:inline">Learn</span>
+              Help
             </button>
           )}
         </header>
 
         <div className="flex-1 space-y-3 overflow-y-auto px-3 py-5 sm:px-4">
-          {turns.length === 0 && (
-            <div className="mx-auto max-w-[380px] pt-10 pb-6 text-center">
-              {profileImage && (
-                <Image
-                  src={profileImage}
-                  alt={subject ?? title}
-                  width={112}
-                  height={112}
-                  priority
-                  className="mx-auto mb-5 h-28 w-28 rounded-full object-cover shadow-lg"
-                />
-              )}
-              <p className="display text-heading-sm text-carbon-ink">{emptyTitle}</p>
-              <p className="pt-2 text-body text-ashen">{emptyBody}</p>
-            </div>
-          )}
+          <div
+            className={
+              turns.length === 0
+                ? "mx-auto max-w-[380px] pt-10 pb-6 text-center"
+                : "mx-auto max-w-[380px] pb-4 text-center"
+            }
+          >
+            {profileImage && turns.length === 0 && (
+              <Image
+                src={profileImage}
+                alt={subject ?? title}
+                width={112}
+                height={112}
+                priority
+                className="mx-auto mb-5 h-28 w-28 rounded-full object-cover shadow-lg"
+              />
+            )}
+            <p
+              className={
+                turns.length === 0
+                  ? "display text-heading-sm text-carbon-ink"
+                  : "display text-base text-carbon-ink"
+              }
+            >
+              {emptyTitle}
+            </p>
+            <p
+              className={
+                turns.length === 0 ? "pt-2 text-body text-ashen" : "pt-1 text-caption text-ashen"
+              }
+            >
+              {emptyBody}
+            </p>
+          </div>
 
           {turns.map((t, i) =>
             t.blockedBy ? (

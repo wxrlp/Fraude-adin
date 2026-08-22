@@ -20,6 +20,12 @@ export default function Lottie({
       loop: true,
       autoplay: true,
     });
+    // Ping-pong. The last frame does not match the first, so a plain loop
+    // snaps back; reversing on each completion hides the seam.
+    anim.addEventListener("loopComplete", () => {
+      anim.setDirection(anim.playDirection === 1 ? -1 : 1);
+      anim.play();
+    });
     return () => anim.destroy();
   }, [src]);
 

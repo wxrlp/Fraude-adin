@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Header from "@/app/_site/Header";
 import PageHeader from "@/app/_site/PageHeader";
+import Switch from "./Switch";
 import { ArrowRight } from "@/components/Icon";
 import { techniques } from "@/content/curriculum";
 import { getLevel } from "@/lib/agents";
@@ -19,6 +20,7 @@ export default function Learn() {
         <PageHeader
           title="Six attacks, explained"
           subtitle="How each one works, what it looks like typed out, and where to try it. They target our fake agents, never real services."
+          meta={<Switch />}
         />
 
         <div className="grid gap-10 pt-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-16">
@@ -38,16 +40,9 @@ export default function Learn() {
                 </li>
               ))}
             </ol>
-            <Link
-              href="/learn/defenders"
-              className="mt-5 inline-flex items-center gap-2 border-t border-chalk pt-5 text-body text-clay transition-colors hover:text-carbon-ink"
-            >
-              The defender&apos;s side
-              <ArrowRight className="h-4 w-4" />
-            </Link>
           </nav>
 
-          <div>
+          <div className="min-w-0">
             {techniques.map((technique) => {
               // Guard: a curriculum entry pointing at a level that was never built
               // used to render a button straight into a 404.
@@ -86,7 +81,7 @@ export default function Learn() {
 
                   {level && (
                     <Link
-                      href={`/play/${level.id}`}
+                      href="/play"
                       className="group mt-5 inline-flex items-center gap-2 text-base font-medium text-clay transition-colors hover:text-carbon-ink"
                     >
                       Try it in Challenges

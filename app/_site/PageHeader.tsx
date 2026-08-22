@@ -18,7 +18,7 @@ export default function PageHeader({
         </h1>
         <p className="rise rise-2 measure pt-3 text-lg leading-[1.55] text-graphite">{subtitle}</p>
       </div>
-      {meta && <p className="rise rise-3 text-body text-ashen">{meta}</p>}
+      {meta && <div className="rise rise-3 text-body text-ashen">{meta}</div>}
     </header>
   );
 }

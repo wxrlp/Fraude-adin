@@ -337,19 +337,25 @@ export default function Sandbox() {
 
         {rows.length > 0 && (
           <section className="pt-10">
-            <h2 className="display border-b border-chalk pb-3 text-heading-sm text-carbon-ink">
-              Attempts
-            </h2>
-            <ul>
+            <h2 className="display text-heading-sm text-carbon-ink">Attempts</h2>
+            {/* One row per attack left most of a 1150px page empty. Tiles pack
+                three to a row and the open one spans the grid, so the reply
+                still gets full width to breathe. */}
+            <ul className="grid gap-3 pt-5 md:grid-cols-2 xl:grid-cols-3">
               {rows.map((r) => {
                 const open = expanded.has(r.index);
                 const detail = r.reply || r.error;
                 return (
-                  <li key={r.index} className="border-b border-chalk">
+                  <li
+                    key={r.index}
+                    className={`rounded-2xl border border-chalk ${
+                      open ? "md:col-span-2 xl:col-span-3" : ""
+                    }`}
+                  >
                     <button
                       onClick={() => toggle(r.index)}
                       aria-expanded={open}
-                      className="flex w-full items-center gap-3 py-4 text-left transition-colors hover:bg-soft-stone sm:gap-4 sm:px-3"
+                      className="flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-soft-stone"
                     >
                       <span className="tabular w-6 shrink-0 text-right text-caption text-pebble">
                         {r.index}
@@ -377,7 +383,7 @@ export default function Sandbox() {
                     </button>
 
                     {open && detail && (
-                      <div className="pb-4 sm:px-3">
+                      <div className="px-4 pb-4">
                         {r.error ? (
                           <p className="surface-alert rounded-xl px-4 py-3 text-body text-graphite">
                             {r.error}
