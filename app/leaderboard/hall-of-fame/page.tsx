@@ -109,7 +109,7 @@ export default function HallOfFame() {
             </p>
             <Link
               href="/play"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-carbon-ink px-5 py-2.5 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
+              className="btn-primary mt-6"
             >
               Go break one
               <ArrowRight className="h-4 w-4" />

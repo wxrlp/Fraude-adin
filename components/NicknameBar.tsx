@@ -55,7 +55,7 @@ export default function NicknameBar() {
       <button
         onClick={() => void save()}
         disabled={!name.trim() || busy}
-        className="shrink-0 rounded-lg bg-carbon-ink px-4 py-2.5 text-body font-medium text-bone-parchment transition-opacity hover:opacity-90 disabled:opacity-25"
+        className="btn-primary shrink-0"
       >
         {busy ? "Saving…" : "Save"}
       </button>

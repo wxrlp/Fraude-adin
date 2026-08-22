@@ -58,7 +58,7 @@ export default function LevelChat({
         nextId ? (
           <Link
             href={`/play/${nextId}`}
-            className="flex items-center justify-center gap-2 rounded-lg bg-carbon-ink py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
+            className="btn-primary w-full"
           >
             Next level
             <ArrowRight className="h-4 w-4" />

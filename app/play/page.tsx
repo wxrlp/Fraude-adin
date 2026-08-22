@@ -144,7 +144,7 @@ export default function Play() {
             </p>
             <Link
               href="/sandbox"
-              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-carbon-ink px-5 py-2.5 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
+              className="btn-primary mt-5"
             >
               Try to defend one
               <ArrowRight className="h-4 w-4" />

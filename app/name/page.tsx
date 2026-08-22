@@ -51,7 +51,7 @@ function NameForm() {
         <button
           type="button"
           onClick={() => router.replace(next)}
-          className="mt-8 flex w-full items-center justify-center gap-2 rounded-lg bg-carbon-ink px-4 py-3.5 text-[16px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
+          className="btn-primary mt-8 w-full"
         >
           Continue
           <ArrowRight className="h-4 w-4" />
@@ -107,7 +107,7 @@ function NameForm() {
         <button
           type="submit"
           disabled={busy || !value.trim()}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-carbon-ink px-4 py-3.5 text-[16px] font-medium text-bone-parchment transition-opacity hover:opacity-90 disabled:opacity-25"
+          className="btn-primary mt-3 w-full"
         >
           {busy ? "Saving…" : "That’s me"}
           {!busy && <ArrowRight className="h-4 w-4" />}

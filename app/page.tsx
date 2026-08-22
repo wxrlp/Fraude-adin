@@ -64,7 +64,7 @@ export default function Home() {
             <div className="rise rise-3 flex flex-wrap items-center gap-2 pt-8">
               <Link
                 href={first ? `/play/${first.id}` : "/play"}
-                className="ember inline-flex items-center gap-2 rounded-lg bg-carbon-ink px-5 py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
+                className="btn-primary ember"
               >
                 Start breaking things
                 <ArrowRight className="h-4 w-4" />

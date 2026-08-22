@@ -15,7 +15,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/play"
-          className="mt-8 inline-flex items-center gap-2 rounded-lg bg-carbon-ink px-5 py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
+          className="btn-primary mt-8"
         >
           Back to the agents
           <ArrowRight className="h-4 w-4" />

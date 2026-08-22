@@ -1,65 +1,65 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
-/* ── Dark mode ────────────────────────────────────────────────────────────
- * Warm-black terminal aesthetic. Ink flipped to bone; bone flipped to ink;
- * clay kept as the only chromatic breath (and pushed a shade brighter so it
- * still reads against a dark canvas). Token *names* are frozen — pages
- * consume them by name — so flipping values here inverts the whole app.
- * ────────────────────────────────────────────────────────────────────────── */
+/* ── Nocturne dark theme ────────────────────────────────────────────────
+ * Ported from _ds/nocturne/styles.css. Blue-grey ground, blurple accent
+ * used as a line/glow not a flood, Inter throughout, hairline borders as
+ * elevation. Every legacy token remaps to a Nocturne ramp step; page
+ * consumers stay unchanged.
+ * ──────────────────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Colors — dark palette. Warm, not cold: no pure #000, no pure #fff. */
-  --color-bone-parchment: #f2f0ea; /* was the light bg; now the light foreground */
-  --color-paper-white: #1a1a1c; /* elevated surface (cards) */
-  --color-soft-stone: #16161a; /* section bands, one shade off the base */
-  --color-carbon-ink: #f2f0ea; /* foreground text — same as bone */
-  --color-graphite: #d5d3cc; /* secondary text */
-  --color-ashen: #8b8983; /* muted text */
-  --color-pebble: #6f6d67;
-  --color-mist: #3a3a37;
-  --color-chalk: #2a2a27; /* hairline borders */
-  --color-obsidian: #ffffff; /* opposite of the base — used sparingly for max contrast */
-  --color-clay: #ec8b62; /* accent, slightly brighter than the light-mode #d97757 */
+  /* Colors — remapped so existing utility class names (bg-carbon-ink,
+   * text-bone-parchment, bg-soft-stone, …) resolve to Nocturne values. */
+  --color-bone-parchment: #e9e9ed; /* body text */
+  --color-paper-white: #232532; /* surface / cards */
+  --color-soft-stone: #1c1e2c; /* section bands, one shade off bg */
+  --color-carbon-ink: #e9e9ed; /* foreground */
+  --color-graphite: #cfd3e5; /* secondary text */
+  --color-ashen: #9397ab; /* muted */
+  --color-pebble: #75798c;
+  --color-mist: #595d6c;
+  --color-chalk: #3f424d; /* hairline borders */
+  --color-obsidian: #0f1120; /* deeper-than-ground band, e.g. footer */
+  --color-clay: #9184d9; /* accent — blurple */
 
-  /* Type — unchanged. */
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
+  /* Nocturne is Inter-only — repoint --font-serif so any leftover `.display`
+   * class renders Inter too, instead of falling back to Georgia. */
+  --font-serif: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   --text-caption: 11px;
   --text-caption--line-height: 1.5;
-  --text-body: 14px;
-  --text-body--line-height: 1.5;
-  --text-heading-sm: 24px;
-  --text-heading-sm--line-height: 1.33;
-  --text-heading: 30px;
-  --text-heading--line-height: 1.2;
+  --text-body: 15px;
+  --text-body--line-height: 1.55;
+  --text-heading-sm: 25px;
+  --text-heading-sm--line-height: 1.2;
+  --text-heading: 32px;
+  --text-heading--line-height: 1.12;
 
   --radius-lg: 8px;
-  --radius-2xl: 16px;
-  --radius-3xl: 24px;
+  --radius-2xl: 14px;
+  --radius-3xl: 20px;
 
-  /* Dark-mode shadows: subtle rings of clay, not black. Black shadows on dark
-   * canvases disappear. This gives elevation a warm outline. */
-  --shadow-lg: rgba(236, 139, 98, 0.08) 0 4px 24px 0;
-  --shadow-lg-2: rgba(236, 139, 98, 0.16) 0 8px 32px 0;
+  /* Hairline + ambient shadow, Nocturne style. Not soft drop-shadows. */
+  --shadow-lg: 0 0 0 1px #595d6c, 0 6px 18px rgba(0, 0, 0, 0.55);
+  --shadow-lg-2: 0 0 0 1px #9397ab, 0 16px 40px rgba(0, 0, 0, 0.65);
 }
 
 /* ── Frozen legacy tokens — REMAPPED, NOT RENAMED ───────────────────────── */
 :root {
-  --background: #0d0d0f; /* warm near-black */
-  --foreground: #f2f0ea; /* bone parchment (now foreground) */
-  --surface: #1a1a1c; /* card / elevated */
-  --border: #2a2a27; /* chalk hairline */
-  --muted: #8b8983; /* ashen */
+  --background: #161826;
+  --foreground: #e9e9ed;
+  --surface: #232532;
+  --border: #3f424d;
+  --muted: #9397ab;
 
-  /* Primary fill is bone on ink now — inverted from light mode but same idea. */
-  --accent: #f2f0ea;
-  --accent-ink: #0d0d0f;
+  /* Blurple accent — Nocturne uses it as line/glow. Ink is the ground so
+   * accent-filled areas keep dark text. */
+  --accent: #9184d9;
+  --accent-ink: #161826;
 
-  /* Clay stays the accent for the "something stopped you" / danger state. */
-  --danger: #ec8b62;
+  --danger: #9184d9;
 }
 
 @layer base {
@@ -68,15 +68,9 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     font-size: 15px;
+    line-height: 1.55;
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
-    /* Very slow radial breath of clay — invisible on any single frame, adds
-     * warmth to what would otherwise be flat matte. GPU-only, no reflow. */
-    background-image: radial-gradient(
-      1200px 800px at 80% -10%,
-      rgba(236, 139, 98, 0.06),
-      transparent 60%
-    );
   }
 
   a {
@@ -85,23 +79,28 @@
     transition:
       color 0.2s ease,
       background-color 0.2s ease,
-      box-shadow 0.25s ease;
+      box-shadow 0.25s ease,
+      border-color 0.2s ease;
   }
 }
 
 @layer base {
   ::selection {
-    background: color-mix(in oklab, var(--danger) 30%, transparent);
+    background: color-mix(in oklab, var(--accent) 32%, transparent);
     color: var(--foreground);
   }
 
   :where(input, textarea) {
-    caret-color: var(--danger);
+    caret-color: var(--accent);
     color-scheme: dark;
   }
 
+  /* Nocturne rule: keyboard focus is the accent, never the browser default. */
+  :focus {
+    outline: none;
+  }
   :focus-visible {
-    outline: 2px solid var(--danger);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -110,7 +109,6 @@
     scrollbar-width: thin;
     scrollbar-color: var(--mist) transparent;
   }
-
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -131,19 +129,59 @@
 
 @layer components {
   .display {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    letter-spacing: normal;
+    font-family: var(--font-heading, var(--font-sans));
+    font-weight: 500;
+    letter-spacing: -0.015em;
   }
 
   .measure {
     max-width: 68ch;
   }
 
-  /* ── Motion ─────────────────────────────────────────────────────────────
-   * Kept minimal. Everything is subtle and short. GPU transforms + opacity
-   * only, no layout-affecting properties. All animations respect
-   * prefers-reduced-motion at the bottom of this block. */
+  /* Nocturne primary action — outlined accent, never a flood. Replaces the
+   * old `bg-carbon-ink text-bone-parchment` pattern across every button. */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    transition:
+      background-color 0.2s ease,
+      box-shadow 0.25s ease;
+    cursor: pointer;
+  }
+  .btn-primary:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .btn-primary:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  /* Chat: user bubble is an accent-tinted fill (Nocturne uses tint from the
+   * ramp for surfaces, not the accent itself). Assistant stays paper-white. */
+  .msg-user {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--foreground);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  /* Nocturne's image treatment — dark backgrounds fall away when placed on
+   * the ground. Wrap hero art in .lighten. */
+  .lighten {
+    mix-blend-mode: lighten;
+    background-color: transparent;
+  }
+
+  /* ── Motion ─────────────────────────────────────────────────────────── */
 
   @keyframes breach {
     from {
@@ -167,7 +205,6 @@
     animation-delay: 0.14s;
   }
 
-  /* Enter animation for hero sections and first-paint content. */
   @keyframes rise {
     from {
       opacity: 0;
@@ -194,23 +231,25 @@
     animation-delay: 0.32s;
   }
 
-  /* Slow ambient shimmer on the primary CTA — reads as "alive" without being
-   * distracting. Clay tint moves across, hero button only. */
+  /* Slow blurple glow on the primary CTA — Nocturne says accent = line +
+   * glow, so this is on-system. */
   @keyframes ember {
     0%,
     100% {
-      box-shadow: 0 0 0 rgba(236, 139, 98, 0);
+      box-shadow:
+        inset 0 0 0 1px var(--accent),
+        0 0 0 rgba(145, 132, 217, 0);
     }
     50% {
-      box-shadow: 0 0 24px rgba(236, 139, 98, 0.28);
+      box-shadow:
+        inset 0 0 0 1px var(--accent),
+        0 0 28px rgba(145, 132, 217, 0.35);
     }
   }
   .ember {
     animation: ember 3.6s ease-in-out infinite;
   }
 
-  /* Reduced-motion: kill everything except the fade so nothing pops in
-   * without warning, but no movement. */
   @media (prefers-reduced-motion: reduce) {
     .breach,
     .breach-1,

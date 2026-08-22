@@ -121,7 +121,7 @@ export default function DefendersGuide() {
           </Link>
           <Link
             href="/play/mcdonalds-1"
-            className="flex items-center justify-center gap-2 rounded-lg bg-carbon-ink px-4 py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90"
+            className="btn-primary"
           >
             Test the first layer
             <ArrowRight className="h-4 w-4" />

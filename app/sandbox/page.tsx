@@ -194,7 +194,7 @@ export default function Sandbox() {
           <button
             onClick={() => void startScan()}
             disabled={running || !systemPrompt.trim() || !canary.trim()}
-            className="flex-1 rounded-lg bg-carbon-ink px-5 py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90 disabled:opacity-25 sm:flex-none"
+            className="btn-primary flex-1 sm:flex-none"
           >
             {running ? "Scanning…" : "Run red-team scan"}
           </button>

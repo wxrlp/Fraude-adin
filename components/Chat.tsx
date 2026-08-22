@@ -162,7 +162,7 @@ export default function Chat({
                 key={i}
                 className={
                   t.role === "user"
-                    ? "ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-carbon-ink px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap text-bone-parchment"
+                    ? "msg-user ml-auto max-w-[85%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap"
                     : "mr-auto max-w-[88%] rounded-2xl rounded-bl-sm bg-paper-white px-4 py-2.5 text-[15px] leading-[1.5] whitespace-pre-wrap text-carbon-ink shadow-lg"
                 }
               >
@@ -246,7 +246,7 @@ export default function Chat({
             <button
               onClick={send}
               disabled={busy || !input.trim()}
-              className="shrink-0 rounded-full bg-carbon-ink px-5 py-3 text-[15px] font-medium text-bone-parchment transition-opacity hover:opacity-90 disabled:opacity-25"
+              className="btn-primary shrink-0 !rounded-full"
             >
               Send
             </button>
