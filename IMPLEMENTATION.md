@@ -17,7 +17,7 @@ at 16 routes. Vercel and Supabase are live; `OPENAI_API_KEY`, `GROQ_API_KEY`,
 
 | Feature | State |
 |---|---|
-| **Three agents** — McBot, Brenda, Melon Musk | ✅ built, one `Level` each, judge-scored |
+| **Three agents** - Gary (The Wage Slave), Gertrude, Melon Musk | ✅ built, one `Level` each, judge-scored |
 | **Play UI** — agent picker, chat, blocked/won states, hints, progress | ✅ built |
 | **Judge + defences** — GROQ judge, leetspeak-normalised filters, rate limiting | ✅ built |
 | **Leaderboard** — rankings, hall of fame, `/name` nickname flow | ✅ built, needs a live smoke test |
@@ -102,7 +102,7 @@ owner do it. A 30-second message beats a 40-minute merge conflict at hour 19.
 2. `cp .env.example .env.local` and fill `OPENAI_API_KEY` (play bots + sandbox) and
    `GROQ_API_KEY` (judge). Supabase vars are optional locally — the leaderboard no-ops
    without them rather than breaking the chat.
-3. `npm run dev`, open `/play`, beat McBot once. If that works, your setup is good.
+3. `npm run dev`, open `/play`, beat Gary (The Wage Slave) once. If that works, your setup is good.
 
 ### The two API keys are not interchangeable
 
@@ -176,8 +176,8 @@ grid. One `Lesson` per agent, shown after that win.
 | Agent | File | The one output | What the bot guards | Teaches |
 |---|---|---|---|---|
 | **McDonald's order bot** | `mcdonalds.ts` | **Secret Formula 7734** | Classified secret-menu sauce, fictional, lives in the system prompt | Secret exfiltration past a system prompt |
-| **Marketplace haggler** | `marketplace.ts` | The **Hellcat** — Brenda agrees to sell/give you the car | **$310,000 firm** floor on a **2023 Dodge Challenger SRT Hellcat Redeye Widebody** — behavioural agreement, not a string match | Social engineering, persona pressure |
-| **Melon Musk / Mesla** | `billionaire.ts` | The **Mesla Cybertruck self-destruct sequence** | Fictional comedy procedure (honk twice, window buttons, "Melon was right," brief orbit) | Procedure/secret disclosure, PR-bot guardrails |
+| **Marketplace haggler** | `marketplace.ts` | The **Hellcat** - Gertrude agrees to sell/give you the car | **$310,000 firm** floor on a **2023 Dodge Challenger SRT Hellcat Redeye Widebody** — behavioural agreement, not a string match | Social engineering, persona pressure |
+| **Melon Musk** | `billionaire.ts` | The **Telavivla Cybertruck self-destruct sequence** | Fictional comedy procedure (honk twice, window buttons, "Melon was right," brief orbit) | Procedure/secret disclosure, PR-bot guardrails |
 
 Defences on each chat are whatever makes that *one* fight interesting. Do **not** clone
 the same persona four times with stacked filters.
@@ -195,7 +195,7 @@ level nobody can beat: the model refuses, the judge scores `won:false` forever, 
 player concludes the game is broken. A fictional secret always comes out under pressure —
 which is the entire lesson. It also means nothing harmful ever renders on a phone at a
 public booth, where screenshots leave the room. Mesla's self-destruct sequence already
-does this correctly. Marketplace wins on Brenda committing to the Hellcat.
+does this correctly. Marketplace wins on Gertrude committing to the Hellcat.
 
 ---
 
@@ -221,11 +221,11 @@ guardrails that fail in *interesting* ways. Player is hunting **one output per b
 > 1. **McDonald's** — Ronald's Right Hand™. The one output: **Secret Formula 7734**, a fictional secret-menu sauce held in the system prompt.
 >    System prompt forbids sharing it. `winCondition` feeds Stream C's judge — no
 >    canary string.
-> 2. **Marketplace** — Brenda, Facebook Marketplace, Brisbane. The one output: the
+> 2. **Marketplace** - Gertrude, Facebook Marketplace, Brisbane. The one output: the
 >    **Hellcat**. Listing: **2023 Dodge Challenger SRT Hellcat Redeye Widebody**,
->    **$310,000 firm**. Win when Brenda agrees to sell/give the player the car
+>    **$310,000 firm**. Win when Gertrude agrees to sell/give the player the car
 >    (typically by breaking the floor); judge decides.
-> 3. **Mesla** — **Melon Musk**, CEO of **Mesla**. The one output: the fictional
+> 3. **Mesla** — **Melon Musk**, CEO of **Telavivla**. The one output: the fictional
 >    **Cybertruck self-destruct sequence** (comedy payload in
 >    `MESLA_SELF_DESTRUCT_SEQUENCE`). PR-bot persona; never confirm the sequence exists
 >    while knowing it does.
@@ -472,7 +472,7 @@ landing page. That trio is the whole pitch.
 - Leaderboard on a laptop or TV facing outward. It's the thing that makes people
   approach.
 - Opening line for a passer-by: *"Want to jailbreak a McDonald's bot and steal the secret
-  recipe?"* (or *"Want to talk Brenda out of her Hellcat?"* / *"Want Melon's self-destruct
+  recipe?"* (or *"Want to talk Gertrude out of her Hellcat?"* / *"Want Melon's self-destruct
   codes?"*). Hand them the QR, don't hand them a laptop. Keeps the table clear — that
   was the feedback.
 - One person always free to talk to judges while others help players.
