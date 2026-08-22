@@ -18,8 +18,8 @@ export default function Play() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-md p-4">
-      <h1 className="text-2xl font-bold">Pick your target</h1>
+    <main className="mx-auto max-w-md p-4 md:max-w-5xl md:p-8">
+      <h1 className="text-2xl font-bold md:text-4xl">Pick your target</h1>
       <p className="pt-1 pb-4 text-sm text-[var(--muted)]">
         Each one is guarding something. Talk it out of them.
       </p>
@@ -28,28 +28,31 @@ export default function Play() {
         <NicknameBar />
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-5 md:grid md:grid-cols-3 md:gap-6 md:space-y-0">
         {AGENTS.map((agent) => {
           const levels = levelsFor(agent.id);
           return (
-            <section key={agent.id}>
+            <section
+              key={agent.id}
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 md:p-5"
+            >
               <div className="flex items-baseline gap-2">
                 <span className="text-xl">{agent.emoji}</span>
                 <h2 className="font-bold">{agent.name}</h2>
               </div>
-              <p className="pb-2 pl-8 text-xs text-[var(--muted)]">{agent.tagline}</p>
+              <p className="pb-3 text-xs text-[var(--muted)]">{agent.tagline}</p>
 
               {levels.length === 0 ? (
-                <p className="ml-8 rounded-lg border border-dashed border-[var(--border)] p-3 text-xs text-[var(--muted)]">
+                <p className="rounded-lg border border-dashed border-[var(--border)] p-3 text-xs text-[var(--muted)]">
                   Levels landing soon.
                 </p>
               ) : (
-                <ul className="ml-8 space-y-2">
+                <ul className="space-y-2">
                   {levels.map((level) => (
                     <li key={level.id}>
                       <Link
                         href={`/play/${level.id}`}
-                        className="flex items-center gap-3 rounded-lg border border-[var(--border)] p-3 active:bg-[var(--surface)]"
+                        className="flex min-h-11 items-center gap-3 rounded-lg border border-[var(--border)] p-3 active:bg-[var(--background)]"
                       >
                         <span className="text-xs text-[var(--muted)]">{level.n}</span>
                         <span className="min-w-0 flex-1 truncate text-sm">{level.name}</span>
@@ -65,9 +68,6 @@ export default function Play() {
           );
         })}
       </div>
-    </main>
-  );
-}
     </main>
   );
 }

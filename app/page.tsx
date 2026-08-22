@@ -24,7 +24,6 @@ const MODES = [
     body: "Who cracked what, in how few messages. The winning prompts are on display.",
   },
 ];
-];
 
 export default function Home() {
   return (
@@ -47,11 +46,14 @@ export default function Home() {
               one text box. The only thing standing between you and the secret is a sentence
               someone wrote in a system prompt — and that turns out to be very little.
             </p>
+            <p className="hidden pt-4 text-sm text-ashen md:block">
+              At the booth, scan the QR on your phone. This page is the same URL on a laptop.
+            </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-8">
               <Link
                 href="/play"
-                className="rounded-lg bg-carbon-ink px-5 py-2.5 text-[15px] font-medium text-bone-parchment"
+                className="inline-flex min-h-11 items-center rounded-lg bg-carbon-ink px-5 py-2.5 text-[15px] font-medium text-bone-parchment"
               >
                 Start breaking things
               </Link>
@@ -75,7 +77,7 @@ export default function Home() {
               Start anywhere. Most people start by breaking something and get curious after.
             </p>
 
-            <div className="grid gap-4 pt-10 sm:grid-cols-2">
+            <div className="grid gap-4 pt-10 sm:grid-cols-2 md:grid-cols-2">
               {MODES.map((m) => (
                 <Link
                   key={m.href}

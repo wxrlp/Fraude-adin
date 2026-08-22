@@ -48,7 +48,7 @@ export default function HallOfFame() {
         <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
           Agent Breaker
         </p>
-        <h1 className="text-4xl font-black tracking-tight sm:text-6xl">Hall of fame</h1>
+        <h1 className="text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl">Hall of fame</h1>
         <p className="pt-2 text-sm text-[var(--muted)] sm:text-lg">
           The prompts that actually worked. Data harvest, booth-TV edition.
         </p>
@@ -78,7 +78,7 @@ export default function HallOfFame() {
         </p>
       )}
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2">
         {wins.map((w) => (
           <li
             key={w.id}

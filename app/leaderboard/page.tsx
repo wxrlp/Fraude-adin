@@ -65,7 +65,7 @@ export default function Leaderboard() {
           <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
             Agent Breaker
           </p>
-          <h1 className="text-4xl font-black tracking-tight sm:text-6xl">
+          <h1 className="text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl">
             Leaderboard
           </h1>
         </div>
@@ -103,6 +103,33 @@ export default function Leaderboard() {
         </p>
       )}
 
+      {rankings.length > 0 && (
+        <ol className="hidden gap-4 lg:grid lg:grid-cols-3">
+          {rankings.slice(0, 3).map((row) => {
+            const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
+            return (
+              <li
+                key={`podium-${row.nickname}`}
+                className={`rounded-2xl border px-6 py-8 text-center ${
+                  mine
+                    ? "border-[var(--accent)] bg-[var(--accent)]/10"
+                    : "border-[var(--border)] bg-[var(--surface)]"
+                }`}
+              >
+                <div className="text-6xl font-black text-[var(--accent)]">{row.rank}</div>
+                <div className="truncate pt-3 text-4xl font-bold">{row.nickname}</div>
+                <div className="pt-2 text-5xl font-black text-[var(--accent)]">
+                  {row.levelsSolved}
+                </div>
+                <div className="text-sm uppercase tracking-wider text-[var(--muted)]">
+                  levels · {row.attempts} attempts
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
       <ol className="flex flex-col gap-2">
         {rankings.map((row) => {
           const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
@@ -111,6 +138,8 @@ export default function Leaderboard() {
             <li
               key={row.nickname}
               className={`grid grid-cols-[3rem_1fr_auto] items-center gap-3 rounded-xl border px-4 py-3 sm:grid-cols-[5rem_1fr_auto] sm:px-6 sm:py-5 ${
+                podium ? "lg:hidden" : ""
+              } ${
                 mine
                   ? "border-[var(--accent)] bg-[var(--accent)]/10"
                   : "border-[var(--border)] bg-[var(--surface)]"

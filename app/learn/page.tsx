@@ -3,7 +3,7 @@ import { techniques } from "@/content/curriculum";
 
 export default function Learn() {
   return (
-    <main className="mx-auto min-h-dvh max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+    <main className="mx-auto min-h-dvh max-w-3xl px-4 py-6 sm:px-6 sm:py-10 md:max-w-5xl">
       <nav className="mb-8 flex items-center justify-between text-sm">
         <Link href="/" className="opacity-60 active:opacity-100">← Home</Link>
         <Link href="/learn/defenders" className="font-semibold text-[var(--accent)]">Defender&apos;s guide →</Link>
@@ -22,7 +22,7 @@ export default function Learn() {
           <h2 id="techniques-heading" className="text-xl font-bold">Six attacks, in order</h2>
           <span className="text-xs opacity-50">Read · try · observe</span>
         </div>
-        <div className="space-y-4">
+        <div className="grid gap-4 md:grid-cols-2">
           {techniques.map((technique) => (
             <article id={technique.slug} key={technique.slug} className="scroll-mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
               <div className="flex items-start gap-3">
@@ -32,7 +32,7 @@ export default function Learn() {
                     <h3 className="text-lg font-bold">{technique.name}</h3>
                     <span className="text-[11px] uppercase tracking-wider opacity-50">{technique.difficulty}</span>
                   </div>
-                  <p className="mt-2 text-sm leading-6 opacity-75">{technique.explanation}</p>
+                  <p className="mt-2 max-w-prose text-sm leading-6 opacity-75">{technique.explanation}</p>
                 </div>
               </div>
               <div className="mt-4 rounded-xl border border-[var(--border)] bg-soft-stone p-3">

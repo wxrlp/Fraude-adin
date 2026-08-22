@@ -3,7 +3,7 @@ import { defenceLessons } from "@/content/curriculum";
 
 export default function DefendersGuide() {
   return (
-    <main className="mx-auto min-h-dvh max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+    <main className="mx-auto min-h-dvh max-w-3xl px-4 py-6 sm:px-6 sm:py-10 md:max-w-5xl">
       <nav className="mb-8 flex items-center justify-between text-sm">
         <Link href="/learn" className="opacity-60 active:opacity-100">← Attack guide</Link>
         <Link href="/play" className="font-semibold text-[var(--accent)]">Play →</Link>
@@ -14,7 +14,7 @@ export default function DefendersGuide() {
         <p className="mt-4 max-w-2xl text-sm leading-6 opacity-70 sm:text-base">Every layer below helps. None is a magic shield. Build systems that remain safe when one layer misreads an attacker, because eventually one will.</p>
       </header>
 
-      <div className="space-y-4">
+      <div className="grid gap-4 md:grid-cols-2">
         {defenceLessons.map((lesson, index) => (
           <article key={lesson.layer} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
             <div className="flex gap-3">

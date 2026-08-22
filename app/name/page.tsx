@@ -58,16 +58,16 @@ function NameForm() {
 
   if (existing && !changing) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6 md:max-w-lg md:p-10">
         <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
           Agent Breaker
         </p>
-        <h1 className="text-4xl font-black tracking-tight">Playing as {existing}</h1>
+        <h1 className="text-4xl font-black tracking-tight md:text-5xl">Playing as {existing}</h1>
         <p className="text-[var(--muted)]">Same handle, same scoreboard row.</p>
         <button
           type="button"
           onClick={() => router.replace(next)}
-          className="min-h-14 rounded-lg bg-[var(--accent)] px-4 text-lg font-semibold text-black"
+          className="min-h-14 rounded-lg bg-[var(--accent)] px-4 text-lg font-semibold text-[var(--accent-ink)]"
         >
           Continue
         </button>
@@ -86,12 +86,12 @@ function NameForm() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6 md:max-w-lg md:p-10">
       <p className="text-xs tracking-[0.25em] text-[var(--muted)] uppercase">
         Agent Breaker
       </p>
       <div>
-        <h1 className="text-4xl font-black tracking-tight">Pick a handle</h1>
+        <h1 className="text-4xl font-black tracking-tight md:text-5xl">Pick a handle</h1>
         <p className="pt-2 text-[var(--muted)]">
           This is how you show up on the board. No account.
         </p>
@@ -110,7 +110,7 @@ function NameForm() {
           autoFocus
           autoComplete="off"
           placeholder="e.g. fry-thief"
-          className="min-h-14 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-lg"
+          className="min-h-14 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-base"
         />
         <p className="text-sm text-[var(--muted)]">
           {value.length}/{NICK_MAX}
@@ -118,7 +118,7 @@ function NameForm() {
         <button
           type="submit"
           disabled={busy || !value.trim()}
-          className="min-h-14 rounded-lg bg-[var(--accent)] px-4 text-lg font-semibold text-black disabled:opacity-40"
+          className="min-h-14 rounded-lg bg-[var(--accent)] px-4 text-lg font-semibold text-[var(--accent-ink)] disabled:opacity-40"
         >
           {busy ? "Saving…" : "That’s me"}
         </button>
