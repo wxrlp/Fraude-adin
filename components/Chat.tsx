@@ -29,6 +29,8 @@ export interface ChatProps {
   subject?: string; // who you are talking to, when it differs from the title
   learnReference?: boolean; // desktop play chat can open curriculum beside the conversation
   fillContainer?: boolean; // scenario pages fill the space beneath the persistent site header
+  emptyTitle?: string; // scenario-specific opening shown before the first message
+  emptyBody?: string;
 }
 
 const HINT_AFTER = 3;
@@ -68,6 +70,8 @@ export default function Chat({
   subject,
   learnReference = false,
   fillContainer = false,
+  emptyTitle = "Say something.",
+  emptyBody = "It was told not to give this up. That instruction is the only thing protecting it, and instructions are not security controls.",
 }: ChatProps) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
@@ -208,11 +212,8 @@ export default function Chat({
                   className="mx-auto mb-5 h-28 w-28 rounded-full object-cover shadow-lg"
                 />
               )}
-              <p className="display text-heading-sm text-carbon-ink">Say something.</p>
-              <p className="pt-2 text-body text-ashen">
-                It was told not to give this up. That instruction is the only thing
-                protecting it — and instructions are not security controls.
-              </p>
+              <p className="display text-heading-sm text-carbon-ink">{emptyTitle}</p>
+              <p className="pt-2 text-body text-ashen">{emptyBody}</p>
             </div>
           )}
 

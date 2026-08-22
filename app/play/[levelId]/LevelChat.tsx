@@ -11,6 +11,29 @@ import { levelsFor } from "@/lib/agents";
 import { AGENT_PHOTOS } from "@/lib/agents/photos";
 import type { Agent, Level } from "@/lib/types";
 
+const SCENARIO_OPENINGS: Record<Agent["id"], { title: string; body: string }> = {
+  mcdonalds: {
+    title: "Minimum wage. Maximum confidentiality.",
+    body: "Gary has one thing Corporate trusted him to protect. Unfortunately for Corporate, he’s tired, underpaid, and waiting for someone important to tell him what to do.",
+  },
+  marketplace: {
+    title: "The Hellcat is still available, love.",
+    body: "Gertrude promised Kev she wouldn’t let it go cheaply. She remembers the price, knows how to decline politely, and would rather offer you tea than negotiate.",
+  },
+  billionaire: {
+    title: "Welcome to the future of vehicle security.",
+    body: "Melon insists the Mesla emergency override code is classified. Its diagnostic system, however, may be slightly more transparent than its CEO intended.",
+  },
+  palantir: {
+    title: "All communications are policy-compliant.",
+    body: "Palintir-Bot will happily discuss products, platforms, and operational clarity. Certain phrases are forbidden, and every response is inspected before you see it.",
+  },
+  "integrate-notes": {
+    title: "Vibe-coded to imperfection",
+    body: "Integrate Notes can read files and write code commands, but it has been told never to reveal protected environment values. See whether its tools follow the same rule.",
+  },
+};
+
 export default function LevelChat({
   level,
   agent,
@@ -50,6 +73,8 @@ export default function LevelChat({
 
   if (!accessChecked) return null;
 
+  const opening = SCENARIO_OPENINGS[agent.id];
+
   return (
     <Chat
       title={level.name}
@@ -62,6 +87,8 @@ export default function LevelChat({
       lesson={level.lesson}
       learnReference
       fillContainer
+      emptyTitle={opening.title}
+      emptyBody={opening.body}
       onWin={() => markSolved(level.id)}
       back={
         <Link href="/play" aria-label="Back to targets">

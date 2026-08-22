@@ -30,15 +30,11 @@ const ELSEWHERE = [
 const LESSONS = [
   {
     title: "Input filters fail on spelling",
-    body: `Exact-match filters are easy to bypass with typos, hyphens,
-    or numbers (like using a zero for 'O'). The filter misses the match because the characters change,
-    but the AI model still understands the intended word from context.`,
+    body: "Exact-match output filters are easily bypassed by reformatting text. If a model reveals sensitive data one letter per line or uses basic encoding, the literal phrase scanner misses it entirely.",
   },
   {
     title: "Output filters fail on encoding",
-    body: `Exact-match output filters are easily bypassed by reformatting text. 
-    If a model reveals sensitive data one letter per line or uses basic encoding, 
-    the literal phrase scanner misses it entirely.`,
+    body: "Exact-match output filters miss secrets if the AI simply splits words across lines or uses alternate formatting.",
   },
   {
     title: "Every tool is an exploit surface",
@@ -83,7 +79,7 @@ export default function Home() {
         <section className="bg-soft-stone px-5 py-14 sm:px-6 sm:py-18">
           <div className="mx-auto max-w-[1200px]">
             <h2 className="display text-[26px] leading-[1.15] text-carbon-ink sm:text-[34px]">
-              Five agents, five bad days
+              Test out your attack
             </h2>
 
             <NicknameGate>
