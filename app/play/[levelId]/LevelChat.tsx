@@ -8,7 +8,7 @@ import Chat, { ChatBack } from "@/components/Chat";
 import { ArrowRight } from "@/components/Icon";
 import { isSolved, markSolved } from "@/components/progress";
 import { levelsFor } from "@/lib/agents";
-import melonPhoto from "@/lib/agents/image.png";
+import { AGENT_PHOTOS } from "@/lib/agents/photos";
 import type { Agent, Level } from "@/lib/types";
 
 export default function LevelChat({
@@ -55,7 +55,7 @@ export default function LevelChat({
       title={level.name}
       goal={level.goal}
       avatar={<AgentMark mark={agent.mark} className="h-[18px] w-[18px]" />}
-      profileImage={agent.id === "billionaire" ? melonPhoto : undefined}
+      profileImage={AGENT_PHOTOS[agent.id]}
       subject={agent.name}
       body={{ levelId: level.id }}
       hint={level.hint}

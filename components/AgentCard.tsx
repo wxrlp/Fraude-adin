@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
-import AgentMark from "@/components/AgentMark";
 import { ArrowRight, Check, Lock } from "@/components/Icon";
+import { AGENT_PHOTOS, photoFit } from "@/lib/agents/photos";
 import type { Agent, Level } from "@/lib/types";
 
 // Shared by /play and the landing-page roster so both stay the same card.
@@ -17,18 +18,22 @@ export default function AgentCard({
   locked?: boolean;
   unlockMessage?: string;
 }) {
-  const art = (tone: string) => (
-    <div
-      className={`grid aspect-[16/9] w-full place-items-center border-b border-chalk bg-soft-stone ${tone}`}
-    >
-      <AgentMark mark={agent.mark} className="h-12 w-12" />
+  const art = (
+    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-chalk bg-soft-stone">
+      <Image
+        src={AGENT_PHOTOS[agent.id]}
+        alt=""
+        fill
+        sizes="(min-width: 768px) 33vw, 100vw"
+        className={photoFit(agent.id) === "contain" ? "object-contain p-8" : "object-cover"}
+      />
     </div>
   );
 
   if (!level) {
     return (
       <div className="flex min-h-[280px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white opacity-50">
-        {art("text-graphite")}
+        {art}
         <div className="p-5">
           <h2 className="display text-xl leading-tight text-ashen">{agent.name}</h2>
           <p className="pt-2 text-base text-pebble">Not built yet.</p>
@@ -43,7 +48,7 @@ export default function AgentCard({
         className="relative flex h-full min-h-[280px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white"
         aria-label={`${agent.name} locked. ${unlockMessage}`}
       >
-        {art("text-pebble")}
+        {art}
         <div className="flex-1 p-5 opacity-45">
           <h2 className="display text-xl leading-tight text-ashen">{agent.name}</h2>
           <p className="pt-2 text-base leading-[1.5] text-pebble">{agent.tagline}</p>
@@ -63,7 +68,7 @@ export default function AgentCard({
       href={`/play/${level.id}`}
       className="group flex h-full min-h-[280px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-ashen active:scale-[0.98]"
     >
-      {art("text-graphite transition-colors group-hover:text-carbon-ink")}
+      {art}
       <div className="flex flex-1 items-start gap-4 p-5">
         <div className="min-w-0 flex-1">
           <h2 className="display text-xl leading-tight text-carbon-ink">{agent.name}</h2>

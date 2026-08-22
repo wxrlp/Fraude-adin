@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FraudeMark } from "@/components/Icon";
+import logoMark from "./logo-mark.jpg";
 
 // Stream G owns app/_site/**. The underscore keeps Next from treating it as a route.
 // Opt in per page. Do NOT put this in layout.tsx, it breaks the h-dvh play screens.
@@ -34,7 +35,13 @@ export default function Header() {
           className="flex shrink-0 items-center gap-2 text-carbon-ink"
           aria-label="Fraude, home"
         >
-          <FraudeMark className="h-[22px] w-[22px] text-clay" />
+          <Image
+            src={logoMark}
+            alt=""
+            width={28}
+            height={28}
+            className="h-7 w-7 rounded-md object-cover"
+          />
           <span className="text-[15px] font-medium">Fraude</span>
         </Link>
 

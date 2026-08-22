@@ -1,7 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import NicknameGate from "@/components/NicknameGate";
-import Lottie from "@/components/Lottie";
 import AgentCard from "@/components/AgentCard";
+import logo from "./_site/logo.jpg";
 import { ArrowRight } from "@/components/Icon";
 import ScrollLit from "@/components/ScrollLit";
 import { AGENTS, levelsFor } from "@/lib/agents";
@@ -64,9 +65,11 @@ export default function Home() {
             </div>
           </div>
 
-          <Lottie
-            src="/ai-chat-bot.json"
-            className="rise rise-3 mx-auto w-full max-w-[440px]"
+          <Image
+            src={logo}
+            alt="Fraude"
+            priority
+            className="rise rise-3 mx-auto w-full max-w-[440px] rounded-2xl"
           />
         </section>
 
