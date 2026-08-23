@@ -1,6 +1,6 @@
 // Stream B owns this. Client-side only — no accounts, no server state.
 
-import { nicknameError, normaliseNickname } from "@/lib/nickname";
+import { NICK_MAX, nicknameError, normaliseNickname } from "@/lib/nickname";
 
 const SOLVED_KEY = "ab:solved";
 
@@ -36,7 +36,7 @@ export function nickname(): string | undefined {
 
 export function setNickname(name: string): void {
   if (typeof window === "undefined") return;
-  const clean = name.trim().slice(0, 20);
+  const clean = name.trim().slice(0, NICK_MAX);
   if (clean) localStorage.setItem(NICKNAME_KEY, clean);
 }
 

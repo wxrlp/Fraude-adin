@@ -32,7 +32,7 @@ export default function ClosingCta() {
           alt=""
           width={112}
           height={112}
-          className="h-20 w-20 rounded-2xl object-cover shadow-lg sm:h-24 sm:w-24"
+          className="h-20 w-20 sm:h-24 sm:w-24"
         />
 
         <h2 className="display display-xl max-w-[14ch] pt-7 text-[42px] text-carbon-ink sm:text-[72px] lg:text-[88px]">
@@ -42,12 +42,12 @@ export default function ClosingCta() {
         {/* The same pair, the same way round, the same sizes as the hero. The
             arrow on the first one made it wider than its neighbour, so the two
             closing actions were visibly mismatched where the hero's are not. */}
-        <div className="grid w-full max-w-[420px] grid-cols-2 gap-3 pt-9">
+        <div className="grid w-full max-w-[520px] grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] gap-3 pt-9">
           <Link href="/play" className="btn-solid btn-lg">
             Start challenges
           </Link>
-          <Link href="/learn" className="btn-primary btn-lg">
-            Read the attacks
+          <Link href="/learn" className="btn-primary btn-lg whitespace-nowrap">
+            Explore Attack Techniques
           </Link>
         </div>
       </div>

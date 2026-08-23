@@ -58,7 +58,7 @@ export default function Header() {
       <div className="mx-auto flex min-h-14 max-w-[1200px] items-center gap-x-3 px-5 py-2 sm:px-6 sm:py-3">
         <Link
           href="/"
-          className="flex min-h-11 shrink-0 items-center gap-2 text-carbon-ink -mt-1"
+          className="flex min-h-11 shrink-0 items-center gap-3 text-carbon-ink -mt-1"
           aria-label="Fraude, home"
         >
           <Image
@@ -67,7 +67,7 @@ export default function Header() {
             width={56}
             height={56}
             priority
-            className="h-12 w-12 rounded-lg object-cover sm:h-14 sm:w-14"
+            className="h-9 w-9 rounded-lg object-cover sm:h-10 sm:w-10"
           />
           <Image
             src="/logo-wordmark-white.png"
@@ -75,7 +75,10 @@ export default function Header() {
             width={1089}
             height={276}
             priority
-            className="h-5 w-auto sm:h-6"
+            // Optical alignment: wordmark aspect is ~4:1 but the glyphs sit
+            // slightly high, so match roughly a third of the mark's height,
+            // not half, and nudge down 1px so baselines land together.
+            className="h-4 w-auto translate-y-[1px] sm:h-5"
           />
         </Link>
 
@@ -142,7 +145,17 @@ export default function Header() {
           /* Absolute, not fixed: the bar's own backdrop-filter makes it a
              containing block, so a fixed panel resolves against the header
              rather than the viewport and collapses to nothing. */
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-chalk bg-[var(--background)] pt-2 pb-6 md:hidden"
+          /* Same translucency and blur as the bar above it. The panel used to
+             be fully opaque while the bar is 92% with a blur, so once the page
+             was scrolled the two read as different surfaces and the join
+             between them looked like a gap.
+             No top padding either: that 8px sat above the first row, which
+             carries its rule on the bottom, so it read as a void rather than
+             as spacing.
+             80dvh rather than 100dvh minus a hardcoded 3.5rem, which assumed a
+             56px bar that is actually 60px and let the panel run past the
+             bottom of the screen. */
+          className="absolute inset-x-0 top-full max-h-[80dvh] overflow-y-auto border-b border-chalk bg-[var(--background)]/92 pb-6 backdrop-blur-md md:hidden"
         >
           <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6">
           <nav className="flex flex-col">

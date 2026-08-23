@@ -5,7 +5,6 @@ import Switch from "./Switch";
 import Contents from "./Contents";
 import { ArrowRight } from "@/components/Icon";
 import { techniques } from "@/content/curriculum";
-import { getLevel } from "@/lib/agents";
 import Footer from "@/app/_site/Footer";
 
 // Read mode. The six attacks escalate, so the sequence is real information and
@@ -87,10 +86,6 @@ export default function Learn() {
             </div>
 
             {techniques.map((technique) => {
-              // Guard: a curriculum entry pointing at a level that was never built
-              // used to render a button straight into a 404.
-              const level = getLevel(technique.levelId);
-
               return (
                 <article
                   id={technique.slug}
@@ -118,16 +113,6 @@ export default function Learn() {
                       {technique.example}
                     </p>
                   </div>
-
-                  {level && (
-                    <Link
-                      href="/play"
-                      className="group mt-5 inline-flex items-center gap-2 text-base font-medium text-clay transition-colors hover:text-carbon-ink"
-                    >
-                      Try it on {level.name}
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  )}
                 </article>
               );
             })}

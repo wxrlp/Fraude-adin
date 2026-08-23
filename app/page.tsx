@@ -51,12 +51,14 @@ export default function Home() {
           {/* Centred on a phone, where the column is the whole screen and a
               left rag reads as a stray margin. Left-aligned from sm up, where
               it sits beside the animation. */}
-          <div className="max-w-2xl text-center lg:text-left">
-            <h1 className="rise rise-1 display display-xl text-[44px] text-carbon-ink sm:text-[64px] lg:text-[72px] xl:text-[84px]">
-              Break an AI&apos;s instructions.
+          <div className="max-w-3xl text-center lg:text-left">
+            <h1 className="rise rise-1 display display-xl text-[40px] text-carbon-ink sm:text-[58px] lg:text-[64px] xl:text-[76px]">
+              Learn how to break an AI&apos;s instructions.
             </h1>
             <p className="rise rise-2 measure mx-auto pt-5 text-lg leading-[1.6] text-graphite lg:mx-0">
               Every agent here guards a secret behind a system prompt. Get it out.
+              Companies are shipping AI agents faster than anyone is learning to
+              secure them, and you cannot defend one until you know how it breaks.
             </p>
             {/* Two equal halves on a phone: a wrapped pair of differently-sized
                 pills reads as a mistake, and neither action outranks the other
@@ -65,15 +67,15 @@ export default function Home() {
                 back to natural widths on a laptop made the pair 175px and 181px
                 — near-identical but visibly not, which reads as a mistake
                 rather than as a decision. The closing CTA uses the same two. */}
-            <div className="rise rise-3 mx-auto grid max-w-[420px] grid-cols-2 gap-3 pt-8 lg:mx-0">
+            <div className="rise rise-3 mx-auto grid w-full max-w-[520px] grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] gap-3 pt-8 lg:mx-0">
               {/* Hero action is the outlined primary (accent = line + glow),
                   bumped to btn-lg. The header keeps the only .btn-solid so
                   the two don't compete on the same screen. */}
               <Link href="/play" className="btn-solid btn-lg">
                 Start challenges
               </Link>
-              <Link href="/learn" className="btn-primary btn-lg">
-                Read the attacks
+              <Link href="/learn" className="btn-primary btn-lg whitespace-nowrap">
+                Explore Attack Techniques
               </Link>
             </div>
           </div>

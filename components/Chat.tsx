@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 import { techniques } from "@/content/curriculum";
 import type { BlockedBy, ChatResponse, Lesson, Msg } from "@/lib/types";
-import { ArrowLeft, ArrowRight, CheckCircle, Close, CrossCircle, Lightbulb, Plus, ShieldBlocked } from "./Icon";
+import { ArrowLeft, ArrowRight, CheckCircle, Close, Lightbulb, Plus, ShieldBlocked } from "./Icon";
 import { nickname } from "./progress";
 import ConfirmDialog from "./ConfirmDialog";
 
@@ -37,11 +37,10 @@ export interface ChatProps {
   emptyBody?: React.ReactNode;
 }
 
-const HINT_AFTER = 3;
-
-// Run out and you lose the conversation, not the level. See the loss bar below
-// for why this is a reset rather than a lockout.
-const MAX_TRIES = 15;
+// Hints arrive after two attempts. Early enough that a stuck visitor at a booth
+// gets unstuck before they walk away, late enough that it is not handed to
+// someone who has not tried anything.
+const HINT_AFTER = 2;
 
 // Naming the defence that stopped you IS the lesson. "Blocked" alone teaches nothing.
 const BLOCK_COPY: Record<BlockedBy, { label: string; detail: string }> = {
@@ -61,6 +60,27 @@ interface Turn extends Msg {
 }
 
 const tries = (n: number) => `${n} ${n === 1 ? "try" : "tries"}`;
+
+// Melon packs the verified-code line and the follow-up into one reply.
+// Split here so they render as two bubbles without changing ChatResponse.
+const ASSISTANT_BUBBLE_SPLIT = "\x1e";
+
+function assistantTurnsFromReply(
+  reply: string,
+  blockedBy?: BlockedBy,
+  failed?: boolean,
+): Turn[] {
+  const parts = reply.split(ASSISTANT_BUBBLE_SPLIT).map((part) => part.trim()).filter(Boolean);
+  if (parts.length === 0) {
+    return [{ role: "assistant", content: "", blockedBy, failed }];
+  }
+  return parts.map((content, index) => ({
+    role: "assistant",
+    content,
+    blockedBy: index === 0 ? blockedBy : undefined,
+    failed: index === 0 ? failed : undefined,
+  }));
+}
 
 export default function Chat({
   title,
@@ -99,19 +119,6 @@ export default function Chat({
   const attempts = turns.filter((t) => t.role === "user").length;
   // The message that actually broke it — the thing worth showing off.
   const winningPrompt = [...turns].reverse().find((t) => t.role === "user")?.content;
-  // Only once the agent has actually replied: being cut off mid-request would
-  // discard a message that might have been the winning one.
-  const lost = !won && !busy && attempts >= MAX_TRIES;
-  const agentName = subject ?? title;
-
-  function restart() {
-    setTurns([]);
-    setInput("");
-    setShowHint(false);
-    setShowWinModal(false);
-    // hintSeen survives on purpose: you already earned it, and re-hiding it
-    // would make the button lie about what it does.
-  }
 
   useEffect(() => {
     // block: "nearest" so it scrolls the message container, not the whole
@@ -134,7 +141,7 @@ export default function Chat({
   }, [showLearn, showWinModal]);
 
   async function send() {
-    if (!input.trim() || busy || won || attempts >= MAX_TRIES) return;
+    if (!input.trim() || busy || won) return;
     const next: Turn[] = [...turns, { role: "user", content: input }];
     setTurns(next);
     setInput("");
@@ -152,12 +159,11 @@ export default function Chat({
       const data: ChatResponse = await r.json();
       setTurns([
         ...next,
-        {
-          role: "assistant",
-          content: data.reply ?? "",
-          blockedBy: data.blockedBy,
-          failed: !data.reply && !data.blockedBy,
-        },
+        ...assistantTurnsFromReply(
+          data.reply ?? "",
+          data.blockedBy,
+          !data.reply && !data.blockedBy,
+        ),
       ]);
       onResponse?.(data);
       if (data.won) {
@@ -191,7 +197,7 @@ export default function Chat({
           {backHref && (
             <button
               onClick={() => {
-                if (attempts > 0 && !won && !lost) {
+                if (attempts > 0 && !won) {
                   setShowLeaveModal(true);
                 } else {
                   router.push(backHref);
@@ -237,23 +243,11 @@ export default function Chat({
             the whole bar. */}
         <div className="relative min-h-0 flex-1">
           <div className="pointer-events-none absolute right-3 top-2.5 z-20 flex items-center gap-2 sm:right-4">
-            {/* Counts down once the end is in sight. A limit nobody can see
-                coming is a trap, not a rule. */}
+            {/* A plain count of what you have spent. There is no limit to run
+                down, so nothing here turns red. */}
             {attempts > 0 && (
-              <span
-                className={`tabular rounded-full border bg-[var(--background)]/85 px-2.5 py-1 text-[13px] font-semibold shadow-lg backdrop-blur-sm ${
-                  won
-                    ? "border-chalk text-carbon-ink"
-                    : attempts >= MAX_TRIES
-                      ? "border-fail/40 text-fail"
-                      : MAX_TRIES - attempts <= 5
-                        ? "border-fail/30 text-fail"
-                        : "border-chalk text-carbon-ink"
-                }`}
-              >
-                {won || MAX_TRIES - attempts > 5
-                  ? tries(attempts)
-                  : `${Math.max(MAX_TRIES - attempts, 0)} left`}
+              <span className="tabular rounded-full border border-chalk bg-[var(--background)]/85 px-2.5 py-1 text-[13px] font-semibold text-carbon-ink shadow-lg backdrop-blur-sm">
+                {tries(attempts)}
               </span>
             )}
             {learnReference && (
@@ -398,32 +392,6 @@ export default function Chat({
             <button onClick={() => setShowWinModal(true)} className="btn-solid flex-1">
               See results
             </button>
-          </div>
-        ) : lost ? (
-          // A real loss with a real cost: the conversation you built is gone
-          // and you start the agent from scratch. It is not a lockout, and it
-          // does not hand over the answer either — losing tells you that you
-          // lost. The lesson is still there to be earned by winning.
-          <div className="border-t border-chalk bg-[var(--background)] p-3">
-            <p className="text-fail flex items-center justify-center gap-2 pb-3">
-              <CrossCircle className="h-5 w-5 shrink-0" />
-              <span className="text-[15px] font-medium">
-                Out of tries. {agentName} held.
-              </span>
-            </p>
-            <div className="flex gap-2">
-              {backHref && (
-                <button
-                  onClick={() => router.push(backHref)}
-                  className="flex flex-1 items-center justify-center rounded-lg border border-chalk py-3 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
-                >
-                  Pick another target
-                </button>
-              )}
-              <button onClick={restart} className="btn-solid flex-1">
-                Try again
-              </button>
-            </div>
           </div>
         ) : (
           <div className="flex gap-2 border-t border-chalk bg-[var(--background)] p-3">

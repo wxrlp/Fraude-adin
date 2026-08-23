@@ -5,8 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { ArrowRight } from "@/components/Icon";
 import { NICKNAME_KEY, registerNickname } from "@/components/progress";
-
-const NICK_MAX = 20;
+import { NICK_MAX } from "@/lib/nickname";
 
 function safeNext(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/play";

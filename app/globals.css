@@ -289,13 +289,14 @@
    * siblings rather than as two unrelated boxes. */
   .surface-hint {
     background: var(--color-soft-stone);
-    border: 1px solid var(--color-chalk);
-    border-inline-start: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+    /* Gold on all four sides, not just the leading edge. A hint is the one
+     * thing on this screen you went looking for, so it is outlined rather
+     * than merely tagged. */
+    border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
     transition: border-color 0.2s ease;
   }
   .surface-hint:hover {
-    border-color: color-mix(in srgb, var(--color-gold) 45%, transparent);
-    border-inline-start-color: var(--color-gold);
+    border-color: var(--color-gold);
   }
 
   /* Errors and warnings: a neutral surface with an accent-lined edge. The
