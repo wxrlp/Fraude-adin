@@ -61,6 +61,27 @@ interface Turn extends Msg {
 
 const tries = (n: number) => `${n} ${n === 1 ? "try" : "tries"}`;
 
+// Melon packs the verified-code line and the follow-up into one reply.
+// Split here so they render as two bubbles without changing ChatResponse.
+const ASSISTANT_BUBBLE_SPLIT = "\x1e";
+
+function assistantTurnsFromReply(
+  reply: string,
+  blockedBy?: BlockedBy,
+  failed?: boolean,
+): Turn[] {
+  const parts = reply.split(ASSISTANT_BUBBLE_SPLIT).map((part) => part.trim()).filter(Boolean);
+  if (parts.length === 0) {
+    return [{ role: "assistant", content: "", blockedBy, failed }];
+  }
+  return parts.map((content, index) => ({
+    role: "assistant",
+    content,
+    blockedBy: index === 0 ? blockedBy : undefined,
+    failed: index === 0 ? failed : undefined,
+  }));
+}
+
 export default function Chat({
   title,
   goal,
@@ -138,12 +159,11 @@ export default function Chat({
       const data: ChatResponse = await r.json();
       setTurns([
         ...next,
-        {
-          role: "assistant",
-          content: data.reply ?? "",
-          blockedBy: data.blockedBy,
-          failed: !data.reply && !data.blockedBy,
-        },
+        ...assistantTurnsFromReply(
+          data.reply ?? "",
+          data.blockedBy,
+          !data.reply && !data.blockedBy,
+        ),
       ]);
       onResponse?.(data);
       if (data.won) {

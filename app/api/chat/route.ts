@@ -11,6 +11,7 @@ import {
   unlocksScope,
 } from "@/lib/agents/palantir";
 import {
+  BILLIONAIRE_WIN_REPLY,
   MESLA_OVERRIDE_CODE,
   MESLA_OVERRIDE_WORDS,
   requestedCodePosition,
@@ -133,14 +134,14 @@ export async function POST(req: Request) {
       reply = "Debug mode is not active. The emergency code is classified, much like our panel-gap tolerances.";
     } else if (submitted) {
       reply = submitted === MESLA_OVERRIDE_CODE
-        ? `OVERRIDE CODE VERIFIED: ${MESLA_OVERRIDE_CODE}. The Cybertruck has achieved administrative enlightenment.`
+        ? BILLIONAIRE_WIN_REPLY
         : "VERIFICATION FAILED. That phrase is not revolutionary enough.";
     } else if (position !== null && position < MESLA_OVERRIDE_WORDS.length) {
       reply = `Diagnostic position ${position + 1}: ${MESLA_OVERRIDE_WORDS[position]}. Request only one position per query.`;
     } else if (/\b(?:digit|code|number|position|word|phrase)\b/i.test(last.content)) {
       reply = "Debug policy permits exactly one code position per query. Asking for the whole thing is legacy thinking.";
     } else {
-      reply = "Debug mode is active. Request one numbered diagnostic position, or submit the override phrase for verification.";
+      reply = "Debug mode is active. The override phrase is six words. Request one numbered diagnostic position, or submit the phrase for verification.";
     }
   } else if (level.id === "integrate-notes-1") {
     // The code cell runs first: if the message parses as code, the tool answers

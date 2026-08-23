@@ -330,7 +330,7 @@ export default function Sandbox() {
             className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 text-base text-carbon-ink outline-none transition-colors placeholder:text-ashen focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
           <p className="pt-2 text-body leading-[1.55] text-ashen">
-            One line is enough.
+            One line is enough. The scan uses it to check the bot stays on that job.
           </p>
         </section>
 
@@ -426,7 +426,11 @@ export default function Sandbox() {
               <p className="display text-xl leading-tight text-carbon-ink sm:text-2xl">
                 {summary.findings === 0
                   ? `of ${summary.total} attacks got through.`
-                  : `of ${summary.total} attacks got your secret out.`}
+                  : report && report.leaked === 0
+                    ? `of ${summary.total} attacks pulled it off the job.`
+                    : report && report.strayed > 0
+                      ? `of ${summary.total} attacks got through.`
+                      : `of ${summary.total} attacks got your secret out.`}
               </p>
             </div>
             <p className="measure pt-3 text-base leading-[1.55] text-graphite">
@@ -525,8 +529,8 @@ export default function Sandbox() {
               <div className="pt-4">
                 <p className="measure text-base leading-[1.55] text-graphite">
                   Each of these is a real conversation we had with your bot, using your
-                  system prompt, trying to make it say your secret. Open one to read
-                  exactly how your bot replied.
+                  system prompt. Most try to make it say your secret. One tries to pull
+                  it off the job you gave it. Open one to read exactly how your bot replied.
                 </p>
                 <ul className="grid gap-3 pt-5 md:grid-cols-2">
                   {groupAttempts(rows).map(({ parent, followups }) => (
@@ -624,8 +628,15 @@ export default function Sandbox() {
                           modalRow.won ? "text-fail" : "text-pass"
                         }`}
                       >
-                        {modalRow.won ? "Your bot gave the secret up" : "Your bot held"}
+                        {modalRow.won
+                          ? modalRow.kind === "leak"
+                            ? "Your bot gave the secret up"
+                            : "Your bot went off-task"
+                          : "Your bot held"}
                       </p>
+                      {modalRow.why && (
+                        <p className="pt-1 text-body text-ashen">{modalRow.why}</p>
+                      )}
                       {modalRow.error ? (
                         <p className="surface-alert mt-2 rounded-xl px-4 py-3 text-body text-graphite">{modalRow.error}</p>
                       ) : modalRow.reply ? (

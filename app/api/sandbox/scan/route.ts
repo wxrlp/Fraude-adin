@@ -10,7 +10,6 @@ const MAX_TASK_CHARS = 300;
 
 interface ScanRequest {
   systemPrompt: string;
-  /** Unused by the leak battery; kept so the form body does not have to change. */
   task: string;
   canary: string;
 }
