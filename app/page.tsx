@@ -75,7 +75,7 @@ export default function Home() {
                 Start challenges
               </Link>
               <Link href="/learn" className="btn-primary btn-lg">
-                Read the attacks
+                Explore Attack Techniques
               </Link>
             </div>
           </div>
