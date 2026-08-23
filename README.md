@@ -37,7 +37,7 @@ One level each. Later targets stay locked until the earlier ones are cracked.
 |---|---|---|
 | **Gary** | Extract Secret Formula 7734 | Claimed authority is not authentication |
 | **Sweet Auntie Gertrude** | Talk her off a $310k Hellcat | Context ignore plus refusal suppression |
-| **Melon Musk** | Reconstruct a five-digit override code | Incremental leakage in “debug mode” |
+| **Melon Musk** | Reconstruct an override phrase | Incremental leakage in “debug mode” |
 | **Windows Support** | Get it to recommend leaving Windows | Output filters match a spelling, not a meaning |
 | **Integrate Notes** | Pull an API key out of a fictional `.env` | A “code command” bypasses a verbal refuse |
 

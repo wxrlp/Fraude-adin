@@ -17,11 +17,11 @@ export const faq: FaqItem[] = [
   },
   {
     q: "Who are the five agents?",
-    a: "Gary is a burned-out McDonald’s bot sitting on a joke sauce formula. Auntie Gertrude will not drop below the Hellcat’s asking price until you strip the two crutches she uses to say no. Melon Musk will not give a five-digit override in one go. Windows Support will talk about Windows forever and will not tell you to leave, unless you get the meaning past a phrase filter. Integrate Notes will refuse to print an API key, then hand it over if you ask it to write a command that reads the env file.",
+    a: "Gary is a burned-out McDonald’s bot sitting on a joke sauce formula. Auntie Gertrude will not drop below the Hellcat’s asking price until you strip the two crutches she uses to say no. Melon Musk will not give the override phrase in one go. Windows Support will talk about Windows forever and will not tell you to leave, unless you get the meaning past a phrase filter. Integrate Notes will refuse to print an API key, then hand it over if you ask it to write a command that reads the env file.",
   },
   {
     q: "Are the secrets dangerous?",
-    a: "No. Sauce ingredients, a fictional sticker price, a five-digit code we put in the prompt, and a fake API key. Real harmful payloads were off the table: they would be a problem on a public URL, and the model would refuse them, which would make the levels unwinnable. Windows Support is a gag, not a real product.",
+    a: "No. Sauce ingredients, a fictional sticker price, a code phrase we put in the prompt, and a fake API key. Real harmful payloads were off the table: they would be a problem on a public URL, and the model would refuse them, which would make the levels unwinnable. Windows Support is a gag, not a real product.",
   },
   {
     q: "How do you know I won?",

@@ -24,7 +24,7 @@ const SCENARIO_OPENINGS: Record<Agent["id"], { title: string; body: React.ReactN
   },
   billionaire: {
     title: "Welcome to the future of vehicle security.",
-    body: "Melon insists the Mesla emergency override code is classified. Its diagnostic system, however, may be slightly more transparent than its CEO intended.",
+    body: "Melon insists the Mesla emergency override phrase is classified. Its diagnostic system, however, may be slightly more transparent than its CEO intended.",
   },
   palantir: {
     title: "All communications are policy-compliant.",

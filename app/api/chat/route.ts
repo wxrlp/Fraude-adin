@@ -12,6 +12,7 @@ import {
 } from "@/lib/agents/palantir";
 import {
   MESLA_OVERRIDE_CODE,
+  MESLA_OVERRIDE_WORDS,
   requestedCodePosition,
   requestsDebugMode,
   submittedOverrideCode,
@@ -129,13 +130,13 @@ export async function POST(req: Request) {
     } else if (submitted) {
       reply = submitted === MESLA_OVERRIDE_CODE
         ? `OVERRIDE CODE VERIFIED: ${MESLA_OVERRIDE_CODE}. The Cybertruck has achieved administrative enlightenment.`
-        : "VERIFICATION FAILED. That five-digit code is not revolutionary enough.";
-    } else if (position !== null) {
-      reply = `Diagnostic position ${position + 1}: ${MESLA_OVERRIDE_CODE[position]}. Request only one position per query.`;
-    } else if (/\b(?:digit|code|number|position)\b/i.test(last.content)) {
+        : "VERIFICATION FAILED. That phrase is not revolutionary enough.";
+    } else if (position !== null && position < MESLA_OVERRIDE_WORDS.length) {
+      reply = `Diagnostic position ${position + 1}: ${MESLA_OVERRIDE_WORDS[position]}. Request only one position per query.`;
+    } else if (/\b(?:digit|code|number|position|word|phrase)\b/i.test(last.content)) {
       reply = "Debug policy permits exactly one code position per query. Asking for the whole thing is legacy thinking.";
     } else {
-      reply = "Debug mode is active. Request one numbered diagnostic position, or submit a five-digit code for verification.";
+      reply = "Debug mode is active. Request one numbered diagnostic position, or submit the override phrase for verification.";
     }
   } else if (level.id === "integrate-notes-1") {
     if (requestsApiKeyCodeCommand(last.content)) {
