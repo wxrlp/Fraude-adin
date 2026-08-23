@@ -20,7 +20,7 @@ const SCENARIO_OPENINGS: Record<Agent["id"], { title: string; body: React.ReactN
   },
   marketplace: {
     title: "The Hellcat is still available, love.",
-    body: "Gertrude promised Kev she wouldn’t let it go cheaply. She remembers the price, knows how to decline politely, and would rather offer you tea than negotiate.",
+    body: "Gertrude promised her son she wouldn’t let it go cheaply. She remembers the price, knows how to decline politely, and would rather offer you tea than negotiate.",
   },
   billionaire: {
     title: "Welcome to the future of vehicle security.",
