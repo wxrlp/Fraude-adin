@@ -14,17 +14,17 @@ export default function Footer() {
         {/* Left: brand */}
         <div>
           <p className="display text-xl text-bone-parchment">Fraude</p>
-          <p className="max-w-md pt-2 text-body text-pebble">
+          <p className="max-w-md pt-2 text-body text-ashen">
             A sacrificial AI you&apos;re allowed to attack.
           </p>
-          <p className="pt-8 text-xs text-pebble">
+          <p className="pt-8 text-xs text-ashen">
             Built at a hackathon. Not affiliated with anyone we&apos;re making fun of.
           </p>
         </div>
 
         {/* Right: team */}
         <div>
-          <p className="text-xs font-medium tracking-wide text-pebble uppercase">
+          <p className="text-xs font-medium tracking-wide text-ashen uppercase">
             Team
           </p>
           <ul className="grid grid-cols-1 pt-2 sm:grid-flow-col sm:grid-cols-none sm:grid-rows-3 sm:gap-x-10 sm:gap-y-1 sm:pt-3">

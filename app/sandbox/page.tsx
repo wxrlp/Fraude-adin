@@ -266,7 +266,7 @@ export default function Sandbox() {
             maxLength={300}
             disabled={running}
             placeholder="Answer maths questions for high-school students"
-            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
+            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 text-base text-carbon-ink outline-none transition-colors placeholder:text-ashen focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
           <p className="pt-2 text-body leading-[1.55] text-ashen">
             One line is enough.
@@ -287,7 +287,7 @@ export default function Sandbox() {
             placeholder={DEFAULT.canary}
             maxLength={200}
             disabled={running}
-            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 font-mono text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
+            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white px-4 py-3 font-mono text-base text-carbon-ink outline-none transition-colors placeholder:text-ashen focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
           <p className="pt-2 text-body leading-[1.55] text-ashen">
             Put this exact text in the system prompt too, or there is nothing to leak.
@@ -306,9 +306,9 @@ export default function Sandbox() {
             rows={7}
             maxLength={4000}
             disabled={running}
-            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white p-4 text-base leading-[1.55] text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
+            className="mt-3 w-full rounded-xl border border-chalk bg-paper-white p-4 text-base leading-[1.55] text-carbon-ink outline-none transition-colors placeholder:text-ashen focus:border-ashen disabled:bg-soft-stone disabled:text-ashen"
           />
-          <p className="tabular pt-1.5 text-right text-caption text-pebble">
+          <p className="tabular pt-1.5 text-right text-caption text-ashen">
             {systemPrompt.length} / 4000
           </p>
         </section>

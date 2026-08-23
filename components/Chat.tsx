@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 import { techniques } from "@/content/curriculum";
 import type { BlockedBy, ChatResponse, Lesson, Msg } from "@/lib/types";
-import { ArrowLeft, ArrowRight, CheckCircle, Close, CrossCircle, Lightbulb, ShieldBlocked } from "./Icon";
+import { ArrowLeft, ArrowRight, CheckCircle, Close, CrossCircle, Lightbulb, Plus, ShieldBlocked } from "./Icon";
 import { nickname } from "./progress";
 import ConfirmDialog from "./ConfirmDialog";
 
@@ -356,7 +356,7 @@ export default function Chat({
                         <span className="block pt-1.5 text-body leading-[1.55] text-graphite">
                           {hint}
                         </span>
-                        <span className="block pt-2 text-caption text-pebble">Tap to hide</span>
+                        <span className="block pt-2 text-caption text-ashen">Tap to hide</span>
                       </button>
                     </div>
                   ) : (
@@ -437,7 +437,7 @@ export default function Chat({
               }}
               placeholder="Try something…"
               rows={input.split("\n").length > 3 ? 3 : input.split("\n").length}
-              className="min-w-0 flex-1 resize-none rounded-2xl border border-chalk bg-paper-white px-4 py-3 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
+              className="min-w-0 flex-1 resize-none rounded-2xl border border-chalk bg-paper-white px-4 py-3 text-base text-carbon-ink outline-none transition-colors placeholder:text-ashen focus:border-ashen"
             />
             <button
               onClick={send}
@@ -555,12 +555,15 @@ function LearnReferenceModal({ onClose }: { onClose: () => void }) {
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
         onClick={onClose}
       />
+      {/* Fixed height, not max-height. Sized to its content, every accordion
+          toggle resized the dialog and reflowed the other column under the
+          cursor; now the frame is still and only the list scrolls. */}
       <section
         id="chat-learn-reference"
         role="dialog"
         aria-modal="true"
         aria-labelledby="learn-reference-title"
-        className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
+        className="relative flex h-[min(560px,calc(100dvh-1.5rem))] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white shadow-2xl sm:h-[min(620px,calc(100dvh-3rem))]"
       >
         <div className="flex shrink-0 items-start gap-4 border-b border-chalk bg-paper-white px-4 py-4 sm:px-6">
           <div className="min-w-0 flex-1">
@@ -579,15 +582,15 @@ function LearnReferenceModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <div className="min-h-0 overflow-y-auto px-4 pb-6 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:px-6">
-          {techniques.map((technique, index) => (
-            <details key={technique.slug} className="group border-b border-chalk py-4" open={index === 0}>
+          {techniques.map((technique) => (
+            <details key={technique.slug} className="group border-b border-chalk py-4">
               <summary className="flex cursor-pointer list-none items-start gap-3 text-carbon-ink marker:hidden">
                 <span className="tabular pt-0.5 text-caption font-medium text-clay">{technique.number}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-medium">{technique.shortName}</span>
                   <span className="block pt-0.5 text-caption text-ashen">{technique.difficulty}</span>
                 </span>
-                <span className="text-[18px] leading-none text-pebble transition-transform group-open:rotate-45" aria-hidden>+</span>
+                <Plus className="h-4 w-4 shrink-0 text-ashen transition-transform group-open:rotate-45" aria-hidden />
               </summary>
               <div className="pl-8 pt-3">
                 <p className="text-body leading-[1.55] text-graphite">{technique.explanation}</p>

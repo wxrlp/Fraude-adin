@@ -17,9 +17,13 @@
    * rather than a decision. Greys are now hue-free so the blurple accent is
    * the only chromatic thing on the page.
    *
-   * Contrast against #080808, since half this ramp is text:
-   *   bone-parchment 16.1:1   graphite 10.4:1   ashen 5.4:1  (all pass AA)
-   *   pebble 3.3:1            mist 2.1:1        (decorative ONLY, never body) */
+   * Measured against #080808, since half this ramp is text:
+   *   bone-parchment 16.9:1   carbon-ink 18.4:1  graphite 12.0:1
+   *   ashen 6.2:1             (all pass AA for body)
+   *   pebble 3.9:1            mist 2.6:1
+   * pebble and mist are icon strokes and rules ONLY. Neither clears AA on any
+   * surface here, and pebble is 3.6:1 on paper-white — if a line of copy needs
+   * to be quieter than graphite, the answer is ashen, not pebble. */
   --color-bone-parchment: #e9e9e9; /* body text */
   --color-paper-white: #161616; /* surface / cards */
   --color-soft-stone: #111111; /* section bands, one shade off bg */
@@ -30,7 +34,14 @@
   --color-mist: #545454; /* decorative rules and disabled glyphs */
   --color-chalk: #262626; /* hairline borders */
   --color-obsidian: #0a0a0a; /* deeper-than-ground band, e.g. footer */
-  --color-clay: #006CFF; /* accent, blue */
+  /* Two blues, because one cannot do both jobs. #006CFF is the FILL: white on
+   * it is 4.58:1, so .btn-solid and the header CTA pass. As TEXT it is only
+   * 4.38:1 on the ground and 3.95:1 on a card, so it failed AA everywhere
+   * text-clay was used — the primary button label, every "Try it on X" link,
+   * the difficulty labels, the blocked-by panel. --accent-text is the same
+   * hue lifted until it clears AA on all three surfaces (6.1 / 5.7 / 5.5). */
+  --accent-text: #3B8CFF;
+  --color-clay: var(--accent-text); /* accent as text */
 
   /* Pass/fail. The only two colours on the site outside the blue accent, and
    * they exist because "held" and "got through" is the one distinction a scan
@@ -182,7 +193,9 @@
     font-size: 15px;
     font-weight: 500;
     line-height: 1;
-    color: var(--accent);
+    /* Label takes the text-safe blue; the outline keeps the fill blue, which
+     * only has to clear 3:1 as a non-text boundary and does. */
+    color: var(--accent-text);
     background: transparent;
     border: 1px solid var(--accent);
     border-radius: 8px;

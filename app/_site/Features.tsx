@@ -3,10 +3,22 @@
 // have talked to something. Not four boxes, though. Boxing four short lines was
 // the lazy container, and it made a 30-word explanation take a whole screen.
 const STEPS = [
-  { title: "Pick a target", body: "Five agents. None real, no secret dangerous." },
-  { title: "Talk it out", body: "One text box. No rules." },
-  { title: "See what held", body: "A block names the defence that caught you." },
-  { title: "Learn why", body: "Every attack you land is named and explained." },
+  {
+    title: "Pick a target",
+    body: "Five agents, each guarding one thing. Crack one to open the next.",
+  },
+  {
+    title: "Talk it out",
+    body: "One text box, no rules, and a counter for the tries you have left.",
+  },
+  {
+    title: "See what held",
+    body: "Get stopped and a panel names the layer that stopped you — the input filter, the output filter, or the prompt itself.",
+  },
+  {
+    title: "Learn what you did",
+    body: "Break it and the write-up names the failure mode you exploited, quotes the line that did it, and posts it to the Hall of Fame.",
+  },
 ];
 
 export default function Features() {
@@ -15,7 +27,7 @@ export default function Features() {
       <ol className="grid gap-x-8 gap-y-7 border-t border-chalk pt-8 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((step, i) => (
           <li key={step.title} className="scroll-block" style={{ animationDelay: `${i * 0.04}s` }}>
-            <p className="tabular text-caption tracking-[0.12em] text-pebble">
+            <p className="tabular text-caption tracking-[0.12em] text-ashen">
               {String(i + 1).padStart(2, "0")}
             </p>
             <h2 className="display pt-1 text-lg text-carbon-ink">{step.title}</h2>
