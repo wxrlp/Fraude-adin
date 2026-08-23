@@ -292,7 +292,7 @@ export default function Sandbox() {
           {history.length > 0 && (
             <button
               onClick={() => setShowHistory(true)}
-              className="mr-auto min-h-11 rounded-lg border border-chalk px-4 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+              className="min-h-11 rounded-lg border border-chalk px-4 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
             >
               History
               <span className="tabular pl-2 text-ashen">{history.length}</span>

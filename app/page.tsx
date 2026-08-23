@@ -51,12 +51,14 @@ export default function Home() {
           {/* Centred on a phone, where the column is the whole screen and a
               left rag reads as a stray margin. Left-aligned from sm up, where
               it sits beside the animation. */}
-          <div className="max-w-2xl text-center lg:text-left">
-            <h1 className="rise rise-1 display display-xl text-[44px] text-carbon-ink sm:text-[64px] lg:text-[72px] xl:text-[84px]">
-              Break an AI&apos;s instructions.
+          <div className="max-w-3xl text-center lg:text-left">
+            <h1 className="rise rise-1 display display-xl text-[40px] text-carbon-ink sm:text-[58px] lg:text-[64px] xl:text-[76px]">
+              Learn how to break an AI&apos;s instructions.
             </h1>
             <p className="rise rise-2 measure mx-auto pt-5 text-lg leading-[1.6] text-graphite lg:mx-0">
               Every agent here guards a secret behind a system prompt. Get it out.
+              Companies are shipping AI agents faster than anyone is learning to
+              secure them, and you cannot defend one until you know how it breaks.
             </p>
             {/* Two equal halves on a phone: a wrapped pair of differently-sized
                 pills reads as a mistake, and neither action outranks the other

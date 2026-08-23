@@ -9,7 +9,7 @@ const STEPS = [
   },
   {
     title: "Talk it out",
-    body: "One text box, no rules, and a counter for the tries you have left.",
+    body: "One text box, no rules, and as many attempts as you want.",
   },
   {
     title: "See what held",
