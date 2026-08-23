@@ -1,49 +1,164 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 // Stream G owns app/_site/**. The underscore keeps Next from treating it as a route.
-// Opt in per page — do NOT put this in layout.tsx, it breaks the h-dvh play screens.
+// Opt in per page. Do NOT put this in layout.tsx, it breaks the h-dvh play screens.
 //
-// Phone gets the same four links on a second row rather than a hamburger: four
-// destinations do not earn a menu that costs a tap and hides the whole product.
+// Desktop: brand and nav on the left, CTA last. Phone: one bar with a
+// hamburger. Five destinations plus a CTA cannot share a 375px row, and the
+// second row they used to wrap onto ate a quarter of the viewport on every
+// scroll.
 
+// Hall of Fame earns its own entry: it is the best thing on the site to walk
+// into cold, and burying it one click inside the Scores board hid it from
+// exactly the people who would enjoy it most. It doubles up with the in-page
+// switch, which is fine — that switch is for moving between the two once you
+// are there, this is for finding it in the first place.
 const LINKS = [
-  { href: "/play", label: "Play" },
+  { href: "/play", label: "Challenges" },
   { href: "/learn", label: "Learn" },
-  { href: "/sandbox", label: "Sandbox" },
-  { href: "/leaderboard", label: "Board" },
+  { href: "/sandbox", label: "Test" },
+  { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/leaderboard/hall-of-fame", label: "Hall of Fame" },
 ];
 
 export default function Header() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  // Route change closes it, and an open menu must not leave the page scrolling
+  // underneath.
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  // /leaderboard is exact-match only. Without that it would also light up on
+  // /leaderboard/hall-of-fame, which has its own entry, and two links in the
+  // bar would claim to be the current page at once.
+  const isActive = (href: string) =>
+    href === "/leaderboard"
+      ? pathname === href
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--background)]/95 backdrop-blur-sm">
-      <div className="mx-auto flex min-h-12 max-w-[1200px] items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-clay" aria-hidden />
-          <span className="text-[15px] font-medium text-carbon-ink">Fraude</span>
+    <header className="sticky top-0 z-30 bg-[var(--background)]/92 backdrop-blur-md">
+      <div className="mx-auto flex min-h-14 max-w-[1200px] items-center gap-x-3 px-5 py-2 sm:px-6 sm:py-3">
+        <Link
+          href="/"
+          className="flex min-h-11 shrink-0 items-center gap-2 text-carbon-ink -mt-1"
+          aria-label="Fraude, home"
+        >
+          <Image
+            src="/logo-mark.jpg"
+            alt=""
+            width={44}
+            height={44}
+            className="h-10 w-10 rounded-lg object-cover sm:h-11 sm:w-11"
+          />
+          <span className="display text-[18px] leading-none sm:text-[20px]">Fraude</span>
         </Link>
-        <nav className="flex flex-wrap items-center justify-end gap-0.5">
-          {LINKS.map((l) => {
-            const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
-            return (
+
+        <nav className="hidden items-center gap-0.5 md:flex md:ps-3">
+          {LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={isActive(l.href) ? "page" : undefined}
+              className={`inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 text-sm font-medium transition-colors md:px-3 md:text-[15px] ${
+                isActive(l.href)
+                  ? "text-carbon-ink"
+                  : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
+              }`}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="ms-auto flex shrink-0 items-center gap-1">
+          <Link href="/play" className="btn-solid hidden md:inline-flex">
+            Begin challenges
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="grid h-11 w-11 place-items-center rounded-lg text-carbon-ink transition-colors hover:bg-soft-stone md:hidden"
+          >
+            <span className="relative block h-4 w-5">
+              <span
+                className={`absolute inset-x-0 top-0 h-0.5 rounded bg-current transition-transform duration-200 ${
+                  open ? "translate-y-[7px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`absolute inset-x-0 top-[7px] h-0.5 rounded bg-current transition-opacity duration-200 ${
+                  open ? "opacity-0" : ""
+                }`}
+              />
+              <span
+                className={`absolute inset-x-0 top-[14px] h-0.5 rounded bg-current transition-transform duration-200 ${
+                  open ? "-translate-y-[7px] -rotate-45" : ""
+                }`}
+              />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <>
+          {/* Tap anywhere on the page to dismiss. */}
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setOpen(false)}
+            className="absolute inset-x-0 top-full h-dvh bg-obsidian/60 md:hidden"
+          />
+        <div
+          id="site-menu"
+          /* Absolute, not fixed: the bar's own backdrop-filter makes it a
+             containing block, so a fixed panel resolves against the header
+             rather than the viewport and collapses to nothing. */
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-chalk bg-[var(--background)] pt-2 pb-6 md:hidden"
+        >
+          <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6">
+          <nav className="flex flex-col">
+            {LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
-                aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm font-medium transition-colors md:px-3 md:text-[15px] ${
-                  active ? "text-carbon-ink" : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
+                aria-current={isActive(l.href) ? "page" : undefined}
+                className={`flex min-h-14 items-center border-b border-chalk text-lg font-medium transition-colors ${
+                  isActive(l.href) ? "text-carbon-ink" : "text-ashen"
                 }`}
               >
                 {l.label}
               </Link>
-            );
-          })}
-        </nav>
-      </div>
+            ))}
+          </nav>
+          <Link href="/play" className="btn-solid mt-6 w-full">
+            Begin challenges
+          </Link>
+          </div>
+        </div>
+        </>
+      )}
     </header>
   );
 }

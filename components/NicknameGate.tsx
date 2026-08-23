@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { nickname, registerNickname } from "./progress";
@@ -12,6 +13,7 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
   const [href, setHref] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (href) dialog.current?.showModal();
@@ -21,7 +23,13 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
   async function go(handle: string) {
     if (busy || !href) return;
     setBusy(true);
-    await registerNickname(handle);
+    setError(null);
+    const result = await registerNickname(handle);
+    setBusy(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
     router.push(href);
   }
 
@@ -55,17 +63,35 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
       >
         <h2 className="display text-xl text-carbon-ink">Pick a handle</h2>
         <p className="pt-2 text-body leading-[1.55] text-ashen">
-          It&apos;s how you show up on the leaderboard.
+          It&apos;s how you show up on the{" "}
+          <Link
+            href="/leaderboard"
+            className="rounded text-carbon-ink underline decoration-mist underline-offset-2 transition-colors hover:decoration-clay"
+          >
+            leaderboard
+          </Link>
+          . No account, no email.
         </p>
         <input
           autoFocus
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => {
+            setName(e.target.value);
+            setError(null);
+          }}
           onKeyDown={(e) => e.key === "Enter" && name.trim() && void go(name)}
           placeholder="Your handle"
           maxLength={20}
-          className="mt-4 w-full rounded-lg border border-chalk bg-paper-white px-3.5 py-2.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen"
+          aria-invalid={Boolean(error)}
+          className={`mt-4 w-full rounded-lg border bg-paper-white px-3.5 py-2.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen ${
+            error ? "border-clay" : "border-chalk"
+          }`}
         />
+        {error && (
+          <p role="alert" className="pt-1.5 text-caption text-clay">
+            {error}
+          </p>
+        )}
         <button
           onClick={() => void go(name)}
           disabled={!name.trim() || busy}

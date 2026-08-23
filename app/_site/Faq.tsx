@@ -22,7 +22,7 @@ export default function Faq({ heading = "Frequently asked questions" }: { headin
               key={item.q}
               className="group border-t border-chalk last:border-b [&_summary::-webkit-details-marker]:hidden"
             >
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-base font-medium text-carbon-ink sm:text-lg">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-base font-medium text-carbon-ink marker:hidden sm:text-lg">
                 {item.q}
                 <Plus className="h-4 w-4 shrink-0 text-clay transition-transform duration-200 group-open:rotate-45" />
               </summary>

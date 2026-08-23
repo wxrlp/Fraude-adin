@@ -13,7 +13,13 @@ const SIDES = [
 export default function Switch() {
   const pathname = usePathname();
   return (
-    <nav className="flex gap-1 rounded-xl border border-chalk p-1" aria-label="Learn sections">
+    // Same segmented control as the Leaderboard's tabs, in the same slot: full
+    // width under the subtitle on a phone, inline beside the title from sm up.
+    // It used to float at whatever width its labels happened to need.
+    <nav
+      className="grid grid-cols-2 gap-1 rounded-xl border border-chalk bg-soft-stone p-1 sm:flex"
+      aria-label="Learn sections"
+    >
       {SIDES.map((s) => {
         const active = pathname === s.href;
         return (
@@ -21,10 +27,10 @@ export default function Switch() {
             key={s.href}
             href={s.href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-lg px-4 text-body font-medium transition-colors ${
+            className={`flex min-h-11 items-center justify-center rounded-lg px-4 text-[15px] font-medium transition-colors ${
               active
                 ? "bg-carbon-ink text-[var(--background)]"
-                : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
+                : "text-ashen hover:text-carbon-ink"
             }`}
           >
             {s.label}

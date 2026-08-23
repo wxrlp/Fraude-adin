@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import Header from "@/app/_site/Header";
 import { AGENTS, allLevels, getLevel } from "@/lib/agents";
 import LevelChat from "./LevelChat";
+import Header from "@/app/_site/Header";
 
 // Stream E deep-links into this route. The URL shape /play/[levelId] is contract —
 // don't rename it without telling them.
@@ -20,13 +20,11 @@ export default async function LevelPage({ params }: { params: Promise<{ levelId:
   const agent = AGENTS.find((a) => a.id === level.agentId)!;
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <div className="shrink-0">
-        <Header />
-      </div>
-      <main className="min-h-0 flex-1">
+    <main className="flex flex-col h-dvh">
+      <Header />
+      <div className="flex-1 min-h-0">
         <LevelChat level={level} agent={agent} nextId={next?.id} />
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

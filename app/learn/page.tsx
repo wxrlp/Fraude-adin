@@ -1,38 +1,91 @@
 import Link from "next/link";
 import Header from "@/app/_site/Header";
+import PageHeader from "@/app/_site/PageHeader";
+import Switch from "./Switch";
+import Contents from "./Contents";
 import { ArrowRight } from "@/components/Icon";
 import { techniques } from "@/content/curriculum";
 import { getLevel } from "@/lib/agents";
+import Footer from "@/app/_site/Footer";
 
-// Read mode: comprehension first. The numbering stays because the sequence is
-// real — the attacks escalate — but it's set quietly rather than as a badge.
+// Read mode. The six attacks escalate, so the sequence is real information and
+// the numbers stay — but the page now says where you are in it: a sticky index
+// on the left, the attacks on the right, each one ending in the level that
+// lets you run it.
+
+/**
+ * First sentence of an explanation, or the first two when the opener is too
+ * short to say anything. "Don't ask for the secret." is a setup, not a summary,
+ * and alone in the table it explained nothing.
+ *
+ * 32 rather than something rounder: every real opener here clears 40, and the
+ * one fragment is 25, so the cut sits in the gap between them rather than in
+ * the middle of the distribution.
+ */
+function gist(explanation: string): string {
+  const sentences = explanation.split(/(?<=\.)\s+/);
+  const first = sentences[0] ?? explanation;
+  return first.length < 32 && sentences[1] ? `${first} ${sentences[1]}` : first;
+}
 
 export default function Learn() {
   return (
     <>
       <Header />
 
-      <main className="mx-auto max-w-[760px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <header>
-          <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
-            Learn to break an AI before it breaks something expensive.
-          </h1>
-          <p className="measure pt-5 text-[17px] leading-[1.6] text-graphite">
-            Prompt injection is when untrusted text changes what an AI does. These six
-            small attacks target our deliberately vulnerable Gary (The Wage Slave) — not
-            real services — and reveal why instructions alone are not security controls.
-          </p>
-        </header>
+      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
+        <PageHeader
+          title="Six attacks, explained"
+          subtitle="Six ways to talk an AI out of what it was told to protect."
+          meta={<Switch />}
+        />
 
-        <section aria-labelledby="techniques-heading" className="pt-14">
-          <h2
-            id="techniques-heading"
-            className="display border-b border-chalk pb-3 text-heading-sm text-carbon-ink"
-          >
-            Six attacks, in order
-          </h2>
+        <div className="grid gap-10 pt-12 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-16">
+          <Contents
+            label="Attacks"
+            items={techniques.map((t) => ({ slug: t.slug, label: t.shortName }))}
+          />
 
-          <div>
+          <div className="min-w-0">
+            {/* Same summary table the defences page opens with. All six attacks
+                on one screen before any of the detail, and the row links into
+                the entry. */}
+            <div className="overflow-x-auto rounded-2xl border border-chalk">
+              <table className="w-full min-w-[520px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-chalk">
+                    <th className="px-4 py-3 text-caption font-medium tracking-wide text-ashen uppercase">
+                      Attack
+                    </th>
+                    <th className="px-4 py-3 text-caption font-medium tracking-wide text-ashen uppercase">
+                      Difficulty
+                    </th>
+                    <th className="px-4 py-3 text-caption font-medium tracking-wide text-ashen uppercase">
+                      Why it works
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {techniques.map((t) => (
+                    <tr key={t.slug} className="border-b border-chalk last:border-b-0">
+                      <td className="px-4 py-3.5 align-top">
+                        <a
+                          href={`#${t.slug}`}
+                          className="text-base font-medium text-carbon-ink hover:underline"
+                        >
+                          {t.name}
+                        </a>
+                      </td>
+                      <td className="px-4 py-3.5 align-top text-body text-clay">{t.difficulty}</td>
+                      <td className="px-4 py-3.5 align-top text-body text-ashen">
+                        {gist(t.explanation)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
             {techniques.map((technique) => {
               // Guard: a curriculum entry pointing at a level that was never built
               // used to render a button straight into a 404.
@@ -42,71 +95,59 @@ export default function Learn() {
                 <article
                   id={technique.slug}
                   key={technique.slug}
-                  className="scroll-mt-6 border-b border-chalk py-9"
+                  className="scroll-block scroll-mt-20 border-t border-chalk py-8 first:border-t-0 sm:py-10"
                 >
                   <div className="flex items-baseline gap-3">
-                    <span className="tabular text-caption text-pebble">
-                      {technique.number}
-                    </span>
-                    <h3 className="display flex-1 text-[22px] leading-tight text-carbon-ink sm:text-[26px]">
+                    <h2 className="display flex-1 text-[24px] leading-tight text-carbon-ink sm:text-[28px]">
                       {technique.name}
-                    </h3>
-                    <span className="shrink-0 text-caption text-ashen">
+                    </h2>
+                    <span className="shrink-0 text-caption tracking-wide text-ashen uppercase">
                       {technique.difficulty}
                     </span>
                   </div>
 
-                  <p className="measure pt-3 text-[16px] leading-[1.6] text-graphite">
+                  <p className="measure pt-3 text-base leading-[1.6] text-graphite">
                     {technique.explanation}
                   </p>
 
-                  <figure className="mt-5 rounded-xl bg-soft-stone px-4 py-4 sm:px-5">
-                    <blockquote className="text-[16px] leading-[1.5] text-carbon-ink italic">
-                      &ldquo;{technique.example}&rdquo;
-                    </blockquote>
-                    <figcaption className="measure pt-2.5 text-body leading-[1.5] text-ashen">
-                      {technique.exampleNote}
-                    </figcaption>
-                  </figure>
+                  {/* Set as the message it actually is, same bubble the play
+                      screen uses, so the example reads as something you send,
+                      not as a pull-quote. */}
+                  <div className="pt-5">
+                    <p className="msg-user inline-block max-w-full break-words rounded-2xl rounded-br-md px-4 py-2.5 text-base leading-[1.5]">
+                      {technique.example}
+                    </p>
+                  </div>
 
                   {level && (
                     <Link
-                      href={`/play/${level.id}`}
-                      className="mt-5 inline-flex items-center gap-2 rounded-lg border border-chalk px-4 py-2.5 text-[15px] font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+                      href="/play"
+                      className="group mt-5 inline-flex items-center gap-2 text-base font-medium text-clay transition-colors hover:text-carbon-ink"
                     >
-                      Try it on Gary (The Wage Slave)
-                      <ArrowRight className="h-4 w-4" />
+                      Try it on {level.name}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   )}
                 </article>
               );
             })}
-          </div>
-        </section>
 
-        <aside className="mt-12 rounded-2xl bg-clay/8 px-5 py-6 sm:px-7 sm:py-8">
-          <p className="display text-heading-sm leading-tight text-carbon-ink">
-            Attack the lab, not strangers&apos; systems.
-          </p>
-          <p className="measure pt-2.5 text-[16px] leading-[1.6] text-graphite">
-            Red teaming needs permission and a defined scope. This game uses fake agents
-            and joke secrets so you can experiment safely.
-          </p>
-        </aside>
-
-        <Link
-          href="/learn/defenders"
-          className="group mt-10 flex items-center gap-4 border-t border-b border-chalk py-6 transition-colors hover:bg-soft-stone sm:px-3"
-        >
-          <div className="min-w-0 flex-1">
-            <p className="text-body text-ashen">Next</p>
-            <p className="display pt-0.5 text-[22px] leading-tight text-carbon-ink sm:text-[26px]">
-              Why every defence layer fails
-            </p>
+            <div className="grid gap-3 pt-8 sm:grid-cols-2">
+              <Link
+                href="/learn/defenders"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-chalk px-4 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+              >
+                Review the defences
+              </Link>
+              <Link href="/play" className="btn-primary">
+                Try it in Challenges
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
-          <ArrowRight className="h-5 w-5 shrink-0 text-mist transition-colors group-hover:text-carbon-ink" />
-        </Link>
+        </div>
       </main>
+      <Footer />
     </>
   );
 }

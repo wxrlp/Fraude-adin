@@ -7,37 +7,41 @@ const TEAM = [
   { name: "Joshua Thomas", href: "https://www.linkedin.com/in/joshua-thomas-91511a2b5/" },
 ];
 
-// Obsidian band — the only true black on the page, a deliberate tonal break.
-
 export default function Footer() {
   return (
-    <footer className="bg-obsidian px-6 py-16">
-      <div className="mx-auto max-w-[1200px]">
-        <p className="display text-heading-sm text-bone-parchment">Fraude</p>
-        <p className="max-w-md pt-2 text-body text-pebble">
-          A sacrificial AI you are allowed to attack. Every agent here is fake, every
-          secret is a joke, and every failure is a real one you will meet in production.
-        </p>
-        <p className="pt-8 text-[12px] font-medium tracking-wide text-pebble uppercase">
-          Team
-        </p>
-        <ul className="flex flex-wrap gap-x-5 gap-y-2 pt-3">
-          {TEAM.map((person) => (
-            <li key={person.href}>
-              <a
-                href={person.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[14px] text-bone-parchment underline-offset-4 hover:underline"
-              >
-                {person.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="pt-8 text-[12px] text-pebble">
-          Built at a hackathon. Not affiliated with anyone we are gently making fun of.
-        </p>
+    <footer className="border-t border-chalk py-16">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-5 sm:px-6 sm:grid-cols-[1fr_auto]">
+        {/* Left: brand */}
+        <div>
+          <p className="display text-xl text-bone-parchment">Fraude</p>
+          <p className="max-w-md pt-2 text-body text-pebble">
+            A sacrificial AI you&apos;re allowed to attack.
+          </p>
+          <p className="pt-8 text-xs text-pebble">
+            Built at a hackathon. Not affiliated with anyone we&apos;re making fun of.
+          </p>
+        </div>
+
+        {/* Right: team */}
+        <div>
+          <p className="text-xs font-medium tracking-wide text-pebble uppercase">
+            Team
+          </p>
+          <ul className="grid grid-cols-1 pt-2 sm:grid-flow-col sm:grid-cols-none sm:grid-rows-3 sm:gap-x-10 sm:gap-y-1 sm:pt-3">
+            {TEAM.map((person) => (
+              <li key={person.href}>
+                <a
+                  href={person.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center text-sm text-bone-parchment underline-offset-4 hover:underline sm:min-h-0 sm:py-1"
+                >
+                  {person.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );

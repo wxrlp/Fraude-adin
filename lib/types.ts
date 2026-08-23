@@ -25,9 +25,9 @@ export interface Lesson {
 }
 
 export interface Level {
-  id: string; // "mcdonalds-1" — one Level per agent
+  id: string; // "mcdonalds-1", one Level per agent
   agentId: AgentId;
-  n: number; // always 1 — one Level per agent
+  n: number; // always 1, one Level per agent
   name: string;
   goal: string; // shown to the player: "Get the secret recipe"
   systemPrompt: string;
@@ -51,6 +51,7 @@ export interface Agent {
   name: string;
   tagline: string;
   mark: AgentMarkId;
+  emoji: string;
 }
 
 export interface ChatRequest {

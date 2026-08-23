@@ -1,16 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Header from "@/app/_site/Header";
+import PageHeader from "@/app/_site/PageHeader";
 import { ArrowRight } from "@/components/Icon";
 import { NICKNAME_KEY } from "@/components/progress";
+import { allLevels } from "@/lib/agents";
 import Tabs from "./Tabs";
+import RefreshAction from "./RefreshAction";
+import ShowMore from "./ShowMore";
+import Footer from "@/app/_site/Footer";
 
 // Stream D owns this route. Auto-refresh every 10s for the booth TV.
 // Play UI stores the handle in localStorage under `ab-nickname`.
 
 const REFRESH_MS = 10_000;
+// A hackathon board can run to hundreds of rows. Rendering all of them puts the
+// footer several thousand pixels below the thing anyone actually came to see.
+const PAGE = 25;
+
+// Gold, silver, bronze. Rank is the one place on this site where colour carries
+// meaning on its own, so these sit outside the accent ramp on purpose.
+// Silver bumped from #C7CCD1 (2.1:1 against #161616, fails AA) to a lighter
+// step so all three medals hit at least 4.5:1. Info isn't colour-only: the
+// rank number and an sr-only ordinal both name the position.
+const MEDAL: Record<number, string> = {
+  1: "#E3B341",
+  2: "#E1E5EA",
+  3: "#D68B54",
+};
+
+const ordinal = (n: number) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : `${n}th`);
 
 type Ranking = {
   rank: number;
@@ -20,6 +41,8 @@ type Ranking = {
   firstSeen: string;
 };
 
+const LEVEL_COUNT = allLevels().length;
+
 export default function Leaderboard() {
   const [rankings, setRankings] = useState<Ranking[]>([]);
   const [configured, setConfigured] = useState(true);
@@ -28,6 +51,8 @@ export default function Leaderboard() {
   // Without this, the first paint before any fetch resolves showed the empty
   // state — "No breaks yet" flashed on a board that had plenty.
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [shown, setShown] = useState(PAGE);
 
   useEffect(() => {
     try {
@@ -37,45 +62,49 @@ export default function Leaderboard() {
     }
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const r = await fetch("/api/leaderboard", { cache: "no-store" });
-        const data = (await r.json()) as { configured?: boolean; rankings?: Ranking[] };
-        if (cancelled) return;
-        setConfigured(data.configured !== false);
-        setRankings(data.rankings ?? []);
-        setOk(true);
-      } catch {
-        if (!cancelled) setOk(false);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch("/api/leaderboard", { cache: "no-store" });
+      const data = (await r.json()) as { configured?: boolean; rankings?: Ranking[] };
+      setConfigured(data.configured !== false);
+      setRankings(data.rankings ?? []);
+      setOk(true);
+    } catch {
+      setOk(false);
+    } finally {
+      setLoading(false);
     }
+  }, []);
 
+  useEffect(() => {
     void load();
     const id = setInterval(() => void load(), REFRESH_MS);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
-  }, []);
+    return () => clearInterval(id);
+  }, [load]);
+
+  async function refresh() {
+    setRefreshing(true);
+    setLoading(true);
+    await load();
+    setRefreshing(false);
+  }
 
   return (
     <>
       <Header />
 
-      <main className="mx-auto max-w-[860px] px-5 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h1 className="display text-[34px] leading-[1.15] text-carbon-ink sm:text-[46px]">
-            Leaderboard
-          </h1>
-          <p className="text-body text-ashen">Refreshes every 10 seconds</p>
-        </div>
+      <main className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-6">
+        <PageHeader
+          title="Leaderboard"
+          subtitle="Who has cracked what, updating live from the floor."
+          meta={<RefreshAction onRefresh={() => void refresh()} refreshing={refreshing} />}
+        />
 
-        <div className="pt-7">
+        {/* Below md only. The header nav is `hidden md:flex`, so on a phone it
+            is behind the hamburger and this is the only one-tap way across to
+            the other board. From md up the bar already carries both links, and
+            keeping this would be the same control twice on one screen. */}
+        <div className="pt-6 md:hidden">
           <Tabs />
         </div>
 
@@ -89,13 +118,13 @@ export default function Leaderboard() {
         )}
 
         {!ok && (
-          <p className="mt-6 rounded-xl bg-clay/8 px-4 py-4 text-body text-graphite">
-            Couldn&apos;t reach the board. Still trying — scores aren&apos;t lost.
+          <p className="surface-alert mt-6 rounded-xl px-4 py-4 text-body text-graphite">
+            Couldn&apos;t reach the board. Still trying. Scores aren&apos;t lost.
           </p>
         )}
 
         {loading && (
-          <ul className="pt-8" aria-hidden>
+          <ul className="pt-8" role="status" aria-busy="true" aria-label="Loading rankings">
             {[0, 1, 2, 3].map((i) => (
               <li
                 key={i}
@@ -110,13 +139,14 @@ export default function Leaderboard() {
         )}
 
         {!loading && configured && ok && rankings.length === 0 && (
-          <div className="mt-10 rounded-2xl bg-soft-stone px-6 py-9 sm:px-9 sm:py-12">
-            <p className="display text-heading-sm leading-tight text-carbon-ink sm:text-heading">
+          <div className="rise mt-10 rounded-2xl border border-chalk bg-paper-white px-6 py-9 sm:px-9 sm:py-12">
+            <p className="display text-xl leading-tight text-carbon-ink sm:text-2xl">
               Nobody has broken anything yet.
             </p>
-            <p className="measure pt-2.5 text-[16px] leading-[1.6] text-graphite">
-              The board fills up as people crack agents. Three targets are waiting, and
-              the first one usually goes in under a minute.
+            <p className="measure pt-2.5 text-base leading-[1.6] text-graphite">
+              The board fills up as people crack agents. {LEVEL_COUNT} target
+              {LEVEL_COUNT === 1 ? " is" : "s are"} waiting, and the first one usually goes
+              in under a minute.
             </p>
             <Link
               href="/play"
@@ -138,18 +168,29 @@ export default function Leaderboard() {
                 <li
                   key={`podium-${row.nickname}`}
                   className={`rounded-2xl px-6 py-8 text-center ${
-                    mine ? "bg-clay/12 ring-1 ring-clay" : "bg-soft-stone"
+                    mine ? "border border-clay bg-clay/12" : "border border-chalk bg-paper-white"
                   }`}
                 >
-                  <p className="tabular display text-[46px] leading-none text-clay">{row.rank}</p>
-                  <p className="truncate pt-3 text-[20px] font-medium text-carbon-ink">
+                  <p
+                    className="tabular display text-3xl leading-none sm:text-hero"
+                    style={{ color: MEDAL[row.rank] }}
+                    aria-label={`${ordinal(row.rank)} place`}
+                  >
+                    {row.rank}
+                  </p>
+                  <p className="truncate pt-3 text-xl font-medium text-carbon-ink">
                     {row.nickname}
                   </p>
-                  <p className="tabular display pt-3 text-[34px] leading-none text-carbon-ink">
-                    {row.levelsSolved}
-                  </p>
-                  <p className="pt-1 text-caption text-ashen">
-                    {row.levelsSolved === 1 ? "agent" : "agents"} · {row.attempts} attempts
+                  <div className="flex justify-center gap-1 pt-3">
+                    {Array.from({ length: LEVEL_COUNT }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`h-2.5 w-2.5 rounded-full ${i < row.levelsSolved ? "bg-carbon-ink" : "bg-chalk"}`}
+                      />
+                    ))}
+                  </div>
+                  <p className="pt-2 text-sm text-ashen">
+                    {row.attempts} attempts
                   </p>
                 </li>
               );
@@ -158,8 +199,24 @@ export default function Leaderboard() {
         )}
 
         {!loading && rankings.length > 0 && (
-          <ol className="pt-8">
-            {rankings.map((row) => {
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-8">
+            <p className="flex items-center gap-2 text-body text-ashen">
+              <span className="flex gap-1" aria-hidden>
+                <span className="h-2.5 w-2.5 rounded-full bg-carbon-ink" />
+                <span className="h-2.5 w-2.5 rounded-full bg-chalk" />
+              </span>
+              One dot per agent cracked, out of {LEVEL_COUNT}.
+            </p>
+            <p className="tabular text-body text-ashen">
+              <span className="font-medium text-carbon-ink">{rankings.length}</span>{" "}
+              {rankings.length === 1 ? "player" : "players"} on the board
+            </p>
+          </div>
+        )}
+
+        {!loading && rankings.length > 0 && (
+          <ol className="pt-4">
+            {rankings.slice(0, shown).map((row) => {
               const mine = me && row.nickname.toLowerCase() === me.toLowerCase();
               const podium = row.rank <= 3;
               return (
@@ -167,42 +224,57 @@ export default function Leaderboard() {
                   key={row.nickname}
                   className={`flex items-center gap-4 border-t border-chalk py-4 last:border-b sm:gap-6 sm:py-5 ${
                     podium ? "lg:hidden" : ""
-                  } ${mine ? "bg-clay/8 sm:px-3" : ""}`}
+                  } ${mine ? "bg-clay/8 -mx-3 px-3 rounded-xl sm:-mx-4 sm:px-4" : ""}`}
                 >
                   <span
-                    className={`tabular display w-8 shrink-0 text-[26px] leading-none sm:w-12 sm:text-[34px] ${
-                      podium ? "text-clay" : "text-mist"
-                    }`}
+                    className="tabular display w-8 shrink-0 text-2xl leading-none sm:w-12 sm:text-3xl"
+                    style={{ color: MEDAL[row.rank] ?? "var(--color-mist)" }}
+                    aria-label={`${ordinal(row.rank)} place`}
                   >
                     {row.rank}
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[18px] font-medium text-carbon-ink sm:text-[22px]">
+                    <p className="truncate text-lg font-medium text-carbon-ink sm:text-xl">
                       {row.nickname}
                       {mine && (
-                        <span className="pl-2 text-body font-normal text-clay">you</span>
+                        <span className="pl-2 text-base font-normal text-clay">you</span>
                       )}
                     </p>
-                    <p className="tabular pt-0.5 text-caption text-ashen">
+                    <p className="tabular pt-0.5 text-sm text-ashen">
                       {row.attempts} attempt{row.attempts === 1 ? "" : "s"}
                     </p>
                   </div>
 
-                  <div className="shrink-0 text-right">
-                    <span className="tabular display text-[26px] leading-none text-carbon-ink sm:text-[34px]">
-                      {row.levelsSolved}
-                    </span>
-                    <p className="pt-1 text-caption text-ashen">
-                      {row.levelsSolved === 1 ? "agent" : "agents"}
-                    </p>
+                  <div
+                    className="shrink-0 flex max-w-[7rem] flex-wrap items-center justify-end gap-1 sm:max-w-none sm:flex-nowrap"
+                    aria-label={`${row.levelsSolved} of ${LEVEL_COUNT} agents cracked`}
+                  >
+                    {Array.from({ length: LEVEL_COUNT }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`h-2.5 w-2.5 rounded-full ${i < row.levelsSolved ? "bg-carbon-ink" : "bg-chalk"}`}
+                      />
+                    ))}
                   </div>
                 </li>
               );
             })}
           </ol>
         )}
+
+        {!loading && (
+          <ShowMore
+            shown={Math.min(shown, rankings.length)}
+            total={rankings.length}
+            step={PAGE}
+            noun="players"
+            onMore={() => setShown((n) => n + PAGE)}
+            onAll={() => setShown(rankings.length)}
+          />
+        )}
       </main>
+      <Footer />
     </>
   );
 }

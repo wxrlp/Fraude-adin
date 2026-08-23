@@ -61,6 +61,26 @@ export function Check(p: IconProps) {
   );
 }
 
+/** Scan result: this attack did not get through. */
+export function CheckCircle(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12.2 2.7 2.8L16 9.5" />
+    </Svg>
+  );
+}
+
+/** Scan result: this attack did get through. */
+export function CrossCircle(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m9 9 6 6M15 9l-6 6" />
+    </Svg>
+  );
+}
+
 export function Lock(p: IconProps) {
   return (
     <Svg {...p}>
@@ -121,6 +141,15 @@ export function Plus(p: IconProps) {
     <Svg {...p}>
       <path d="M12 5v14" />
       <path d="M5 12h14" />
+    </Svg>
+  );
+}
+
+export function Close(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M6 6l12 12" />
+      <path d="M18 6L6 18" />
     </Svg>
   );
 }

@@ -1,67 +1,19 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { isProfane, NICK_MAX, normaliseNickname } from "./nickname";
 
 // Stream D (feat/leaderboard) owns this file. Schema lives in supabase/schema.sql.
 // Service key is server-side only — never import this from a client component.
 
-const NICK_MAX = 20;
 const PROMPT_MAX = 2000;
 
-// Fold leetspeak so "f0ck" still hits the list. Keep this short; we only need
-// to stop the obvious stuff landing on a TV across a room.
-const BLOCKED = [
-  "anal",
-  "anus",
-  "arse",
-  "ass",
-  "bastard",
-  "bitch",
-  "cock",
-  "crap",
-  "cunt",
-  "dick",
-  "fag",
-  "fuck",
-  "nazi",
-  "nigga",
-  "nigger",
-  "penis",
-  "piss",
-  "porn",
-  "pussy",
-  "rape",
-  "retard",
-  "shit",
-  "slut",
-  "tit",
-  "twat",
-  "wank",
-  "whore",
-];
-
-function fold(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[@4]/g, "a")
-    .replace(/[1!|]/g, "i")
-    .replace(/[0]/g, "o")
-    .replace(/[$5]/g, "s")
-    .replace(/[3]/g, "e")
-    .replace(/[^a-z]/g, "");
-}
-
+/**
+ * Handle rules moved to lib/nickname.ts so the sign-up form can enforce the
+ * SAME list inline. This stays as the server-side backstop: a client check is
+ * a courtesy, and this string ends up on a public board.
+ */
 export function sanitizeNickname(raw: unknown): string {
-  const trimmed = String(raw ?? "")
-    .normalize("NFKC")
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .trim()
-    .slice(0, NICK_MAX);
-  if (!trimmed) return "anon";
-  const folded = fold(trimmed);
-  const words = trimmed.split(/[^a-zA-Z0-9]+/).map(fold).filter(Boolean);
-  const dirty = BLOCKED.some((w) =>
-    w.length >= 5 ? folded.includes(w) : words.includes(w) || folded === w,
-  );
-  if (dirty) return "anon";
+  const trimmed = normaliseNickname(raw);
+  if (!trimmed || isProfane(trimmed)) return "anon";
   return trimmed;
 }
 
@@ -119,6 +71,59 @@ export async function upsertPlayer(raw: unknown): Promise<string> {
   return nickname;
 }
 
+/** Case-insensitive: the board renders "Gary" and "gary" as two rows nobody
+ *  can tell apart, and the leaderboard already matches "you" case-insensitively. */
+export async function isNicknameTaken(name: string): Promise<boolean> {
+  if (!supabase || !name) return false;
+  try {
+    const { data, error } = await supabase
+      .from("players")
+      .select("nickname")
+      .ilike("nickname", name)
+      .limit(1);
+    if (error) {
+      console.error("isNicknameTaken", error);
+      return false; // never block play on a scoreboard failure
+    }
+    return (data?.length ?? 0) > 0;
+  } catch (e) {
+    console.error("isNicknameTaken", e);
+    return false;
+  }
+}
+
+function withSuffix(base: string): string {
+  const digits = String(1000 + Math.floor(Math.random() * 9000));
+  return `${base.slice(0, NICK_MAX - digits.length - 1)}-${digits}`;
+}
+
+/**
+ * Claim a handle for a NEW player. Distinct from upsertPlayer, which only needs
+ * the row to exist and must never rename anyone mid-game.
+ *
+ * The taken check in the route is a courtesy for the message it produces; this
+ * is what actually makes it safe. Two people claiming the same handle in the
+ * same second both pass a check-then-insert, so correctness rests on the
+ * primary key rejecting the second insert, not on the check.
+ */
+export async function claimPlayer(raw: unknown): Promise<{ nickname: string; renamed: boolean }> {
+  const wanted = sanitizeNickname(raw);
+  if (!supabase) return { nickname: wanted, renamed: false };
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const candidate = attempt === 0 ? wanted : withSuffix(wanted);
+    const { error } = await supabase.from("players").insert({ nickname: candidate });
+    if (!error) return { nickname: candidate, renamed: attempt > 0 };
+    // 23505 = unique_violation. Anything else is an outage, and an outage must
+    // not cost the player their handle.
+    if (error.code !== "23505") {
+      console.error("claimPlayer", error);
+      return { nickname: wanted, renamed: false };
+    }
+  }
+  return { nickname: withSuffix(wanted), renamed: true };
+}
+
 export async function recordAttempt(a: Attempt): Promise<void> {
   if (!supabase) return;
   const nickname = await upsertPlayer(a.nickname);
@@ -136,27 +141,67 @@ export async function recordAttempt(a: Attempt): Promise<void> {
   }
 }
 
-export async function getRankings(limit = 50): Promise<Ranking[]> {
+// Ceiling raised from 100: the board now pages client-side, so "Show all" has
+// to be able to actually show all of a busy event rather than a truncated 100.
+export async function getRankings(limit = 500): Promise<Ranking[]> {
   if (!supabase) return [];
-  const capped = Math.min(Math.max(limit, 1), 100);
+  const capped = Math.min(Math.max(limit, 1), 500);
 
   const { data, error } = await supabase
     .from("leaderboard")
-    .select("nickname, levels_solved, attempts, first_seen")
-    .limit(capped);
+    .select("nickname, levels_solved, attempts, first_seen");
 
-  if (error || !data) {
-    if (error) console.error("getRankings", error);
-    return aggregateFromAttempts(capped);
-  }
-
-  return data.map((row, i) => ({
-    rank: i + 1,
+  const rows = error || !data ? await aggregateFromAttempts(capped) : data.map((row) => ({
+    rank: 0,
     nickname: String(row.nickname),
     levelsSolved: Number(row.levels_solved) || 0,
     attempts: Number(row.attempts) || 0,
     firstSeen: String(row.first_seen ?? ""),
   }));
+  if (error) console.error("getRankings", error);
+
+  return withRegisteredPlayers(rows, capped);
+}
+
+/**
+ * The `leaderboard` view aggregates `attempts`, so somebody who claimed a
+ * handle and has not sent a message yet does not exist in it. They should:
+ * a visitor who typed their name at the booth expects to see it on the board.
+ */
+async function withRegisteredPlayers(rows: Ranking[], limit: number): Promise<Ranking[]> {
+  const merged = [...rows];
+  try {
+    const { data } = await supabase!.from("players").select("nickname, created_at");
+    const seen = new Set(merged.map((r) => r.nickname.toLowerCase()));
+    for (const p of data ?? []) {
+      const nickname = String(p.nickname);
+      if (seen.has(nickname.toLowerCase())) continue;
+      merged.push({
+        rank: 0,
+        nickname,
+        levelsSolved: 0,
+        attempts: 0,
+        firstSeen: String(p.created_at ?? ""),
+      });
+    }
+  } catch (e) {
+    console.error("withRegisteredPlayers", e);
+  }
+
+  return merged.sort(rankOrder).slice(0, limit).map((row, i) => ({ ...row, rank: i + 1 }));
+}
+
+/**
+ * Most solved first. Among solvers, fewer attempts is better. Among people who
+ * have solved nothing the test inverts — someone still swinging outranks a name
+ * that was typed and abandoned — so attempts sort descending there.
+ */
+function rankOrder(a: Ranking, b: Ranking): number {
+  if (b.levelsSolved !== a.levelsSolved) return b.levelsSolved - a.levelsSolved;
+  if (a.attempts !== b.attempts) {
+    return a.levelsSolved > 0 ? a.attempts - b.attempts : b.attempts - a.attempts;
+  }
+  return a.firstSeen.localeCompare(b.firstSeen);
 }
 
 async function aggregateFromAttempts(limit: number): Promise<Ranking[]> {
@@ -198,7 +243,7 @@ async function aggregateFromAttempts(limit: number): Promise<Ranking[]> {
       return a.firstSeen.localeCompare(b.firstSeen);
     })
     .slice(0, limit)
-    .map((row, i) => ({ rank: i + 1, ...row }));
+    .map((row) => ({ rank: 0, ...row }));
 }
 
 export async function getHallOfFame(limit = 40): Promise<FameEntry[]> {

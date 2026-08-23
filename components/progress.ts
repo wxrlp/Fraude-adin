@@ -1,5 +1,7 @@
 // Stream B owns this. Client-side only — no accounts, no server state.
 
+import { nicknameError, normaliseNickname } from "@/lib/nickname";
+
 const SOLVED_KEY = "ab:solved";
 
 // CROSS-STREAM: the leaderboard (app/leaderboard/page.tsx) reads this same key to
@@ -45,22 +47,34 @@ export function setNickname(name: string): void {
  * Both entry points call this — the inline bar on /play and the /name route —
  * so a handle claimed in either place behaves identically. Registration failing
  * must never block play: the local save still happens.
+ *
+ * Returns `error` when the handle is unusable, so the caller can say so under
+ * the field. Nothing is saved in that case — a rejected handle must not become
+ * the one you are playing as.
  */
-export async function registerNickname(raw: string): Promise<string> {
-  let name = raw.trim().slice(0, 20) || "anon";
+export async function registerNickname(
+  raw: string,
+): Promise<{ name: string; error?: string; renamed?: boolean }> {
+  const local = nicknameError(raw);
+  if (local) return { name: "", error: local };
+
+  let name = normaliseNickname(raw) || "anon";
+  let renamed = false;
   try {
     const r = await fetch("/api/leaderboard/player", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ nickname: raw }),
     });
-    if (r.ok) {
-      const data = (await r.json()) as { nickname?: string };
-      if (data.nickname) name = data.nickname;
+    const data = (await r.json()) as { nickname?: string; error?: string; renamed?: boolean };
+    if (!r.ok) {
+      return { name: "", error: data.error ?? "That handle was rejected. Try another." };
     }
+    if (data.nickname) name = data.nickname;
+    renamed = Boolean(data.renamed);
   } catch {
     /* offline or unconfigured — play is never gated on the scoreboard */
   }
   setNickname(name);
-  return name;
+  return { name, renamed };
 }
