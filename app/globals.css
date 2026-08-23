@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;500;600;700&display=swap");
 
 /* ── Nocturne dark theme ────────────────────────────────────────────────
  * Ported from _ds/nocturne/styles.css. Blue-grey ground, blurple accent
@@ -61,9 +60,9 @@
    * one family of shapes rather than a soft display face over a neutral one.
    * --font-serif is aliased to the heading stack so any leftover `.display`
    * usage follows headings rather than Georgia. */
-  --font-heading: "Baloo 2", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-baloo), ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-heading);
-  --font-sans: "Nunito", ui-rounded, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-nunito), ui-rounded, ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* The scale had a 15px floor and a 56px ceiling, so every level of the page
    * sat inside one narrow band and nothing read as more important than
