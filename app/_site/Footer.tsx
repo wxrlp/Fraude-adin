@@ -16,11 +16,11 @@ export default function Footer() {
         {/* Left: brand */}
         <div>
           <Image
-            src="/logo-wordmark.png"
+            src="/logo-wordmark-white.png"
             alt="Fraude"
-            width={180}
-            height={40}
-            className="h-8 w-auto"
+            width={1089}
+            height={276}
+            className="h-10 w-auto sm:h-12"
           />
           <p className="max-w-md pt-3 text-body text-ashen">
             A sacrificial AI you&apos;re allowed to attack.

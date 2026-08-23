@@ -64,11 +64,19 @@ export default function Header() {
           <Image
             src="/logo-mark.png"
             alt=""
-            width={44}
-            height={44}
-            className="h-10 w-10 rounded-lg object-cover sm:h-11 sm:w-11"
+            width={56}
+            height={56}
+            priority
+            className="h-12 w-12 rounded-lg object-cover sm:h-14 sm:w-14"
           />
-          <span className="display text-[18px] leading-none sm:text-[20px]">Fraude</span>
+          <Image
+            src="/logo-wordmark-white.png"
+            alt="Fraude"
+            width={1089}
+            height={276}
+            priority
+            className="h-5 w-auto sm:h-6"
+          />
         </Link>
 
         <nav className="hidden items-center gap-0.5 md:flex md:ps-3">
