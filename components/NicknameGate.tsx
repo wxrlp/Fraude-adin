@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { nickname, registerNickname } from "./progress";
+import { NICK_MAX } from "@/lib/nickname";
 
 // First click on a target asks for a leaderboard handle, once. Wraps the card
 // list and intercepts the link click, so no card needs to know about it.
@@ -86,7 +87,7 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
           }}
           onKeyDown={(e) => e.key === "Enter" && name.trim() && void go(name)}
           placeholder="Your handle"
-          maxLength={20}
+          maxLength={NICK_MAX}
           aria-invalid={Boolean(error)}
           className={`mt-4 w-full rounded-lg border bg-paper-white px-3.5 py-2.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-ashen focus:border-ashen ${
             error ? "border-clay" : "border-chalk"

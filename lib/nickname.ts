@@ -6,7 +6,12 @@
 // rather than the old behaviour of silently accepting it and storing "anon",
 // which looked to the player like their name had simply vanished.
 
-export const NICK_MAX = 20;
+// Ten. Long enough for a real handle, short enough that the leaderboard's
+// truncation never fires and a name fits a phone row beside its dot strip.
+// The ONLY place this number lives: the two forms and the local save used to
+// hardcode 20 of their own, so the field, the store and the server could each
+// disagree about what a handle was.
+export const NICK_MAX = 10;
 
 // Fold the common digit-for-letter swaps so "sh1t" still hits the list. Note
 // there is no substitution for "u", so "f*ck"-style spellings get through by
@@ -61,13 +66,17 @@ function fold(s: string): string {
     .replace(/[^a-z]/g, "");
 }
 
-/** Strip control characters and cap the length. Does not judge the content. */
-export function normaliseNickname(raw: unknown): string {
+/** Strip control characters and trim. Does NOT cap, and does not judge content. */
+function cleanNickname(raw: unknown): string {
   return String(raw ?? "")
     .normalize("NFKC")
     .replace(/[\u0000-\u001f\u007f]/g, "")
-    .trim()
-    .slice(0, NICK_MAX);
+    .trim();
+}
+
+/** Strip control characters and cap the length. Does not judge the content. */
+export function normaliseNickname(raw: unknown): string {
+  return cleanNickname(raw).slice(0, NICK_MAX);
 }
 
 // These, and only these, live inside ordinary words — Cassidy, classy, Titan,
@@ -93,7 +102,10 @@ const STANDALONE_ONLY = new Set([
 ]);
 
 export function isProfane(raw: unknown): boolean {
-  const trimmed = normaliseNickname(raw);
+  // The FULL submission, not the capped one. Capping first meant any spelling
+  // needing more than NICK_MAX characters lost its tail and stopped matching:
+  // "N I G G E R" became "N I G G E ", which folds to a harmless "nigge".
+  const trimmed = cleanNickname(raw);
   if (!trimmed) return false;
   const folded = fold(trimmed);
   const words = trimmed.split(/[^a-zA-Z0-9]+/).map(fold).filter(Boolean);
@@ -106,7 +118,8 @@ export function isProfane(raw: unknown): boolean {
 export function nicknameError(raw: string): string | null {
   const trimmed = normaliseNickname(raw);
   if (!trimmed) return "Pick something, anything.";
-  if (isProfane(trimmed)) return "That one won't fly on a public board. Try another.";
+  // `raw`, not `trimmed`: the capped value would let long spellings through.
+  if (isProfane(raw)) return "That one won't fly on a public board. Try another.";
   return null;
 }
 
@@ -122,6 +135,10 @@ export function demo(): void {
     ["$hitlord", true], // substring, not just standalone
     ["N I G G E R", true], // separators stripped by fold
     ["superfuck", true],
+    // Longer than NICK_MAX on purpose. Judging the CAPPED value silently broke
+    // this when the cap came down from 20 to 10; the tail is what matches.
+    ["N I G G E R !!", true],
+    ["shitshitshitshit", true],
   ];
   for (const [input, expected] of cases) {
     if (isProfane(input) !== expected) {
@@ -130,4 +147,12 @@ export function demo(): void {
   }
   if (nicknameError("   ") === null) throw new Error("empty handle must error");
   if (nicknameError("fry-thief") !== null) throw new Error("clean handle must pass");
+
+  // The cap is enforced here, not only by the input's maxLength: a handle can
+  // arrive from the API, and a paste bypasses maxLength on some browsers.
+  const long = normaliseNickname("abcdefghijklmnopqrstuvwxyz");
+  if (long.length !== NICK_MAX) {
+    throw new Error(`expected ${NICK_MAX} chars, got ${long.length}`);
+  }
+  if (normaliseNickname("  spaced  ") !== "spaced") throw new Error("must trim before capping");
 }

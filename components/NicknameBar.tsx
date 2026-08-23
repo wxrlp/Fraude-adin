@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { nickname, registerNickname } from "./progress";
+import { NICK_MAX } from "@/lib/nickname";
 
 export default function NicknameBar() {
   const [name, setName] = useState("");
@@ -49,7 +50,7 @@ export default function NicknameBar() {
           }}
           onKeyDown={(event) => event.key === "Enter" && void save()}
           placeholder="Pick a handle for the leaderboard"
-          maxLength={20}
+          maxLength={NICK_MAX}
           aria-invalid={Boolean(error)}
           className={`min-w-0 flex-1 rounded-lg border bg-paper-white px-3 py-2 text-body outline-none focus:border-ashen ${
             error ? "border-clay" : "border-chalk"
