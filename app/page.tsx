@@ -67,14 +67,14 @@ export default function Home() {
                 back to natural widths on a laptop made the pair 175px and 181px
                 — near-identical but visibly not, which reads as a mistake
                 rather than as a decision. The closing CTA uses the same two. */}
-            <div className="rise rise-3 mx-auto grid max-w-[420px] grid-cols-2 gap-3 pt-8 lg:mx-0">
+            <div className="rise rise-3 mx-auto grid w-full max-w-[520px] grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] gap-3 pt-8 lg:mx-0">
               {/* Hero action is the outlined primary (accent = line + glow),
                   bumped to btn-lg. The header keeps the only .btn-solid so
                   the two don't compete on the same screen. */}
               <Link href="/play" className="btn-solid btn-lg">
                 Start challenges
               </Link>
-              <Link href="/learn" className="btn-primary btn-lg">
+              <Link href="/learn" className="btn-primary btn-lg whitespace-nowrap">
                 Explore Attack Techniques
               </Link>
             </div>
