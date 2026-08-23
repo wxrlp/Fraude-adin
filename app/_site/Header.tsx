@@ -145,7 +145,17 @@ export default function Header() {
           /* Absolute, not fixed: the bar's own backdrop-filter makes it a
              containing block, so a fixed panel resolves against the header
              rather than the viewport and collapses to nothing. */
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-chalk bg-[var(--background)] pt-2 pb-6 md:hidden"
+          /* Same translucency and blur as the bar above it. The panel used to
+             be fully opaque while the bar is 92% with a blur, so once the page
+             was scrolled the two read as different surfaces and the join
+             between them looked like a gap.
+             No top padding either: that 8px sat above the first row, which
+             carries its rule on the bottom, so it read as a void rather than
+             as spacing.
+             80dvh rather than 100dvh minus a hardcoded 3.5rem, which assumed a
+             56px bar that is actually 60px and let the panel run past the
+             bottom of the screen. */
+          className="absolute inset-x-0 top-full max-h-[80dvh] overflow-y-auto border-b border-chalk bg-[var(--background)]/92 pb-6 backdrop-blur-md md:hidden"
         >
           <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6">
           <nav className="flex flex-col">
