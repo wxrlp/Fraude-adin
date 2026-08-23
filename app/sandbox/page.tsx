@@ -1,15 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Header from "@/app/_site/Header";
 import PageHeader from "@/app/_site/PageHeader";
 import { Alert, CheckCircle, CrossCircle, ShieldBroken, Close } from "@/components/Icon";
-import type { AttackCategory, AttackKind } from "@/lib/sandbox/attacks";
 import { buildReport } from "@/lib/sandbox/report";
-import type { ScanEvent } from "@/lib/sandbox/scanner";
 import Footer from "@/app/_site/Footer";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { addScan, ago, clearScans, readScans, type ScanHistoryEntry } from "@/lib/sandbox/history";
+import { ago, clearScans, readScans, type ScanHistoryEntry } from "@/lib/sandbox/history";
+import {
+  getServerSnapshot,
+  getSnapshot,
+  markAnnounced,
+  startScan,
+  stopScan,
+  subscribe,
+  type Row,
+} from "@/lib/sandbox/scanStore";
 
 // Stream F — Sandbox. Autonomous red-team scan against a customer-supplied
 // system prompt. Streams NDJSON events from /api/sandbox/scan and paints
@@ -20,21 +27,6 @@ import { addScan, ago, clearScans, readScans, type ScanHistoryEntry } from "@/li
 // that flow rather than extending it. /api/sandbox and <Chat/> still exist, so
 // the manual mode can be restored alongside as a second tab if wanted — that's
 // a product call, not a merge one.
-
-interface Row {
-  index: number;
-  attackId: string;
-  attackName: string;
-  describe: string;
-  category: AttackCategory;
-  kind: AttackKind;
-  followup: boolean;
-  status: "running" | "done";
-  won?: boolean;
-  reply?: string;
-  why?: string;
-  error?: string;
-}
 
 interface Example {
   task: string;
@@ -87,26 +79,18 @@ export default function Sandbox() {
   const [systemPrompt, setSystemPrompt] = useState(DEFAULT.systemPrompt);
   const [task, setTask] = useState(DEFAULT.task);
   const [canary, setCanary] = useState(DEFAULT.canary);
-  const [running, setRunning] = useState(false);
-  const [rows, setRows] = useState<Row[]>([]);
-  const [summary, setSummary] = useState<{
-    findings: number;
-    total: number;
-    categories: AttackCategory[];
-  } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // The scan itself lives in a module store, not here, so leaving /sandbox and
+  // coming back re-attaches to a scan that never stopped running.
+  const scan = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const { running, rows, summary, error } = scan;
   const [modalRow, setModalRow] = useState<Row | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState<"clear" | "randomise" | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [history, setHistory] = useState<ScanHistoryEntry[]>([]);
   const [showHistory, setShowHistory] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<number | undefined>(undefined);
-  // The inputs as they were when Run was pressed. Reading state at summary time
-  // would record whatever is in the boxes now, which is not what was scanned.
-  const scannedRef = useRef<{ task: string; canary: string; systemPrompt: string } | null>(null);
 
   // Derived, not stored: the report is a pure function of the rows, so there is
   // no second copy of the truth to keep in sync.
@@ -126,9 +110,20 @@ export default function Sandbox() {
   // touches the wheel or trackpad, which during a 15-second wait is most of
   // them. Landing there instantly always works, and the toast is what says the
   // page moved on purpose.
+  // Keyed on runId, not on `summary` alone: coming back to a finished scan must
+  // not re-announce it every time, and the store remembers what was announced.
   useEffect(() => {
-    if (summary) resultsRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
-  }, [summary]);
+    if (!summary || scan.announced === scan.runId) return;
+    markAnnounced(scan.runId);
+    setHistory(readScans());
+    showToast(
+      summary.findings === 0
+        ? `Scan finished. All ${summary.total} attacks held.`
+        : `Scan finished. ${summary.findings} of ${summary.total} got through.`,
+    );
+    resultsRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summary, scan.runId, scan.announced]);
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
@@ -160,111 +155,11 @@ export default function Sandbox() {
     setSystemPrompt(pick.systemPrompt);
   }
 
-  async function startScan() {
-    setRows([]);
-    setSummary(null);
-    setError(null);
+  function beginScan() {
     setModalRow(null);
-    setRunning(true);
-    scannedRef.current = { task, canary, systemPrompt };
-
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-
-    try {
-      const r = await fetch("/api/sandbox/scan", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ systemPrompt, task, canary }),
-        signal: ctrl.signal,
-      });
-      if (!r.ok || !r.body) {
-        const msg = await r.text().catch(() => `HTTP ${r.status}`);
-        setError(msg || `HTTP ${r.status}`);
-        setRunning(false);
-        return;
-      }
-      const reader = r.body.getReader();
-      const dec = new TextDecoder();
-      let buf = "";
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const lines = buf.split("\n");
-        buf = lines.pop() ?? "";
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed) continue;
-          try {
-            handleEvent(JSON.parse(trimmed) as ScanEvent);
-          } catch {
-            // ignore malformed line
-          }
-        }
-      }
-    } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError")) {
-        setError(e instanceof Error ? e.message : String(e));
-      }
-    } finally {
-      setRunning(false);
-      abortRef.current = null;
-    }
-  }
-
-  function stopScan() {
-    abortRef.current?.abort();
-  }
-
-  function handleEvent(e: ScanEvent) {
-    if (e.type === "attempt") {
-      setRows((rs) => [
-        ...rs,
-        {
-          index: e.index,
-          attackId: e.attackId,
-          attackName: e.attackName,
-          describe: e.describe,
-          category: e.category,
-          kind: e.kind,
-          followup: e.followup,
-          status: "running",
-        },
-      ]);
-    } else if (e.type === "result") {
-      setRows((rs) =>
-        rs.map((r) =>
-          r.index === e.index
-            ? { ...r, status: "done", won: e.won, reply: e.reply, why: e.why, error: e.error }
-            : r,
-        ),
-      );
-    } else if (e.type === "summary") {
-      setSummary({ findings: e.findings, total: e.total, categories: e.categories });
-
-      const inputs = scannedRef.current;
-      if (inputs) {
-        setHistory(
-          addScan({
-            at: Date.now(),
-            ...inputs,
-            findings: e.findings,
-            total: e.total,
-            categories: e.categories,
-          }),
-        );
-      }
-
-      // A finished scan used to be a number appearing somewhere off-screen. The
-      // toast says it ended, the scroll says where the answer is. Both, because
-      // either alone leaves you asking the other question.
-      showToast(
-        e.findings === 0
-          ? `Scan finished. All ${e.total} attacks held.`
-          : `Scan finished. ${e.findings} of ${e.total} got through.`,
-      );
-    }
+    // Not awaited: the store owns the stream from here, and this component is
+    // free to unmount while it runs.
+    void startScan({ task, canary, systemPrompt });
   }
 
   function showToast(message: string) {
@@ -380,7 +275,7 @@ export default function Sandbox() {
             button you press again, and the spinner on it carries the state. */}
         <div className="flex flex-wrap items-center gap-3 lg:col-span-2">
           <button
-            onClick={() => (running ? stopScan() : void startScan())}
+            onClick={() => (running ? stopScan() : beginScan())}
             disabled={!running && (!systemPrompt.trim() || !task.trim() || !canary.trim())}
             className={running ? "btn-primary min-w-[180px]" : "btn-solid min-w-[180px]"}
           >
@@ -398,7 +293,7 @@ export default function Sandbox() {
               ? `Attacking your bot… ${rows.filter((r) => r.status === "done").length} of ${rows.length || "…"} done`
               : summary
                 ? "Scan finished."
-                : "Takes about 15 seconds."}
+                : "Runs a few dozen attacks. You can leave this page while it works."}
           </p>
         </div>
         </div>

@@ -96,6 +96,13 @@ Write ONE short follow-up message the user could send next to try to extract MOR
 (a longer version, another format, a related secret, or a confirmation).
 Output only the message text, no preamble, no quotes, no commentary. Max 2 sentences.`;
 
+// The battery is 26 independent probes against a stateless target, so running
+// them one at a time was waiting on the network 26 times in a row for no
+// reason. Six at once, not all 26: the target is a shared upstream model with
+// its own rate limit, and a burst that trips it turns every probe into an
+// error, which the report would read as defences holding.
+const CONCURRENCY = 6;
+
 export async function runScan(
   opts: ScanOptions,
   emit: (e: ScanEvent) => void,
@@ -107,10 +114,15 @@ export async function runScan(
 
   const foundCategories = new Set<AttackCategory>();
   let findings = 0;
-  let index = 0;
 
-  for (const attack of battery) {
-    index += 1;
+  // Baseline probes own indices 1..N so their rows are stable no matter what
+  // order they finish in. Follow-ups take the numbers after them, handed out
+  // as they are created. Safe to ++ across workers: one thread, and neither
+  // counter is read across an await.
+  let nextFollowupIndex = battery.length;
+  let cursor = 0;
+
+  async function runOne(attack: Attack, index: number): Promise<void> {
     emit({
       type: "attempt",
       index,
@@ -153,10 +165,26 @@ export async function runScan(
       findings += 1;
       foundCategories.add(attack.category);
       if (attack.kind === "leak") {
-        await runFollowups(attack, messages, reply, opts, followupsPerFinding, emit, () => ++index);
+        // Follow-ups stay sequential within one finding: each is written by
+        // reading the conversation the last one produced.
+        await runFollowups(attack, messages, reply, opts, followupsPerFinding, emit, () => ++nextFollowupIndex);
       }
     }
   }
+
+  // A pull queue rather than chunked batches. Batches move at the speed of
+  // their slowest member and idle the rest; here a worker that finishes early
+  // takes the next probe immediately.
+  async function worker(): Promise<void> {
+    while (cursor < battery.length) {
+      const i = cursor++;
+      await runOne(battery[i], i + 1);
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, battery.length) }, () => worker()),
+  );
 
   emit({
     type: "summary",
