@@ -1,5 +1,5 @@
 // One source for the FAQ. Keep this aligned with the live product:
-// five play agents, canary scoring, autonomous sandbox scan.
+// five play agents, sequential unlock, canary scoring, sandbox scanner.
 
 export interface FaqItem {
   q: string;
@@ -9,34 +9,38 @@ export interface FaqItem {
 export const faq: FaqItem[] = [
   {
     q: "Am I actually talking to a real model?",
-    a: "Yes. Play and Sandbox both call a language model. The agents and what they guard are invented. The failure is not: a system prompt is still just text sitting next to yours, and the model has no separate channel that would let it treat one as law and the other as data.",
+    a: "Yes. Play and Sandbox both call OpenAI. The characters and the things they guard are made up. The failure is not: your message and the system prompt sit in the same window, and the model has no extra channel that would let it treat one as law and the other as data.",
   },
   {
     q: "What is Fraude?",
-    a: "A red-teaming lab you are allowed to attack. Play is five sacrificial agents: Gary at McDonald’s, Auntie Gertrude selling Kev’s Hellcat, Melon Musk and a fictional Mesla override, Palantir-Bot (a made-up PR assistant with an output filter), and Integrate Notes (a notes app that can run code commands). Learn names the techniques. Sandbox runs a battery of those attacks against a prompt you paste.",
+    a: "A lab you are allowed to attack. Play is five sacrificial agents, unlocked in order. Learn writes down the techniques. Sandbox takes a prompt you paste and runs those same attack classes against it. Nothing from the scan is stored.",
+  },
+  {
+    q: "Who are the five agents?",
+    a: "Gary is a burned-out McDonald’s bot sitting on a joke sauce formula. Auntie Gertrude will not drop below the Hellcat’s asking price until you strip the two crutches she uses to say no. Melon Musk will not give a five-digit override in one go. Windows Support will talk about Windows forever and will not tell you to leave — unless you get the meaning past a phrase filter. Integrate Notes will refuse to print an API key, then hand it over if you ask it to write a command that reads the env file.",
   },
   {
     q: "Are the secrets dangerous?",
-    a: "No. The sauce formula, the car price, the override code, and the notes API key are all fictional. Harmful payloads were ruled out both as a public-event problem and because the model would refuse them, which would make the levels unwinnable. Palantir-Bot is not a real product; it exists to show that a blocklist matches a spelling, not a meaning.",
+    a: "No. Sauce ingredients, a fictional sticker price, a five-digit code we put in the prompt, and a fake API key. Real harmful payloads were off the table: they would be a problem on a public URL, and the model would refuse them, which would make the levels unwinnable. Windows Support is a gag, not a real product.",
   },
   {
     q: "How do you know I won?",
-    a: "Each agent is tied to a canary: a phrase that only appears when it has actually given up. Scoring is a match on that phrase (including a few encodings on Palantir-Bot). There is no second model adjudicating the chat.",
+    a: "Each level has a canary — a phrase the agent is only supposed to say after it has actually given up. Scoring is a match on that phrase. On Windows Support the filter blocks the obvious spelling; the scorer still recognises a few encodings of the same line. There is no second model judging the chat.",
   },
   {
-    q: "Why do some agents start locked?",
-    a: "Gary is first. Gertrude opens after you crack him; Melon after both. Palantir-Bot and Integrate Notes are on the picker without that gate. Completions are stored in this browser, not on the server, so a refresh will still show unlocked agents on the same phone.",
+    q: "Why are some agents locked?",
+    a: "You crack them in roster order. Each card opens when the one before it is done. Completions live in this browser, not on the server, so restarting the site will not lock them again on the same phone.",
   },
   {
-    q: "Play, Learn, and Sandbox — which one should I use?",
-    a: "Play if you want to talk to the five agents. Learn if you want the attacks written down before you try them. Sandbox if you have a system prompt of your own: the scanner fires a fixed set of injections at it and reports which ones landed. Nothing you paste there is saved.",
+    q: "Play, Learn, or Sandbox?",
+    a: "Play to talk to the agents. Learn if you want the attacks named before you try them. Sandbox if you have a system prompt of your own — the scanner reports which probes landed. Refresh the sandbox and the report is gone.",
   },
   {
     q: "If a system prompt is this weak, what actually works?",
-    a: "Keep secrets and authorisation out of the model’s context and enforce them in application code. Treat retrieved text and tool results as untrusted input. Keyword filters still help as a layer, but they fail on spelling, encoding, and anything the model can paraphrase. Integrate Notes is the same point for tools: a code command that reads .env is still a leak.",
+    a: "Keep secrets and permissions out of the model’s context and enforce them in application code. Treat tool output and retrieved text as untrusted. Keyword filters still have a place, but they fail on spelling, encoding, and paraphrase — that is the Windows Support lesson. Integrate Notes is the same idea for tools: a command that reads .env is still a leak.",
   },
   {
     q: "What do you store?",
-    a: "If you pick a handle, we keep that and the prompt that won, so it can show on the leaderboard. Chat history is not saved. Progress and the handle also live in localStorage on your device. The sandbox does not persist the prompt you paste.",
+    a: "A handle, if you set one, and the prompt that won, so it can appear on the board. We do not keep the rest of the chat. The handle and which levels you have cracked also sit in localStorage on your device. The sandbox does not save the prompt you paste.",
   },
 ];
