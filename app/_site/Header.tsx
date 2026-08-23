@@ -62,7 +62,7 @@ export default function Header() {
           aria-label="Fraude, home"
         >
           <Image
-            src="/logo-mark.jpg"
+            src="/logo-mark.png"
             alt=""
             width={44}
             height={44}

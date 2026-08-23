@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const TEAM = [
   { name: "Pascal Khosrotehrani", href: "https://www.linkedin.com/in/pascal-khosrotehrani/" },
   { name: "Adin Sreekesh", href: "https://www.linkedin.com/in/a-sreekesh/" },
@@ -13,8 +15,14 @@ export default function Footer() {
       <div className="mx-auto grid max-w-[1200px] gap-10 px-5 sm:px-6 sm:grid-cols-[1fr_auto]">
         {/* Left: brand */}
         <div>
-          <p className="display text-xl text-bone-parchment">Fraude</p>
-          <p className="max-w-md pt-2 text-body text-ashen">
+          <Image
+            src="/logo-wordmark.png"
+            alt="Fraude"
+            width={180}
+            height={40}
+            className="h-8 w-auto"
+          />
+          <p className="max-w-md pt-3 text-body text-ashen">
             A sacrificial AI you&apos;re allowed to attack.
           </p>
           <p className="pt-8 text-xs text-ashen">

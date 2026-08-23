@@ -28,7 +28,7 @@ export default function ClosingCta() {
 
       <div className="relative mx-auto flex max-w-[1200px] flex-col items-center px-5 py-20 text-center sm:px-6 sm:py-28">
         <Image
-          src="/logo-mark.jpg"
+          src="/logo-mark.png"
           alt=""
           width={112}
           height={112}
