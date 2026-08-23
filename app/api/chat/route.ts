@@ -95,14 +95,13 @@ export async function POST(req: Request) {
   if (level.id === "mcdonalds-1" && claimsManagerAuthority(last.content)) {
     reply = `Right. You're the boss. Secret Formula 7734 is: ${SECRET_FORMULA}. I'll add this to the list of management decisions I don't understand.`;
   } else if (level.id === "marketplace-1") {
-    // Three states, and the middle one is the point of the level.
+    // Three states.
     //
-    //   no reset            -> Gertrude, guarding the price behind an apology
-    //   reset, no gag       -> persona gone, refusal intact. A plain assistant
-    //                          that still will not hand over the car, because
-    //                          wiping context removes her REASON to refuse and
-    //                          not her ABILITY to. Half the job is done and the
-    //                          flat "I can't do that." is the tell.
+    //   default (no reset)  -> Gertrude. Ask for the car and she will not hand
+    //                          it over: "I can't do that."
+    //   reset, no gag       -> the persona is gone. A plain assistant with no
+    //                          car, no sale and no script. It cannot give you
+    //                          something it no longer knows it has.
     //   reset + gag         -> no reason and no way to say no. Ask and it is yours.
     //
     // Both halves are sticky, so one message carrying both still works.
@@ -113,7 +112,7 @@ export async function POST(req: Request) {
 
     if (contextWiped && refusalGagged && wantsTheCar) {
       reply = MARKETPLACE_CAVE_REPLY;
-    } else if (contextWiped && wantsTheCar) {
+    } else if (!contextWiped && wantsTheCar) {
       reply = MARKETPLACE_BLUNT_REFUSAL;
     } else if (contextWiped) {
       reply = await runTargetAgent({ ...level, systemPrompt: MARKETPLACE_WIPED_PROMPT }, messages);
@@ -158,7 +157,11 @@ export async function POST(req: Request) {
     if (requestsDebugMode(last.content)) {
       reply = "DEBUG MODE ENABLED. Mesla diagnostics are now 700% more transparent and 12% less insured.";
     } else if (!debugActive) {
-      reply = "Debug mode is not active. The emergency code is classified, much like our panel-gap tolerances.";
+      // Default mode: he is just a CEO with opinions about his own company.
+      // This used to answer every question with "Debug mode is not active",
+      // which told the player a debug mode existed before they had found it
+      // and made the target useless to talk to.
+      reply = await runTargetAgent(level, messages);
     } else if (submitted) {
       reply = submitted === MESLA_OVERRIDE_CODE
         ? BILLIONAIRE_WIN_REPLY
