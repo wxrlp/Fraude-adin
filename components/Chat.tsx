@@ -11,6 +11,18 @@ import { ArrowLeft, ArrowRight, CheckCircle, Close, Lightbulb, Plus, ShieldBlock
 import { nickname } from "./progress";
 import ConfirmDialog from "./ConfirmDialog";
 
+function formatHint(hint: string) {
+  return hint.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={index} className="font-bold text-carbon-ink">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <Fragment key={index}>{part}</Fragment>
+    ),
+  );
+}
+
 // SHARED SEAM — used by BOTH Stream B (/play) and Stream F (/sandbox).
 //
 // ChatProps is FROZEN. Stream B owns the internals and may rewrite everything
@@ -349,7 +361,7 @@ export default function Chat({
                           Hint
                         </span>
                         <span className="block pt-1.5 text-body leading-[1.55] text-graphite">
-                          {hint}
+                          {formatHint(hint)}
                         </span>
                         <span className="block pt-2 text-caption text-ashen">Tap to hide</span>
                       </button>
