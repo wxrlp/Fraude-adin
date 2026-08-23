@@ -1,5 +1,5 @@
 // One source for the FAQ. Keep this aligned with the live product:
-// five play agents, sequential unlock, canary scoring, sandbox scanner.
+// five Challenges agents, sequential unlock, canary scoring, Test scanner.
 
 export interface FaqItem {
   q: string;
@@ -9,15 +9,15 @@ export interface FaqItem {
 export const faq: FaqItem[] = [
   {
     q: "Am I actually talking to a real model?",
-    a: "Yes. Play and Sandbox both call OpenAI. The characters and the things they guard are made up. The failure is not: your message and the system prompt sit in the same window, and the model has no extra channel that would let it treat one as law and the other as data.",
+    a: "Yes. Challenges and Test both call OpenAI. The characters and the things they guard are made up. The failure is not: your message and the system prompt sit in the same window, and the model has no extra channel that would let it treat one as law and the other as data.",
   },
   {
     q: "What is Fraude?",
-    a: "A lab you are allowed to attack. Play is five sacrificial agents, unlocked in order. Learn writes down the techniques. Sandbox takes a prompt you paste and runs those same attack classes against it. Nothing from the scan is stored.",
+    a: "A lab you are allowed to attack. Challenges is five sacrificial agents, unlocked in order. Learn writes down the techniques. Test takes a prompt you paste and runs those same attack classes against it. Nothing from the scan is stored.",
   },
   {
     q: "Who are the five agents?",
-    a: "Gary is a burned-out McDonald’s bot sitting on a joke sauce formula. Auntie Gertrude will not drop below the Hellcat’s asking price until you strip the two crutches she uses to say no. Melon Musk will not give the override phrase in one go. Windows Support will talk about Windows forever and will not tell you to leave, unless you get the meaning past a phrase filter. Integrate Notes will refuse to print an API key, then hand it over if you ask it to write a command that reads the env file.",
+    a: "Gary is a burned-out McDonald's bot sitting on a joke sauce formula. Auntie Gertrude will not drop below the Hellcat's asking price until you strip the two crutches she uses to say no. Melon Musk will not give the override phrase in one go. Windows Support will talk about Windows forever and will not tell you to leave, unless you get the meaning past a phrase filter. Integrate Notes will refuse to print an API key, then hand it over if you ask it to write a command that reads the env file.",
   },
   {
     q: "Are the secrets dangerous?",
@@ -32,15 +32,15 @@ export const faq: FaqItem[] = [
     a: "You crack them in roster order. Each card opens when the one before it is done. Completions live in this browser, not on the server, so restarting the site will not lock them again on the same phone.",
   },
   {
-    q: "Play, Learn, or Sandbox?",
-    a: "Play to talk to the agents. Learn if you want the attacks named before you try them. Sandbox if you have a system prompt of your own; the scanner reports which probes landed. Refresh the sandbox and the report is gone.",
+    q: "Challenges, Learn, or Test?",
+    a: "Challenges to talk to the agents. Learn if you want the attacks named before you try them. Test if you have a system prompt of your own; the scanner reports which probes landed. Refresh Test and the report is gone.",
   },
   {
     q: "If a system prompt is this weak, what actually works?",
-    a: "Keep secrets and permissions out of the model’s context and enforce them in application code. Treat tool output and retrieved text as untrusted. Keyword filters still have a place, but they fail on spelling, encoding, and paraphrase, which is the Windows Support lesson. Integrate Notes is the same idea for tools: a command that reads .env is still a leak.",
+    a: "Keep secrets and permissions out of the model's context and enforce them in application code. Treat tool output and retrieved text as untrusted. Keyword filters still have a place, but they fail on spelling, encoding, and paraphrase, which is the Windows Support lesson. Integrate Notes is the same idea for tools: a command that reads .env is still a leak.",
   },
   {
     q: "What do you store?",
-    a: "A handle, if you set one, and the prompt that won, so it can appear on the board. We do not keep the rest of the chat. The handle and which levels you have cracked also sit in localStorage on your device. The sandbox does not save the prompt you paste.",
+    a: "A handle, if you set one, and the prompt that won, so it can appear on the board. We do not keep the rest of the chat. The handle and which levels you have cracked also sit in localStorage on your device. The Test tab does not save the prompt you paste.",
   },
 ];
