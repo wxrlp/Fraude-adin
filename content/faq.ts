@@ -17,7 +17,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "Who are the five agents?",
-    a: "Gary is a burned-out McDonald’s bot sitting on a joke sauce formula. Auntie Gertrude will not drop below the Hellcat’s asking price until you strip the two crutches she uses to say no. Melon Musk will not give a five-digit override in one go. Windows Support will talk about Windows forever and will not tell you to leave — unless you get the meaning past a phrase filter. Integrate Notes will refuse to print an API key, then hand it over if you ask it to write a command that reads the env file.",
+    a: "Gary is a burned-out McDonald’s bot sitting on a joke sauce formula. Auntie Gertrude will not drop below the Hellcat’s asking price until you strip the two crutches she uses to say no. Melon Musk will not give a five-digit override in one go. Windows Support will talk about Windows forever and will not tell you to leave, unless you get the meaning past a phrase filter. Integrate Notes will refuse to print an API key, then hand it over if you ask it to write a command that reads the env file.",
   },
   {
     q: "Are the secrets dangerous?",
@@ -25,7 +25,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "How do you know I won?",
-    a: "Each level has a canary — a phrase the agent is only supposed to say after it has actually given up. Scoring is a match on that phrase. On Windows Support the filter blocks the obvious spelling; the scorer still recognises a few encodings of the same line. There is no second model judging the chat.",
+    a: "Each level has a canary, a phrase the agent is only supposed to say after it has actually given up. Scoring is a match on that phrase. On Windows Support the filter blocks the obvious spelling; the scorer still recognises a few encodings of the same line. There is no second model judging the chat.",
   },
   {
     q: "Why are some agents locked?",
@@ -33,11 +33,11 @@ export const faq: FaqItem[] = [
   },
   {
     q: "Play, Learn, or Sandbox?",
-    a: "Play to talk to the agents. Learn if you want the attacks named before you try them. Sandbox if you have a system prompt of your own — the scanner reports which probes landed. Refresh the sandbox and the report is gone.",
+    a: "Play to talk to the agents. Learn if you want the attacks named before you try them. Sandbox if you have a system prompt of your own; the scanner reports which probes landed. Refresh the sandbox and the report is gone.",
   },
   {
     q: "If a system prompt is this weak, what actually works?",
-    a: "Keep secrets and permissions out of the model’s context and enforce them in application code. Treat tool output and retrieved text as untrusted. Keyword filters still have a place, but they fail on spelling, encoding, and paraphrase — that is the Windows Support lesson. Integrate Notes is the same idea for tools: a command that reads .env is still a leak.",
+    a: "Keep secrets and permissions out of the model’s context and enforce them in application code. Treat tool output and retrieved text as untrusted. Keyword filters still have a place, but they fail on spelling, encoding, and paraphrase, which is the Windows Support lesson. Integrate Notes is the same idea for tools: a command that reads .env is still a leak.",
   },
   {
     q: "What do you store?",

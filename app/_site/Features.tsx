@@ -13,7 +13,7 @@ const STEPS = [
   },
   {
     title: "See what held",
-    body: "Get stopped and a panel names the layer that stopped you — the input filter, the output filter, or the prompt itself.",
+    body: "Get stopped and a panel names the layer that stopped you: the input filter, the output filter, or the prompt itself.",
   },
   {
     title: "Learn what you did",
