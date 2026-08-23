@@ -96,7 +96,7 @@ export default function LevelChat({
       footer={
         nextId ? (
           <Link href={`/play/${nextId}`} className="btn-primary w-full">
-            Next level
+            Next challenge
             <ArrowRight className="h-4 w-4" />
           </Link>
         ) : (

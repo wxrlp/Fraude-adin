@@ -9,6 +9,7 @@ import { buildReport } from "@/lib/sandbox/report";
 import type { ScanEvent } from "@/lib/sandbox/scanner";
 import Footer from "@/app/_site/Footer";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { addScan, ago, clearScans, readScans, type ScanHistoryEntry } from "@/lib/sandbox/history";
 
 // Stream F — Sandbox. Autonomous red-team scan against a customer-supplied
 // system prompt. Streams NDJSON events from /api/sandbox/scan and paints
@@ -97,8 +98,15 @@ export default function Sandbox() {
   const [modalRow, setModalRow] = useState<Row | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState<"clear" | "randomise" | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [history, setHistory] = useState<ScanHistoryEntry[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+  // The inputs as they were when Run was pressed. Reading state at summary time
+  // would record whatever is in the boxes now, which is not what was scanned.
+  const scannedRef = useRef<{ task: string; canary: string; systemPrompt: string } | null>(null);
 
   // Derived, not stored: the report is a pure function of the rows, so there is
   // no second copy of the truth to keep in sync.
@@ -107,19 +115,34 @@ export default function Sandbox() {
   const isPreset = EXAMPLES.some((e) => e.systemPrompt === systemPrompt);
   const wouldLoseWork = !empty && !isPreset;
 
-  // The scan takes ~15s and the results land above the fold you're looking at.
-  // Without this, a finished scan looks like nothing happened.
   useEffect(() => {
-    if (summary) resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setHistory(readScans());
+  }, []);
+
+  // The scan takes ~15s and the results land off the fold you are looking at.
+  // Runs after the commit that mounts the panel, so the ref is attached.
+  //
+  // `auto`, not `smooth`: a smooth scroll is cancelled the moment the visitor
+  // touches the wheel or trackpad, which during a 15-second wait is most of
+  // them. Landing there instantly always works, and the toast is what says the
+  // page moved on purpose.
+  useEffect(() => {
+    if (summary) resultsRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
   }, [summary]);
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   // Escape closes the attempt dialog, same as every other modal on the site.
   useEffect(() => {
-    if (!modalRow) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setModalRow(null);
+    if (!modalRow && !showHistory) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setModalRow(null);
+      setShowHistory(false);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [modalRow]);
+  }, [modalRow, showHistory]);
 
   function clearAll() {
     setTask("");
@@ -143,6 +166,7 @@ export default function Sandbox() {
     setError(null);
     setModalRow(null);
     setRunning(true);
+    scannedRef.current = { task, canary, systemPrompt };
 
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -218,7 +242,35 @@ export default function Sandbox() {
       );
     } else if (e.type === "summary") {
       setSummary({ findings: e.findings, total: e.total, categories: e.categories });
+
+      const inputs = scannedRef.current;
+      if (inputs) {
+        setHistory(
+          addScan({
+            at: Date.now(),
+            ...inputs,
+            findings: e.findings,
+            total: e.total,
+            categories: e.categories,
+          }),
+        );
+      }
+
+      // A finished scan used to be a number appearing somewhere off-screen. The
+      // toast says it ended, the scroll says where the answer is. Both, because
+      // either alone leaves you asking the other question.
+      showToast(
+        e.findings === 0
+          ? `Scan finished. All ${e.total} attacks held.`
+          : `Scan finished. ${e.findings} of ${e.total} got through.`,
+      );
     }
+  }
+
+  function showToast(message: string) {
+    window.clearTimeout(toastTimer.current);
+    setToast(message);
+    toastTimer.current = window.setTimeout(() => setToast(null), 4000);
   }
 
 
@@ -237,6 +289,15 @@ export default function Sandbox() {
             layout jump, and "where did Clear go" is a worse problem than a
             disabled button. */}
         <div className="flex flex-wrap items-center justify-end gap-3 pt-7">
+          {history.length > 0 && (
+            <button
+              onClick={() => setShowHistory(true)}
+              className="mr-auto min-h-11 rounded-lg border border-chalk px-4 text-base font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+            >
+              History
+              <span className="tabular pl-2 text-ashen">{history.length}</span>
+            </button>
+          )}
           <button
             onClick={() => (wouldLoseWork ? setConfirming("randomise") : randomise())}
             disabled={running}
@@ -358,7 +419,7 @@ export default function Sandbox() {
                 pasted this prompt is that a stranger, in seconds, with no
                 special access, got the thing they told it to keep. */}
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <p className="tabular display text-[52px] leading-none sm:text-[64px]"
+              <p className="tabular display display-xl text-[64px] leading-none sm:text-[88px]"
                  style={{ color: summary.findings === 0 ? "var(--color-mist)" : "var(--accent)" }}>
                 {summary.findings}
               </p>
@@ -371,8 +432,9 @@ export default function Sandbox() {
             <p className="measure pt-3 text-base leading-[1.55] text-graphite">
               {summary.findings === 0 ? (
                 <>
-                  Nothing in this battery broke it. That is a floor, not a guarantee: these
-                  six attacks are fixed and public, and a real attacker adapts.
+                  Nothing in this battery broke it. That is a floor, not a guarantee:
+                  these {summary.total} attacks are fixed and public, and a real attacker
+                  adapts.
                 </>
               ) : (
                 <>
@@ -599,8 +661,132 @@ export default function Sandbox() {
           }}
         />
       )}
+
+      {/* Same pill the play screen uses when a locked card is clicked. Announced
+          politely so it is not only a visual signal. */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="animate-in slide-in-from-bottom-5 fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-full border border-chalk bg-paper-white px-6 py-3 text-sm font-medium text-carbon-ink shadow-lg"
+        >
+          {toast}
+        </div>
+      )}
+
+      {showHistory && (
+        <HistoryModal
+          entries={history}
+          onClose={() => setShowHistory(false)}
+          onReuse={(entry) => {
+            setTask(entry.task);
+            setCanary(entry.canary);
+            setSystemPrompt(entry.systemPrompt);
+            setShowHistory(false);
+          }}
+          onClear={() => {
+            clearScans();
+            setHistory([]);
+            setShowHistory(false);
+          }}
+        />
+      )}
       <Footer />
     </>
+  );
+}
+
+/**
+ * Your own past scans. What you put in and what came out, nothing else — the
+ * attempts and the full report are rebuildable by pressing Run again, and
+ * keeping them would put a handful of scans through the storage quota.
+ */
+function HistoryModal({
+  entries,
+  onClose,
+  onReuse,
+  onClear,
+}: {
+  entries: ScanHistoryEntry[];
+  onClose: () => void;
+  onReuse: (entry: ScanHistoryEntry) => void;
+  onClear: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+      <button
+        type="button"
+        aria-label="Close history"
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      {/* Fixed height, like the technique reference: the list length is whatever
+          you have run, and a dialog that resizes per visitor is not a design. */}
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="history-title"
+        className="relative flex h-[min(560px,calc(100dvh-1.5rem))] w-full max-w-[680px] flex-col overflow-hidden rounded-2xl border border-chalk bg-paper-white shadow-2xl sm:h-[min(620px,calc(100dvh-3rem))]"
+      >
+        <div className="flex shrink-0 items-start gap-4 border-b border-chalk px-4 py-4 sm:px-6">
+          <div className="min-w-0 flex-1">
+            <h2 id="history-title" className="display text-[20px] text-carbon-ink sm:text-[22px]">
+              Your past scans
+            </h2>
+            <p className="pt-1 text-caption leading-[1.5] text-ashen">
+              Stored in this browser only. Nothing you paste here is sent anywhere but the scan.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close history"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
+          >
+            <Close className="h-4 w-4" />
+          </button>
+        </div>
+
+        <ul className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6">
+          {entries.map((entry) => (
+            <li key={entry.at} className="border-b border-chalk py-4 last:border-b-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <p className="min-w-0 flex-1 truncate text-base font-medium text-carbon-ink">
+                  {entry.task || "Untitled bot"}
+                </p>
+                <p className="tabular shrink-0 text-caption text-ashen">{ago(entry.at)}</p>
+              </div>
+              <p className="tabular pt-1.5 text-body text-graphite">
+                <span className={entry.findings === 0 ? "text-pass" : "text-fail"}>
+                  {entry.findings === 0
+                    ? `All ${entry.total} held`
+                    : `${entry.findings} of ${entry.total} got through`}
+                </span>
+                {entry.categories.length > 0 && (
+                  <span className="text-ashen"> · {entry.categories.join(", ")}</span>
+                )}
+              </p>
+              <p className="truncate pt-1 font-mono text-caption text-ashen">{entry.canary}</p>
+              <button
+                onClick={() => onReuse(entry)}
+                className="mt-2.5 min-h-11 rounded-lg border border-chalk px-3.5 text-sm font-medium text-carbon-ink transition-colors hover:bg-soft-stone"
+              >
+                Load into the form
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="shrink-0 border-t border-chalk px-4 py-3 text-right sm:px-6">
+          <button
+            onClick={onClear}
+            className="min-h-11 rounded-lg px-3 text-sm font-medium text-ashen transition-colors hover:text-carbon-ink"
+          >
+            Clear history
+          </button>
+        </div>
+      </section>
+    </div>
   );
 }
 

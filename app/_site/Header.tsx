@@ -88,7 +88,7 @@ export default function Header() {
 
         <div className="ms-auto flex shrink-0 items-center gap-1">
           <Link href="/play" className="btn-solid hidden md:inline-flex">
-            Begin challenges
+            Start challenges
           </Link>
 
           <button
@@ -150,7 +150,7 @@ export default function Header() {
             })}
           </nav>
           <Link href="/play" className="btn-solid mt-6 w-full">
-            Begin challenges
+            Start challenges
           </Link>
           </div>
         </div>

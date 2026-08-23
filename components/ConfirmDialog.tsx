@@ -14,6 +14,7 @@ export default function ConfirmDialog({
   body,
   confirmLabel,
   cancelLabel = "Cancel",
+  confirmBusy = false,
   onConfirm,
   onCancel,
 }: {
@@ -21,14 +22,18 @@ export default function ConfirmDialog({
   body: string;
   confirmLabel: string;
   cancelLabel?: string;
+  /** Confirming starts something that takes a moment (a route change). Holds the
+   * dialog up with a spinner rather than vanishing into an unexplained gap. */
+  confirmBusy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
   useEffect(() => {
+    if (confirmBusy) return; // the action is already under way; Escape cannot undo it
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  }, [onCancel, confirmBusy]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
@@ -36,7 +41,7 @@ export default function ConfirmDialog({
         type="button"
         aria-label={cancelLabel}
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        onClick={onCancel}
+        onClick={confirmBusy ? undefined : onCancel}
       />
       <section
         role="dialog"
@@ -49,10 +54,21 @@ export default function ConfirmDialog({
         </h2>
         <p className="pt-2 text-body leading-[1.55] text-graphite">{body}</p>
         <div className="flex flex-col-reverse gap-3 pt-6 sm:flex-row">
-          <button className="btn-primary flex-1" onClick={onCancel} autoFocus>
+          <button
+            className="btn-primary flex-1"
+            onClick={onCancel}
+            disabled={confirmBusy}
+            autoFocus
+          >
             {cancelLabel}
           </button>
-          <button className="btn-solid flex-1" onClick={onConfirm}>
+          <button className="btn-solid flex-1" onClick={onConfirm} disabled={confirmBusy}>
+            {confirmBusy && (
+              <span
+                aria-hidden
+                className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
+              />
+            )}
             {confirmLabel}
           </button>
         </div>

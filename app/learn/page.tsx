@@ -98,7 +98,7 @@ export default function Learn() {
                   className="scroll-block scroll-mt-20 border-t border-chalk py-8 first:border-t-0 sm:py-10"
                 >
                   <div className="flex items-baseline gap-3">
-                    <h2 className="display flex-1 text-[24px] leading-tight text-carbon-ink sm:text-[28px]">
+                    <h2 className="display flex-1 text-[26px] text-carbon-ink sm:text-[32px]">
                       {technique.name}
                     </h2>
                     <span className="shrink-0 text-caption tracking-wide text-ashen uppercase">

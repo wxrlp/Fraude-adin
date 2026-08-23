@@ -91,6 +91,7 @@ export default function Chat({
   const [showLearn, setShowLearn] = useState(false);
   const [showWinModal, setShowWinModal] = useState(false);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const learnButtonRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
@@ -347,9 +348,9 @@ export default function Chat({
                         type="button"
                         onClick={() => setShowHint(false)}
                         aria-expanded
-                        className="block w-full rounded-xl border border-chalk bg-soft-stone px-4 py-3 text-center shadow-lg backdrop-blur-sm transition-colors hover:border-ashen"
+                        className="surface-hint block w-full rounded-xl px-4 py-3 text-center shadow-lg backdrop-blur-sm"
                       >
-                        <span className="flex items-center justify-center gap-1.5 text-caption tracking-wider text-ashen uppercase">
+                        <span className="flex items-center justify-center gap-1.5 text-caption tracking-wider text-gold uppercase">
                           <Lightbulb className="h-3.5 w-3.5" />
                           Hint
                         </span>
@@ -366,7 +367,7 @@ export default function Chat({
                         setHintSeen(true);
                       }}
                       aria-expanded={false}
-                      className="mx-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-body text-ashen transition-colors hover:bg-soft-stone hover:text-carbon-ink"
+                      className="mx-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-body text-gold/85 transition-colors hover:bg-gold/10 hover:text-gold"
                     >
                       <Lightbulb className="h-4 w-4" />
                       {/* Once it has been read, this is "show it again", not a
@@ -442,7 +443,7 @@ export default function Chat({
             <button
               onClick={send}
               disabled={busy || !input.trim()}
-              className="btn-primary min-h-11 shrink-0 !rounded-full"
+              className="btn-solid min-h-11 shrink-0 !rounded-full"
             >
               Send
             </button>
@@ -451,15 +452,28 @@ export default function Chat({
       </div>
 
       {showLeaveModal && (
+        /* Confirming does NOT close this first. Closing the dialog and then
+         * navigating meant a frame of the conversation you just agreed to
+         * abandon flashing back before /play painted, which read as something
+         * going wrong rather than as leaving. The dialog stays up and covers
+         * the transition; the route change unmounts it.
+         *
+         * The body says what is and is not lost, because the old wording
+         * ("you will start over") sounded like it took cracked agents with it. */
         <ConfirmDialog
           title="Leave this challenge?"
-          body="Your conversation with this agent is not saved. You will start over."
+          body="This conversation is not saved, so you would start it fresh. Agents you have already cracked stay cracked."
           confirmLabel="Leave"
           cancelLabel="Keep going"
+          confirmBusy={leaving}
           onCancel={() => setShowLeaveModal(false)}
           onConfirm={() => {
-            setShowLeaveModal(false);
-            if (backHref) router.push(backHref);
+            if (!backHref) {
+              setShowLeaveModal(false);
+              return;
+            }
+            setLeaving(true);
+            router.push(backHref);
           }}
         />
       )}

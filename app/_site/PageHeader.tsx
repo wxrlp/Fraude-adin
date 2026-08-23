@@ -18,7 +18,7 @@ export default function PageHeader({
   return (
     <header className="flex flex-col gap-y-5 pt-10 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-8 sm:gap-y-3 sm:pt-14">
       <div className="min-w-0">
-        <h1 className="rise rise-1 display text-[30px] leading-[1.1] text-carbon-ink sm:text-[40px]">
+        <h1 className="rise rise-1 display text-[34px] text-carbon-ink sm:text-[52px]">
           {title}
         </h1>
         <p className="rise rise-2 measure pt-3 text-lg leading-[1.55] text-graphite">{subtitle}</p>

@@ -25,11 +25,16 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
     setBusy(true);
     setError(null);
     const result = await registerNickname(handle);
-    setBusy(false);
     if (result.error) {
+      setBusy(false);
       setError(result.error);
       return;
     }
+    // Stays busy, and the dialog stays open, right through the route change.
+    // Dropping busy here first put the button back to its resting state for a
+    // frame before the page moved, so the thing you pressed appeared to undo
+    // itself and then something else happened. The dialog unmounts with the
+    // route; it must not be dismissed ahead of it.
     router.push(href);
   }
 
@@ -70,7 +75,7 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
           >
             leaderboard
           </Link>
-          . No account, no email.
+          , can you crack it in the least tries? No email required.
         </p>
         <input
           autoFocus
@@ -92,12 +97,22 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
             {error}
           </p>
         )}
+        {/* The label does not change. It used to flip to "Saving…" for a beat,
+            which read as the button being replaced rather than as the same
+            button working. The spinner carries the state instead, exactly as
+            the sandbox's scan button does. */}
         <button
           onClick={() => void go(name)}
           disabled={!name.trim() || busy}
           className="btn-primary mt-4 w-full"
         >
-          {busy ? "Saving…" : "Start"}
+          {busy && (
+            <span
+              aria-hidden
+              className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
+            />
+          )}
+          Start
         </button>
       </dialog>
     </>

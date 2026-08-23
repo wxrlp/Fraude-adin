@@ -47,12 +47,12 @@ export default function Home() {
       <Header />
 
       <main>
-        <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)] lg:gap-10">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)] lg:gap-10">
           {/* Centred on a phone, where the column is the whole screen and a
               left rag reads as a stray margin. Left-aligned from sm up, where
               it sits beside the animation. */}
           <div className="max-w-2xl text-center lg:text-left">
-            <h1 className="rise rise-1 display text-[36px] leading-[1.12] text-carbon-ink sm:text-[56px]">
+            <h1 className="rise rise-1 display display-xl text-[44px] text-carbon-ink sm:text-[64px] lg:text-[72px] xl:text-[84px]">
               Break an AI&apos;s instructions.
             </h1>
             <p className="rise rise-2 measure mx-auto pt-5 text-lg leading-[1.6] text-graphite lg:mx-0">
@@ -61,7 +61,11 @@ export default function Home() {
             {/* Two equal halves on a phone: a wrapped pair of differently-sized
                 pills reads as a mistake, and neither action outranks the other
                 enough to justify the ragged edge. */}
-            <div className="rise rise-3 grid grid-cols-2 gap-3 pt-8 lg:flex lg:flex-wrap">
+            {/* Equal halves at every width, not just below lg. Letting them fall
+                back to natural widths on a laptop made the pair 175px and 181px
+                — near-identical but visibly not, which reads as a mistake
+                rather than as a decision. The closing CTA uses the same two. */}
+            <div className="rise rise-3 mx-auto grid max-w-[420px] grid-cols-2 gap-3 pt-8 lg:mx-0">
               {/* Hero action is the outlined primary (accent = line + glow),
                   bumped to btn-lg. The header keeps the only .btn-solid so
                   the two don't compete on the same screen. */}
@@ -81,14 +85,14 @@ export default function Home() {
                container is narrower than the viewport. Applied at lg it hung
                8px off the right edge at every width from 1024 to 1264, because
                there is no gutter there to pull into. */
-            className="rise rise-3 mx-auto w-full max-w-[620px] xl:-me-8"
+            className="rise rise-3 mx-auto w-full max-w-[540px] xl:-me-8"
           />
         </section>
 
         {/* Agent roster */}
         <section className="bg-soft-stone py-14 sm:py-18">
           <div className="mx-auto max-w-[1200px] px-5 sm:px-6">
-            <h2 className="display text-[26px] leading-[1.15] text-carbon-ink sm:text-[34px]">
+            <h2 className="display text-[30px] text-carbon-ink sm:text-[44px]">
               {AGENTS.length} agents. {AGENTS.length} secrets.
             </h2>
             <p className="measure pt-3 text-lg leading-[1.6] text-graphite">
@@ -120,7 +124,7 @@ export default function Home() {
 
         {/* Lessons */}
         <section className="mx-auto grid max-w-[1200px] gap-8 px-5 py-14 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-16">
-          <h2 className="display text-[26px] leading-[1.2] text-carbon-ink sm:text-[34px]">
+          <h2 className="display text-[30px] text-carbon-ink sm:text-[44px]">
             Instructions are not security controls.
           </h2>
           {/* Subgrid so every title shares one row and every body shares the
@@ -137,6 +141,9 @@ export default function Home() {
         </section>
 
         <section className="mx-auto max-w-[1200px] px-5 pb-16 sm:px-6 sm:pb-20">
+          <h2 className="display pb-6 text-[30px] text-carbon-ink sm:text-[44px]">
+            The rest of the site
+          </h2>
           <ul className="border-t border-chalk">
             {ELSEWHERE.map((m) => (
               <li key={m.href} className="border-b border-chalk">

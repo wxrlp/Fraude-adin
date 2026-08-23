@@ -123,7 +123,7 @@ export default function DefendersGuide() {
             ))}
 
             <section id="checklist" className="scroll-mt-20 border-t border-chalk pt-8">
-              <h2 className="display text-[24px] leading-tight text-carbon-ink sm:text-[28px]">
+              <h2 className="display text-[26px] text-carbon-ink sm:text-[32px]">
                 A practical launch checklist
               </h2>
               <ol className="pt-4">

@@ -51,6 +51,11 @@
   --color-pass: #3FB950;
   --color-fail: #F85149;
 
+  /* Hints. A third meaning that is neither pass nor fail nor the accent: help
+   * you asked for. In the accent it read as another defence firing, which is
+   * the one thing a hint is not. 10.3:1 on the ground, 9.7:1 on soft-stone. */
+  --color-gold: #E3B341;
+
   /* Headings: Baloo 2 — heavy, rounded, bouncy baseline, the arcade end of a
    * rounded sans. Body: Nunito, rounded terminals so the whole page reads as
    * one family of shapes rather than a soft display face over a neutral one.
@@ -60,14 +65,18 @@
   --font-serif: var(--font-heading);
   --font-sans: "Nunito", ui-rounded, ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  --text-caption: 11px;
-  --text-caption--line-height: 1.5;
-  --text-body: 15px;
-  --text-body--line-height: 1.55;
-  --text-heading-sm: 25px;
-  --text-heading-sm--line-height: 1.2;
-  --text-heading: 32px;
-  --text-heading--line-height: 1.12;
+  /* The scale had a 15px floor and a 56px ceiling, so every level of the page
+   * sat inside one narrow band and nothing read as more important than
+   * anything else. Widened at both ends: the small sizes settle down, the
+   * display sizes are allowed to be genuinely large. */
+  --text-caption: 12px;
+  --text-caption--line-height: 1.45;
+  --text-body: 16px;
+  --text-body--line-height: 1.6;
+  --text-heading-sm: 27px;
+  --text-heading-sm--line-height: 1.18;
+  --text-heading: 40px;
+  --text-heading--line-height: 1.08;
 
   --radius-lg: 8px;
   --radius-2xl: 14px;
@@ -170,10 +179,23 @@
   .display {
     font-family: var(--font-heading, var(--font-sans));
     font-weight: 700;
-    letter-spacing: -0.005em;
+    /* In em, so it tightens with size instead of staying loose at 84px. The old
+     * -0.005em was optically flat: correct at 24px, unset at hero scale. */
+    letter-spacing: -0.02em;
     /* Baloo sits high in its box; without this the big hero lines read as
      * top-heavy against everything set in Nunito. */
     line-height: 1.08;
+    /* Headings wrap into even lines rather than leaving one orphaned word,
+     * which matters far more now that they are large. */
+    text-wrap: balance;
+  }
+
+  /* Hero scale. Tighter still, because tracking that reads as normal at 40px
+   * reads as gappy at 84px. Kept as its own class rather than folded into
+   * .display so only the two moments that earn it get it. */
+  .display-xl {
+    letter-spacing: -0.035em;
+    line-height: 0.98;
   }
 
   .measure {
@@ -261,6 +283,20 @@
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     color: var(--foreground);
     border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  /* Hint: the same neutral surface as .surface-alert, edged in gold instead of
+   * the accent. Same construction, different meaning, so the two read as
+   * siblings rather than as two unrelated boxes. */
+  .surface-hint {
+    background: var(--color-soft-stone);
+    border: 1px solid var(--color-chalk);
+    border-inline-start: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+    transition: border-color 0.2s ease;
+  }
+  .surface-hint:hover {
+    border-color: color-mix(in srgb, var(--color-gold) 45%, transparent);
+    border-inline-start-color: var(--color-gold);
   }
 
   /* Errors and warnings: a neutral surface with an accent-lined edge. The

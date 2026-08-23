@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import Lottie from "@/components/Lottie";
-import { ArrowRight } from "@/components/Icon";
 
 // The last thing on the landing page. Everything above it explains; this one
 // asks. It gets the only full-bleed band on the page and the only place the
@@ -36,14 +35,16 @@ export default function ClosingCta() {
           className="h-20 w-20 rounded-2xl object-cover shadow-lg sm:h-24 sm:w-24"
         />
 
-        <h2 className="display max-w-[16ch] pt-7 text-[32px] leading-[1.05] text-carbon-ink sm:text-[52px]">
+        <h2 className="display display-xl max-w-[14ch] pt-7 text-[42px] text-carbon-ink sm:text-[72px] lg:text-[88px]">
           Go break something.
         </h2>
 
-        <div className="flex flex-wrap justify-center gap-3 pt-9">
+        {/* The same pair, the same way round, the same sizes as the hero. The
+            arrow on the first one made it wider than its neighbour, so the two
+            closing actions were visibly mismatched where the hero's are not. */}
+        <div className="grid w-full max-w-[420px] grid-cols-2 gap-3 pt-9">
           <Link href="/play" className="btn-solid btn-lg">
             Start challenges
-            <ArrowRight className="h-4 w-4" />
           </Link>
           <Link href="/learn" className="btn-primary btn-lg">
             Read the attacks
