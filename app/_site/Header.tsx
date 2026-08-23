@@ -58,7 +58,7 @@ export default function Header() {
       <div className="mx-auto flex min-h-14 max-w-[1200px] items-center gap-x-3 px-5 py-2 sm:px-6 sm:py-3">
         <Link
           href="/"
-          className="flex min-h-11 shrink-0 items-center gap-2 text-carbon-ink -mt-1"
+          className="flex min-h-11 shrink-0 items-center gap-3 text-carbon-ink -mt-1"
           aria-label="Fraude, home"
         >
           <Image
@@ -67,7 +67,7 @@ export default function Header() {
             width={56}
             height={56}
             priority
-            className="h-12 w-12 rounded-lg object-cover sm:h-14 sm:w-14"
+            className="h-9 w-9 rounded-lg object-cover sm:h-10 sm:w-10"
           />
           <Image
             src="/logo-wordmark-white.png"
@@ -75,7 +75,10 @@ export default function Header() {
             width={1089}
             height={276}
             priority
-            className="h-5 w-auto sm:h-6"
+            // Optical alignment: wordmark aspect is ~4:1 but the glyphs sit
+            // slightly high, so match roughly a third of the mark's height,
+            // not half, and nudge down 1px so baselines land together.
+            className="h-4 w-auto translate-y-[1px] sm:h-5"
           />
         </Link>
 

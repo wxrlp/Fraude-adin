@@ -32,7 +32,7 @@ export default function ClosingCta() {
           alt=""
           width={112}
           height={112}
-          className="h-20 w-20 rounded-2xl object-cover shadow-lg sm:h-24 sm:w-24"
+          className="h-20 w-20 sm:h-24 sm:w-24"
         />
 
         <h2 className="display display-xl max-w-[14ch] pt-7 text-[42px] text-carbon-ink sm:text-[72px] lg:text-[88px]">
