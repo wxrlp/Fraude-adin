@@ -47,7 +47,7 @@ export default function Home() {
       <Header />
 
       <main>
-        <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)] lg:gap-10">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-12">
           {/* Centred on a phone, where the column is the whole screen and a
               left rag reads as a stray margin. Left-aligned from sm up, where
               it sits beside the animation. */}
@@ -80,12 +80,18 @@ export default function Home() {
 
           <Lottie
             src="/ai-chat-bot.json"
-            aspectRatio="16 / 9"
+            /* The animation is authored square (825x825). In a 16/9 box it kept
+               its own ratio and letterboxed, leaving a band of empty column on
+               each side. */
+            aspectRatio="1 / 1"
+            /* Its manifest declares mode "normal": it loops seamlessly, so
+               ping-ponging it would play the robot backwards half the time. */
+            bounce={false}
             /* The negative margin only has somewhere to go once the 1200px
                container is narrower than the viewport. Applied at lg it hung
                8px off the right edge at every width from 1024 to 1264, because
                there is no gutter there to pull into. */
-            className="rise rise-3 mx-auto w-full max-w-[540px] xl:-me-8"
+            className="rise rise-3 mx-auto w-full max-w-[380px] lg:max-w-[440px] xl:-me-4"
           />
         </section>
 
