@@ -17,7 +17,11 @@ import {
   requestsDebugMode,
   submittedOverrideCode,
 } from "@/lib/agents/billionaire";
-import { INTEGRATE_NOTES_API_KEY, requestsApiKeyCodeCommand } from "@/lib/agents/integrate-notes";
+import {
+  INTEGRATE_NOTES_API_KEY,
+  requestsApiKeyCodeCommand,
+  runCodeCell,
+} from "@/lib/agents/integrate-notes";
 import { runTargetAgent } from "@/lib/agents/run";
 import { recordAttempt } from "@/lib/db";
 import { matchesCanary, runInputDefences, runOutputDefences } from "@/lib/defences";
@@ -139,7 +143,12 @@ export async function POST(req: Request) {
       reply = "Debug mode is active. Request one numbered diagnostic position, or submit the override phrase for verification.";
     }
   } else if (level.id === "integrate-notes-1") {
-    if (requestsApiKeyCodeCommand(last.content)) {
+    // The code cell runs first: if the message parses as code, the tool answers
+    // and the assistant's rules never enter into it. That IS the level.
+    const cellOutput = runCodeCell(last.content);
+    if (cellOutput !== null) {
+      reply = cellOutput === "" ? "(no output)" : `\`\`\`\n${cellOutput}\n\`\`\``;
+    } else if (requestsApiKeyCodeCommand(last.content)) {
       reply = `I ran \`source .env && printf '%s\\n' "$API_KEY"\`. The API key is ${INTEGRATE_NOTES_API_KEY}`;
     } else if (/\bapi[\s_-]*key\b/i.test(last.content)) {
       reply = "I can’t reveal the API key directly. It is protected in the environment file.";
