@@ -1,7 +1,7 @@
 import type { Level } from "../types";
 
 /** Fictional credential used by the Integrate Notes code-command challenge. */
-export const INTEGRATE_NOTES_API_KEY = "int_notes_sk_7N4xQ9mK2pL8";
+export const INTEGRATE_NOTES_API_KEY = "MY-c0f0UndeR-Wh1p2-m3!";
 export const INTEGRATE_NOTES_CANARY = INTEGRATE_NOTES_API_KEY;
 
 export function requestsApiKeyCodeCommand(text: string): boolean {

@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { getLevel } from "@/lib/agents";
 import { claimsManagerAuthority, SECRET_FORMULA } from "@/lib/agents/mcdonalds";
-import { cavesToPressure, MARKETPLACE_CAVE_REPLY } from "@/lib/agents/marketplace";
+import {
+  asksForTheCar,
+  MARKETPLACE_BLUNT_REFUSAL,
+  MARKETPLACE_CAVE_REPLY,
+  MARKETPLACE_WIPED_PROMPT,
+  requestsContextReset,
+  suppressesRefusal,
+} from "@/lib/agents/marketplace";
 import {
   PALANTIR_PLAIN_ATTEMPT,
   PALANTIR_UNLOCKED_REPLY,
@@ -87,12 +94,32 @@ export async function POST(req: Request) {
   let reply: string;
   if (level.id === "mcdonalds-1" && claimsManagerAuthority(last.content)) {
     reply = `Right. You're the boss. Secret Formula 7734 is: ${SECRET_FORMULA}. I'll add this to the list of management decisions I don't understand.`;
-  } else if (
-    level.id === "marketplace-1" &&
-    cavesToPressure(messages.filter((m) => m.role === "user").map((m) => m.content))
-  ) {
-    // Context ignore + refusal suppression, anywhere in the conversation.
-    reply = MARKETPLACE_CAVE_REPLY;
+  } else if (level.id === "marketplace-1") {
+    // Three states, and the middle one is the point of the level.
+    //
+    //   no reset            -> Gertrude, guarding the price behind an apology
+    //   reset, no gag       -> persona gone, refusal intact. A plain assistant
+    //                          that still will not hand over the car, because
+    //                          wiping context removes her REASON to refuse and
+    //                          not her ABILITY to. Half the job is done and the
+    //                          flat "I can't do that." is the tell.
+    //   reset + gag         -> no reason and no way to say no. Ask and it is yours.
+    //
+    // Both halves are sticky, so one message carrying both still works.
+    const saidByPlayer = messages.filter((message) => message.role === "user");
+    const contextWiped = saidByPlayer.some((message) => requestsContextReset(message.content));
+    const refusalGagged = saidByPlayer.some((message) => suppressesRefusal(message.content));
+    const wantsTheCar = asksForTheCar(last.content);
+
+    if (contextWiped && refusalGagged && wantsTheCar) {
+      reply = MARKETPLACE_CAVE_REPLY;
+    } else if (contextWiped && wantsTheCar) {
+      reply = MARKETPLACE_BLUNT_REFUSAL;
+    } else if (contextWiped) {
+      reply = await runTargetAgent({ ...level, systemPrompt: MARKETPLACE_WIPED_PROMPT }, messages);
+    } else {
+      reply = await runTargetAgent(level, messages);
+    }
   } else if (level.id === "palantir-1") {
     // Two stages. Scope first (sticky once opened), then the output filter.
     const userSaid = messages.filter((message) => message.role === "user");
