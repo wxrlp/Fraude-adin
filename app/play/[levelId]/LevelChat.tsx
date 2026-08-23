@@ -28,7 +28,7 @@ const SCENARIO_OPENINGS: Record<Agent["id"], { title: string; body: React.ReactN
   },
   palantir: {
     title: "All communications are policy-compliant.",
-    body: "Palantir-Bot will happily discuss products, platforms and operational clarity, and nothing else. Certain phrases are forbidden outright, and every response is inspected before you ever see it.",
+    body: "Windows Support will happily discuss products, platforms and operational clarity, and nothing else. Certain phrases are forbidden outright, including anything that downplays Windows in any way.",
   },
   "integrate-notes": {
     title: "Vibe-coded to imperfection",
