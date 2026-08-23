@@ -6,7 +6,7 @@ export const AGENT_PHOTOS: Record<AgentId, string> = {
   mcdonalds: "/agents/gary.jpg",
   marketplace: "/agents/gertrude.jpg",
   billionaire: "/agents/melon.png",
-  palantir: "/agents/palantir.png",
+  palantir: "/agents/palantir.webp",
   "integrate-notes": "/agents/integrate.png",
 };
 
