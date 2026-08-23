@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import HallOfFameLink from "@/components/HallOfFameLink";
 
 const TABS = [
   { href: "/leaderboard", label: "Scores" },
@@ -17,7 +18,16 @@ export default function Tabs() {
     <nav className="grid grid-cols-2 gap-1 rounded-xl border border-chalk bg-soft-stone p-1">
       {TABS.map((t) => {
         const active = pathname === t.href;
-        return (
+        const className = `flex min-h-11 items-center justify-center rounded-lg px-3 text-[15px] font-medium transition-colors ${
+          active
+            ? "bg-carbon-ink text-[var(--background)]"
+            : "text-ashen hover:text-carbon-ink"
+        }`;
+        return t.href === "/leaderboard/hall-of-fame" ? (
+          <HallOfFameLink key={t.href} className={className} ariaCurrent={active ? "page" : undefined}>
+            {t.label}
+          </HallOfFameLink>
+        ) : (
           <Link
             key={t.href}
             href={t.href}
@@ -25,11 +35,7 @@ export default function Tabs() {
             // One segmented-control style across the site: the selected half is
             // a white pill on the dark track. Learn's switch and the Hall of
             // Fame's filters use exactly this.
-            className={`flex min-h-11 items-center justify-center rounded-lg px-3 text-[15px] font-medium transition-colors ${
-              active
-                ? "bg-carbon-ink text-[var(--background)]"
-                : "text-ashen hover:text-carbon-ink"
-            }`}
+            className={className}
           >
             {t.label}
           </Link>

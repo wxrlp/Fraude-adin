@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import HallOfFameLink from "@/components/HallOfFameLink";
 
 // Stream G owns app/_site/**. The underscore keeps Next from treating it as a route.
 // Opt in per page. Do NOT put this in layout.tsx, it breaks the h-dvh play screens.
@@ -71,20 +72,18 @@ export default function Header() {
         </Link>
 
         <nav className="hidden items-center gap-0.5 md:flex md:ps-3">
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              aria-current={isActive(l.href) ? "page" : undefined}
-              className={`inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 text-sm font-medium transition-colors md:px-3 md:text-[15px] ${
+          {LINKS.map((l) => {
+            const className = `inline-flex min-h-11 shrink-0 items-center rounded-lg px-2.5 text-sm font-medium transition-colors md:px-3 md:text-[15px] ${
                 isActive(l.href)
                   ? "text-carbon-ink"
                   : "text-ashen hover:bg-soft-stone hover:text-carbon-ink"
-              }`}
-            >
-              {l.label}
-            </Link>
-          ))}
+              }`;
+            return l.href === "/leaderboard/hall-of-fame" ? (
+              <HallOfFameLink key={l.href} className={className} ariaCurrent={isActive(l.href) ? "page" : undefined}>{l.label}</HallOfFameLink>
+            ) : (
+              <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={className}>{l.label}</Link>
+            );
+          })}
         </nav>
 
         <div className="ms-auto flex shrink-0 items-center gap-1">
@@ -139,18 +138,16 @@ export default function Header() {
         >
           <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6">
           <nav className="flex flex-col">
-            {LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                aria-current={isActive(l.href) ? "page" : undefined}
-                className={`flex min-h-14 items-center border-b border-chalk text-lg font-medium transition-colors ${
+            {LINKS.map((l) => {
+              const className = `flex min-h-14 items-center border-b border-chalk text-lg font-medium transition-colors ${
                   isActive(l.href) ? "text-carbon-ink" : "text-ashen"
-                }`}
-              >
-                {l.label}
-              </Link>
-            ))}
+                }`;
+              return l.href === "/leaderboard/hall-of-fame" ? (
+                <HallOfFameLink key={l.href} className={className} ariaCurrent={isActive(l.href) ? "page" : undefined}>{l.label}</HallOfFameLink>
+              ) : (
+                <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={className}>{l.label}</Link>
+              );
+            })}
           </nav>
           <Link href="/play" className="btn-solid mt-6 w-full">
             Begin challenges
