@@ -209,7 +209,7 @@ export default function Leaderboard() {
             </p>
             <p className="tabular text-body text-ashen">
               <span className="font-medium text-carbon-ink">{rankings.length}</span>{" "}
-              {rankings.length === 1 ? "player" : "players"} on the board
+              {rankings.length === 1 ? "user" : "users"} on the board
             </p>
           </div>
         )}
@@ -228,7 +228,7 @@ export default function Leaderboard() {
                 >
                   <span
                     className="tabular display w-8 shrink-0 text-2xl leading-none sm:w-12 sm:text-3xl"
-                    style={{ color: MEDAL[row.rank] ?? "var(--color-mist)" }}
+                    style={{ color: MEDAL[row.rank] ?? "var(--color-ashen)" }}
                     aria-label={`${ordinal(row.rank)} place`}
                   >
                     {row.rank}
@@ -268,7 +268,7 @@ export default function Leaderboard() {
             shown={Math.min(shown, rankings.length)}
             total={rankings.length}
             step={PAGE}
-            noun="players"
+            noun="users"
             onMore={() => setShown((n) => n + PAGE)}
             onAll={() => setShown(rankings.length)}
           />

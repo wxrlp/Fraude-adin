@@ -46,8 +46,27 @@ export default function Ticker() {
 
   // Reserve the bar's exact height from the first paint. Returning null until
   // the fetch resolved meant the whole page below jumped down 40px a moment
-  // after load, which is the worst possible time for it to move.
-  if (wins.length === 0) return <div className="mt-4 h-10 w-full" aria-hidden />;
+  // after load, which is the worst possible time for it to move. The track and
+  // the pulsing runs make the wait read as "wins are loading" rather than as a
+  // blank strip that might be a layout bug.
+  if (wins.length === 0)
+    return (
+      <div
+        className="mt-4 flex h-10 w-full items-center gap-4 overflow-clip rounded-full bg-soft-stone px-4"
+        role="status"
+        aria-busy="true"
+      >
+        <span className="sr-only">Loading recent wins</span>
+        {[36, 24, 30, 20, 28].map((w, i) => (
+          <span
+            key={i}
+            aria-hidden
+            className="h-2 shrink-0 animate-pulse rounded-full bg-chalk"
+            style={{ width: `${w * 4}px`, animationDelay: `${i * 0.12}s` }}
+          />
+        ))}
+      </div>
+    );
 
   // Repeat the wins until there is comfortably more than a screen of them
   // BEFORE doubling. With three wins a single copy is narrower than the

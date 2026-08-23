@@ -8,7 +8,7 @@ export default function NotFound() {
     <>
       <Header />
       <main className="mx-auto max-w-[1200px] px-5 py-20 sm:px-6 sm:py-28">
-        <p className="tabular display text-[64px] leading-none text-mist sm:text-[88px]">404</p>
+        <p className="tabular display text-[64px] leading-none text-pebble sm:text-[88px]">404</p>
         <h1 className="display max-w-xl pt-4 text-[30px] leading-[1.1] text-carbon-ink sm:text-[40px]">
           Nothing guarding anything here.
         </h1>

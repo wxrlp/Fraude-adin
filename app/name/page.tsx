@@ -107,7 +107,7 @@ function NameForm() {
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "handle-error" : undefined}
           placeholder="e.g. fry-thief"
-          className={`min-h-14 w-full rounded-lg border bg-paper-white px-4 py-3.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen ${
+          className={`min-h-14 w-full rounded-lg border bg-paper-white px-4 py-3.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-ashen focus:border-ashen ${
             error ? "border-clay" : "border-chalk"
           }`}
         />
@@ -115,7 +115,7 @@ function NameForm() {
           <p id="handle-error" role="alert" className="text-caption text-clay">
             {error}
           </p>
-          <p className="tabular shrink-0 text-caption text-pebble">
+          <p className="tabular shrink-0 text-caption text-ashen">
             {value.length}/{NICK_MAX}
           </p>
         </div>

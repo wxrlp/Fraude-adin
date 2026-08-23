@@ -44,7 +44,7 @@ export default function AgentCard({
         {art}
         <div className="p-5">
           <h2 className="display text-xl leading-tight text-ashen">{agent.name}</h2>
-          <p className="pt-2 text-base text-pebble">Not built yet.</p>
+          <p className="pt-2 text-base text-ashen">Not built yet.</p>
         </div>
       </div>
     );
@@ -63,7 +63,7 @@ export default function AgentCard({
         {art}
         <div className="flex-1 p-5 opacity-45">
           <h2 className="display text-xl leading-tight text-ashen">{agent.name}</h2>
-          <p className="pt-2 text-base leading-[1.5] text-pebble">{agent.tagline}</p>
+          <p className="pt-2 text-base leading-[1.5] text-ashen">{agent.tagline}</p>
         </div>
         <div className="absolute inset-0 grid place-items-center bg-[var(--background)]/65 px-4">
           <span className="flex items-center gap-2 rounded-full border border-chalk bg-paper-white px-3 py-2 text-center text-xs font-medium text-carbon-ink shadow-sm">

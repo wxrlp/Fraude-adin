@@ -83,7 +83,7 @@ export default function NicknameGate({ children }: { children: React.ReactNode }
           placeholder="Your handle"
           maxLength={20}
           aria-invalid={Boolean(error)}
-          className={`mt-4 w-full rounded-lg border bg-paper-white px-3.5 py-2.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-pebble focus:border-ashen ${
+          className={`mt-4 w-full rounded-lg border bg-paper-white px-3.5 py-2.5 text-base text-carbon-ink outline-none transition-colors placeholder:text-ashen focus:border-ashen ${
             error ? "border-clay" : "border-chalk"
           }`}
         />
